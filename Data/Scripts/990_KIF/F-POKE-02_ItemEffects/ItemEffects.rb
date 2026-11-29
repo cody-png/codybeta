@@ -169,6 +169,7 @@ BallHandlers::OnCatch.add(:PERFECTBALL, proc { |ball, battle, pokemon|
   perfects = [:ATTACK, :SPECIAL_ATTACK, :SPECIAL_DEFENSE, :SPEED, :DEFENSE, :HP].sample(2)
   pokemon.iv[perfects[0]] = 31
   pokemon.iv[perfects[1]] = 31
+  pokemon.calc_stats
 })
 
 #-------------------------------------------------------------------------------

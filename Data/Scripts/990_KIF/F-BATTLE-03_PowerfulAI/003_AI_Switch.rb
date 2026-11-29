@@ -430,8 +430,10 @@ class PokeBattle_AI
 						fakedmg = tempdam *100.0 / b.hp
 						fakedmg =100 if fakedmg>100
 					end
-					ownmaxdmg=tempdam if tempdam>ownmaxdmg
-					ownmaxmove=m
+					if tempdam>ownmaxdmg
+						ownmaxdmg=tempdam
+						ownmaxmove=m
+					end
 					damagedealtPercent = ownmaxdmg *100.0 / b.hp
 					if m.function=="0ED"
 						score=120

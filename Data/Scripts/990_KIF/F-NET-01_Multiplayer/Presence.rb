@@ -464,14 +464,14 @@ module KIF
 
     # the Pokémon the partner surfs or dives on (Sprite_SurfBase's pictures)
     def self.surf_base(shape, action)
-      key = [shape.to_s, action]
-      b = @surf[key]
+      dir = Settings::PLAYER_GRAPHICS_FOLDER + Settings::PLAYER_SURFBASE_FOLDER
+      safe = shape.to_s.gsub(/[^A-Za-z0-9_-]/, "")
+      file = dir + (action == "dive" ? "divemon_" : "surfmon_") + safe
+      file = dir + (action == "dive" ? "divemon_Head" : "surfmon_board") if safe.empty? || !pbResolveBitmap(file)
+      b = @surf[file]
       return nil if b == :none
       return b.bitmap if b && !b.bitmap.disposed?   # (the cache is cleared on some warps)
-      dir = Settings::PLAYER_GRAPHICS_FOLDER + Settings::PLAYER_SURFBASE_FOLDER
-      file = dir + (action == "dive" ? "divemon_" : "surfmon_") + shape.to_s
-      file = dir + (action == "dive" ? "divemon_Head" : "surfmon_board") if shape.to_s.empty? || !pbResolveBitmap(file)
-      @surf[key] = b = pbResolveBitmap(file) ? AnimatedBitmap.new(file) : :none
+      @surf[file] = b = pbResolveBitmap(file) ? AnimatedBitmap.new(file) : :none
       return b == :none ? nil : b.bitmap
     end
 

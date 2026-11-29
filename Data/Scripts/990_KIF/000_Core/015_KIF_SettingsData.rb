@@ -43,7 +43,7 @@ module KIF
         ["Screens", ["Fusion Screen", "Fusion Preview", "Big Pokémon Icons", "Summary IVs/EVs", "Dark Mode"]],
         ["Pokédex", ["Autogen dex entries", "Improved Pokédex", "Dex Evolutions", "Dex Sprite Select", "Evolution Sprites"]],
         ["Text", ["Game's Font", "Speech Frame"]],
-        ["Overworld", ["Map Zoom"]]]],
+        ["Overworld", ["Widescreen", "Map Zoom"]]]],
       [:selfbattle, "Self-Battle", [200, 120, 60], [
         ["Self-Battle", ["Battle Size", "Player Size", "Level", "Team Select", "Limitless Select",
                          "Randomize Team", "Randomize Share", "Players Folder", "Battle Loop", "Stat Tracker"]],
@@ -119,6 +119,9 @@ module KIF
     HIDE_IF = {
       # Type Display took over PIF's Battle Type Icons (its "PIF" choice)
       "Type Icons (Enemy)" => proc { true },
+      # Mod protection runs quietly in the background
+      "Mod protection"     => proc { true },
+      "About mod safety"   => proc { true },
       "EV Allocation"      => proc { $PokemonSystem.noevsmode.to_i == 1 && $PokemonSystem.ev_alloc.to_i == 0 },
       "EVs Train Mode"     => proc { $PokemonSystem.noevsmode.to_i == 1 && $PokemonSystem.evstrain.to_i == 0 },
       "Legendary Breeding" => proc { $PokemonSystem.legendarybreed.to_i == 0 && $PokemonSystem.cody_legendarybreed.to_i == 0 },
@@ -126,13 +129,52 @@ module KIF
       # KIF's Level Cap and Nuzlocke replace PIF's two rules
       "Level caps"         => proc { $PokemonSystem.level_caps.to_i == 0 },
       "No reviving"        => proc { !$PokemonSystem.no_reviving },
+      # Dependent settings: auto-hide when parent setting is Off
+      "EBDX Camera Zoom"           => proc { $PokemonSystem.mp_ebdx_enabled.to_i == 0 },
+      "EBDX Stat Stage Icons"      => proc { $PokemonSystem.mp_ebdx_enabled.to_i == 0 },
+      "EBDX Own Trainer Animation" => proc { $PokemonSystem.mp_ebdx_enabled.to_i == 0 },
+      "Fainted Pokémon"            => proc { $PokemonSystem.ch_nuzlocke.to_i == 0 },
+      "Nuzlocke whiteout"          => proc { $PokemonSystem.ch_nuzlocke.to_i == 0 },
+      "Dupes clause"               => proc { $PokemonSystem.ch_nuzlocke.to_i == 0 },
+      "Shiny clause"               => proc { $PokemonSystem.ch_nuzlocke.to_i == 0 },
+      "Gift Pokémon"               => proc { $PokemonSystem.ch_nuzlocke.to_i == 0 },
+      "Kuray Shop"                 => proc { $PokemonSystem.ch_nuzlocke.to_i == 0 },
+      "Safari Zone"                => proc { $PokemonSystem.ch_nuzlocke.to_i == 0 },
+      "Nuzlocke Graveyard"         => proc { $PokemonSystem.ch_nuzlocke.to_i == 0 },
+      "Link mode"                  => proc { $PokemonSystem.ch_soullink.to_i == 0 },
+      "Soul Link type rule"        => proc { $PokemonSystem.ch_soullink.to_i == 0 },
+      "Soul Link party rule"       => proc { $PokemonSystem.ch_soullink.to_i == 0 },
+      "Auto-Battle Shiny Stop"     => proc { $PokemonSystem.autobattler.to_i == 0 },
+      "Auto-Battle Switching"      => proc { $PokemonSystem.autobattler.to_i == 0 },
+      "Auto-Battle Level Up"       => proc { $PokemonSystem.autobattler.to_i == 0 },
+      "Auto-Battle New Moves"      => proc { $PokemonSystem.autobattler.to_i == 0 },
+      "Auto-Battle Evolutions"     => proc { $PokemonSystem.autobattler.to_i == 0 },
+      "Cap Behavior"               => proc { $PokemonSystem.kuraylevelcap.to_i == 0 },
+      "Letdown Player Only"        => proc { $PokemonSystem.ch_letdown.to_i == 0 },
+      "Format Applies To"          => proc { $PokemonSystem.force_double_wild.to_i == 0 },
+      "Foe Info"                   => proc { $PokemonSystem.cody_battleinfo.to_i == 0 },
+      "Radar Chain Count"          => proc { $PokemonSystem.pokeradarplus.to_i == 0 },
+      "Multi-Battle Radar"         => proc { $PokemonSystem.pokeradarplus.to_i == 0 },
+      "Players"                    => proc { $PokemonSystem.kif_multiplayer.to_i == 0 },
+      "Use partners' sprites"      => proc { $PokemonSystem.kif_multiplayer.to_i == 0 },
+      "Co-op: hold attacks for a ball" => proc { $PokemonSystem.kif_multiplayer.to_i == 0 },
+      "Co-op: second ball"         => proc { $PokemonSystem.kif_multiplayer.to_i == 0 },
+      "Co-op: bigger trainer teams" => proc { $PokemonSystem.kif_multiplayer.to_i == 0 },
     }
 
     # Rows that can't be changed while another setting is On
     # (name => proc returning the reason shown in the description, or nil)
     GREY_IF = {
-      "EVs Train Mode" => proc { "Turn EV Allocation Off first: it already decides where EVs go." if $PokemonSystem.ev_alloc.to_i == 1 && $PokemonSystem.evstrain.to_i == 0 },
-      "EV Allocation"  => proc { "Turn EV Training Off first: with it, battles give no EVs to spend." if $PokemonSystem.evstrain.to_i == 1 && $PokemonSystem.ev_alloc.to_i == 0 },
+      "EVs Train Mode"    => proc { "Turn EV Allocation Off first: it already decides where EVs go." if $PokemonSystem.ev_alloc.to_i == 1 && $PokemonSystem.evstrain.to_i == 0 },
+      "EV Allocation"     => proc { "Turn EV Training Off first: with it, battles give no EVs to spend." if $PokemonSystem.evstrain.to_i == 1 && $PokemonSystem.ev_alloc.to_i == 0 },
+      "Nuzlocke"          => proc { "Nuzlocke rules are locked in at save start." if defined?(KIF::Nuzlocke) && KIF::Nuzlocke.locked? },
+      "Fainted Pokémon"   => proc { "Nuzlocke rules are locked in at save start." if defined?(KIF::Nuzlocke) && KIF::Nuzlocke.locked? },
+      "Nuzlocke whiteout" => proc { "Nuzlocke rules are locked in at save start." if defined?(KIF::Nuzlocke) && KIF::Nuzlocke.locked? },
+      "Dupes clause"      => proc { "Nuzlocke rules are locked in at save start." if defined?(KIF::Nuzlocke) && KIF::Nuzlocke.locked? },
+      "Shiny clause"      => proc { "Nuzlocke rules are locked in at save start." if defined?(KIF::Nuzlocke) && KIF::Nuzlocke.locked? },
+      "Gift Pokémon"      => proc { "Nuzlocke rules are locked in at save start." if defined?(KIF::Nuzlocke) && KIF::Nuzlocke.locked? },
+      "Kuray Shop"        => proc { "Nuzlocke rules are locked in at save start." if defined?(KIF::Nuzlocke) && KIF::Nuzlocke.locked? },
+      "Safari Zone"       => proc { "Nuzlocke rules are locked in at save start." if defined?(KIF::Nuzlocke) && KIF::Nuzlocke.locked? },
     }
 
     def self.hidden_row?(name)

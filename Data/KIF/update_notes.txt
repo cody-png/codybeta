@@ -1,3 +1,9 @@
+KIF 2.0.12
+- New: Widescreen (Options > Graphics > Overworld, On by default) renders the title screen and overworld in 16:9 with menus and battles centered.
+- New: Search in the Mod Documentation, Update history and What's new reader (press D to search and jump between highlighted matches).
+- Improved: smoother day/night tone transitions across connected outdoor maps and seamless outdoor map border fill (no black voids with Map Zoom or Widescreen).
+- Improved: Settings screen, Mods menus, Fusion screen, Nuzlocke, Multiplayer and general QoL fixes.
+
 KIF 2.0.11
 - Fixed: Pay Day now pays out its scattered coins after trainer rematches (trainer prize money stays skipped).
 

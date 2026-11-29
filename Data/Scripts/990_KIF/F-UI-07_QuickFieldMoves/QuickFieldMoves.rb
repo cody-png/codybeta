@@ -97,7 +97,7 @@ def pbSweetScent
   viewport.color.green = 0
   viewport.color.blue = 0
   viewport.color.alpha -= 10
-  alphaDiff = 12 * 20 / Graphics.frame_rate
+  alphaDiff = [12 * 20 / Graphics.frame_rate, 1].max
   loop do
     if count == 0 && viewport.color.alpha < 128
       viewport.color.alpha += alphaDiff

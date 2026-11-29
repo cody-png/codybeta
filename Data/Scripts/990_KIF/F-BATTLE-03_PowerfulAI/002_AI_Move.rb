@@ -1123,7 +1123,7 @@ class PokeBattle_AI
 			chosenhpitem=nil
 			usableHPItems.each do |i|
 				if i[2]>=losthp
-					if i[0]==:FULLRESTORE &&
+					if i[0]==:FULLRESTORE && (
 							(
 							battler.hasActiveAbility?(:GUTS) && hasPhysicalAttack &&
 								(
@@ -1155,9 +1155,9 @@ class PokeBattle_AI
 							battler.hasActiveAbility?(:POISONHEAL) &&
 							(battler.status==:POISON && !battler.hasActiveItem?(:TOXICORB))
 							)
-
+						)
 							echo("Will not use Full Restore because the status is beneficial.\n")
-							break
+							next
 
 					end
 					chosenhpitem = i

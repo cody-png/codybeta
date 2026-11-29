@@ -103,6 +103,7 @@ module KIF
     # the save's record: id => [:pending, Pokémon given, slot, tag, partner, fingerprint, time, Pokédex] or :done
     def self.book
       g = $PokemonGlobal
+      return {} unless g
       g.instance_variable_get(:@kif_trades) || g.instance_variable_set(:@kif_trades, {})
     end
 

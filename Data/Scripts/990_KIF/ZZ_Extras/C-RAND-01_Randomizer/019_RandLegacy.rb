@@ -144,6 +144,7 @@ module KIF
         return oldSpecies_dex if (oldSpecies_dex == Settings::RIVAL_STARTER_PLACEHOLDER_SPECIES && !ignoreRivalPlaceholder)
         return oldSpecies_dex if oldSpecies_dex >= Settings::ZAPMOLCUNO_NB
         return oldSpecies_dex if customSpeciesList.nil? || customSpeciesList.empty?
+        return customSpeciesList[0] if customSpeciesList.length == 1
         i = rand(customSpeciesList.length - 1) + 1
         n = 0
         newspecies_dex = customSpeciesList[i]

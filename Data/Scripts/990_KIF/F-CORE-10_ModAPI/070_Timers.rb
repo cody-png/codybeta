@@ -143,7 +143,7 @@ module KIF
       if steps || seconds
         return Timers.add(:after, steps, seconds, id || first, scope, mod, caller_locations(1, 40), blk)
       end
-      return Hook.add(:after, first, second, priority, mod, defer, blk, caller_locations(1, 40))
+      return Hook.add(:after, first, second || id, priority, mod, defer, blk, caller_locations(1, 40))
     end
 
     # KIF::API.every(steps: n | seconds: s, id: nil, scope: :map) { } -> Timer

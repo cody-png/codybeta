@@ -552,11 +552,15 @@ module KIF
       out = { "t" => type }
       spec.each do |k, (cls, a, b)|
         v = h[k]
-        next if v.nil? && a == :opt   # a field marked [cls, :opt] may be left out
+        if a == :opt
+          next if v.nil?
+          a = b
+          b = nil
+        end
         if cls == String
-          return nil unless v.is_a?(String) && v.valid_encoding? && v.length <= a && v !~ /[\x00-\x1f\u007f]/
+          return nil unless v.is_a?(String) && v.valid_encoding? && (!a.is_a?(Integer) || v.length <= a) && v !~ /[\x00-\x1f\u007f]/
         elsif cls == Integer
-          return nil unless v.is_a?(Integer) && v >= a && v <= b
+          return nil unless v.is_a?(Integer) && (!a.is_a?(Integer) || v >= a) && (!b.is_a?(Integer) || v <= b)
         elsif cls == Array
           return nil unless v.is_a?(Array) && v.length <= (a.is_a?(Integer) ? a : ARRAY_MAX)
         elsif cls == Hash
@@ -929,26 +933,28 @@ module KIF
 
       # a message from the peer: the same caps and budgets as Conn's reader
       def push(data)
-        return if @closed
-        now = @last_rx = Net.now
-        n = data.bytesize
-        return fail_with(:oversized) if n == 0 || n > @cap
-        lim = @opened ? Conn::OPEN : Conn::PRE
-        unless lim.equal?(@lim)
-          @lim = lim
-          @tokens = lim[:burst].to_f
+        @lock.synchronize do
+          return if @closed
+          now = @last_rx = Net.now
+          n = data.bytesize
+          return fail_with(:oversized) if n == 0 || n > @cap
+          lim = @opened ? Conn::OPEN : Conn::PRE
+          unless lim.equal?(@lim)
+            @lim = lim
+            @tokens = lim[:burst].to_f
+          end
+          @tokens = [@tokens + (now - @at) * lim[:refill], lim[:burst]].min
+          @at = now
+          @tokens -= 4 + n
+          sec = now.floor
+          @count = 0 if sec != @second
+          @second = sec
+          @count += 1
+          return fail_with(:flood) if @tokens < 0 || @count > MAX_RATE || @inbox.size >= lim[:frames] || @got - @taken + n > lim[:bytes]
+          @arrivals << now
+          @inbox << data
+          @got += n
         end
-        @tokens = [@tokens + (now - @at) * lim[:refill], lim[:burst]].min
-        @at = now
-        @tokens -= 4 + n
-        sec = now.floor
-        @count = 0 if sec != @second
-        @second = sec
-        @count += 1
-        return fail_with(:flood) if @tokens < 0 || @count > MAX_RATE || @inbox.size >= lim[:frames] || @got - @taken + n > lim[:bytes]
-        @arrivals << now
-        @inbox << data
-        @got += n
       end
 
       # what's queued, and a ping after ping_every of quiet (one sender at a time: sequence numbers stay in order)
@@ -2093,8 +2099,8 @@ module KIF
         conn = SteamConn.new(@steam, peer)
         why = host_room(conn.addr)
         return @steam.send_to(peer, Wire.json({ "t" => "no", "why" => why })) if why
-        host_line(conn, conn.addr)
         conn.push(data)
+        host_line(conn, conn.addr)
       end
     end
 

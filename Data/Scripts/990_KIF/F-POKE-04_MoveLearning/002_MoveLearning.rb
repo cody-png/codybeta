@@ -205,7 +205,7 @@ module KIF
       (pkmn.learned_moves || []).each do |m|
         id = m.is_a?(Symbol) ? m : (m.id rescue nil)
         next unless id && move_ok?(id)
-        list << id if (pkmn.compatible_with_move?(id) rescue true)
+        list << id
       end
       list |= MoveRelearnerScreen.new(nil).pbGetRelearnableMoves(pkmn)
       list |= egg_moves_for(pkmn) if $PokemonSystem.changemoves_eggmoves.to_i > 0

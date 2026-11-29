@@ -177,6 +177,8 @@ module KIF
       team = (players || original).map { |p| prepare(p) }.compact
       return :empty if foe.none? { |p| !p.egg? } || team.none? { |p| !p.egg? }
       decision = nil
+      fought = false
+      rules_set = false
       begin
         @active = true
         $Trainer.party = team
@@ -185,19 +187,22 @@ module KIF
           limit = (opt(:sb_maxing) == 1) ? 6 : opt(:sb_randomizesize) + 1
           return :cancel unless PokemonSelection.choose(1, limit, true, true)
         end
+        fought = true
         $PokemonSystem.nomoneylost = 1
         setBattleRule("noexp")
         setBattleRule("nomoney")
         setBattleRule("canLose")
+        rules_set = true
         trainer = NPCTrainer.new($Trainer.name, trainer_type)
         trainer.lose_text = "..."
         trainer.party = foe
         Events.onTrainerPartyLoad.trigger(nil, trainer)
         decision = pbTrainerBattleCore(trainer)
       ensure
+        clearBattleRules if rules_set && respond_to?(:clearBattleRules)
         PokemonSelection.restore if $PokemonGlobal.pokemonSelectionOriginalParty
         $Trainer.party = original
-        $Trainer.heal_party
+        $Trainer.heal_party if fought
         $PokemonBag = bag if bag
         $PokemonSystem.nomoneylost = 0
         @active = false

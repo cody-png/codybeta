@@ -90,14 +90,19 @@ module KIF
 
     def self.custom_egg(father, mother)
       egg = rand(100) < $PokemonSystem.cody_fusionegg_chance.to_i ? fusion_egg(father, mother) : nil
-      return egg || parts(mother.species == :DITTO ? father : mother).sample
+      return egg if egg
+      pool = parts(mother.species == :DITTO ? father : mother).reject { |s| s == :DITTO }
+      pool = parts(father).reject { |s| s == :DITTO } if pool.empty?
+      return pool.sample || mother.species
     end
 
     # nil when the parents have only one species between them
     def self.fusion_egg(father, mother)
       other = father.species == :DITTO ? mother : (mother.species == :DITTO ? father : nil)
       return other.isFusion? ? other.species : nil if other   # the fusion as it is, as older versions gave
-      pairs = parts(father).product(parts(mother)).reject { |x, y| x == y }
+      fp = parts(father).reject { |s| s == :DITTO }
+      mp = parts(mother).reject { |s| s == :DITTO }
+      pairs = fp.product(mp).reject { |x, y| x == y }
       return nil if pairs.empty?
       x, y = pairs.sample
       return rand(2) == 0 ? fusionOf(x, y) : fusionOf(y, x)

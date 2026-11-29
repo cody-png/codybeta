@@ -61,7 +61,10 @@ module KIF
     def symbol
       case byte
       when 58 then s = bytes.force_encoding(Encoding::UTF_8).to_sym; @syms << s; return s
-      when 59 then s = @syms[long]; raise Bad, "bad symbol link" unless s; return s
+      when 59
+        idx = long
+        raise Bad, "bad symbol link" if idx < 0
+        s = @syms[idx]; raise Bad, "bad symbol link" unless s; return s
       end
       raise Bad, "symbol expected"
     end
@@ -76,7 +79,10 @@ module KIF
       when 105 then return long
       when 58 then @i -= 1; return symbol
       when 59 then @i -= 1; return symbol
-      when 64 then o = @objs[long]; raise Bad, "bad link" unless @objs.length > 0 && o; return o[0]
+      when 64
+        idx = long
+        raise Bad, "bad link" if idx < 0
+        o = @objs[idx]; raise Bad, "bad link" unless @objs.length > 0 && o; return o[0]
       when 34 then return keep(bytes)
       when 102
         s = bytes

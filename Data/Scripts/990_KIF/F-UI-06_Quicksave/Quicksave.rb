@@ -36,6 +36,7 @@ class Scene_Map
     return unless $PokemonSystem && $PokemonSystem.quicksave == 1
     return unless Input.trigger?(Input::Y)
     return if $game_temp.message_window_showing || pbMapInterpreterRunning?
+    return if $game_temp.in_menu || $game_player.move_route_forcing
     return if $game_player.moving?
     return if $game_system && $game_system.save_disabled
     # Not while the game itself has the menu off or the intro runs: the Silph

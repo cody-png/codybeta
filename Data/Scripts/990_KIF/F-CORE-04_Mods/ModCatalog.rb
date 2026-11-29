@@ -818,7 +818,7 @@ module KIF
           end
           move_in(item, todo, dir)
           # the player was asked about what it does and said yes: it is not held again at the next start
-          KIF::ModTrust.accept_folder(item.folder) if consent == :accepted && defined?(KIF::ModTrust)
+          KIF::ModTrust.accept_folder(File.basename(folder_of(item))) if consent == :accepted && defined?(KIF::ModTrust)
           done << item
           log("#{item.folder} #{item.version} installed (#{todo.length} files)")
         rescue StandardError => e
@@ -912,7 +912,12 @@ module KIF
           had = File.file?(dest)
           File.rename(dest, aside) if had
           begin
-            File.rename(src, dest)
+            begin
+              File.rename(src, dest)
+            rescue Errno::EXDEV
+              File.binwrite(dest, File.binread(src))
+              File.delete(src)
+            end
           rescue StandardError
             File.rename(aside, dest) if had && File.file?(aside) && !File.file?(dest)
             raise

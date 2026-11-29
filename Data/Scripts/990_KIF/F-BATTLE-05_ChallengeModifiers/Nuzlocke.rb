@@ -1077,3 +1077,77 @@ class PokemonLoadScreen
     return data
   end
 end
+
+#-------------------------------------------------------------------------------
+# Save-start Nuzlocke setup & lock-in: chosen and tweaked at New Game, then
+# locked for the rest of that save.
+#-------------------------------------------------------------------------------
+module KIF
+  module Nuzlocke
+    def self.locked?
+      return KIF.in_game? && !$PokemonGlobal.nil?
+    end
+
+    START_RULES = [
+      [:ch_nz_fainted,  "Fainted Pokémon",   ["Graveyard", "Released", "Stay"]],
+      [:ch_nz_whiteout, "Nuzlocke whiteout", ["Keep playing", "Lock save", "Blackout"]],
+      [:ch_nz_dupes,    "Dupes clause",      ["Off", "On"]],
+      [:ch_nz_shiny,    "Shiny clause",      ["Off", "On"]],
+      [:ch_nz_gifts,    "Gift Pokémon",      ["Free", "Counts"]],
+      [:ch_nz_kuray,    "Kuray Shop",        ["Counts", "Free"]],
+      [:ch_nz_safari,   "Safari Zone",       ["Per area", "Whole zone"]],
+    ]
+
+    def self.ask_at_save_start
+      return unless $PokemonSystem && defined?(pbMessage)
+      return if defined?(KitTest) || ENV["KIF_HEADLESS"]
+      return if defined?(KIF::Modules) && !KIF::Modules.active?(:battles)
+      cmd = pbMessage(
+        _INTL("Enable Nuzlocke mode for this save? Rules are locked once the save starts."),
+        [_INTL("No"), _INTL("Yes (configure rules)")], 1
+      )
+      if cmd != 1
+        $PokemonSystem.ch_nuzlocke = 0
+        $PokemonGlobal.instance_variable_set(:@kif_nz_locked, true) if $PokemonGlobal
+        return
+      end
+      $PokemonSystem.ch_nuzlocke = 1
+      sel = 0
+      loop do
+        cmds = START_RULES.map do |attr, label, vals|
+          v = ($PokemonSystem.send(attr).to_i rescue 0) % vals.length
+          _INTL("{1}: {2}", _INTL(label), _INTL(vals[v]))
+        end
+        cmds << _INTL("Start save (lock rules)")
+        cmds << _INTL("Cancel (Nuzlocke Off)")
+        c = pbShowCommands(nil, cmds, -1, sel)
+        if c < 0 || c == cmds.length - 1
+          $PokemonSystem.ch_nuzlocke = 0
+          break
+        elsif c == cmds.length - 2
+          break
+        else
+          sel = c
+          attr, _label, vals = START_RULES[c]
+          cur = ($PokemonSystem.send(attr).to_i rescue 0)
+          $PokemonSystem.send("#{attr}=", (cur + 1) % vals.length)
+        end
+      end
+      $PokemonGlobal.instance_variable_set(:@kif_nz_locked, true) if $PokemonGlobal
+    rescue StandardError => e
+      KIF.log("Nuzlocke start setup failed (#{e.class}: #{e.message})") if defined?(KIF.log)
+    end
+  end
+end
+
+module Game
+  class << self
+    alias kif_nz_start_new start_new unless method_defined?(:kif_nz_start_new)
+
+    def start_new(*args)
+      ret = kif_nz_start_new(*args)
+      KIF::Nuzlocke.ask_at_save_start
+      return ret
+    end
+  end
+end

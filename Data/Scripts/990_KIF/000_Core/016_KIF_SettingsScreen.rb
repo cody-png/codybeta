@@ -23,6 +23,21 @@ module KIF
     def button?(o); o.is_a?(ButtonOption); end
     def choices?(o); !slider?(o) && o.respond_to?(:values) && o.values.is_a?(Array); end
 
+    # Wraps any 2-value ["On", "Off"] EnumOption so every boolean toggle
+    # displays uniformly as ["Off", "On"] without changing saved values.
+    def normalize_bool_option(o)
+      return o unless choices?(o) && o.values.length == 2
+      v0 = o.values[0].to_s.strip.downcase
+      v1 = o.values[1].to_s.strip.downcase
+      return o unless v0 == "on" && v1 == "off"
+      desc = o.description
+      desc = [desc[1], desc[0]] if desc.is_a?(Array) && desc.length == 2
+      return EnumOption.new(o.name, [_INTL("Off"), _INTL("On")],
+                            proc { (o.get.to_i == 0) ? 1 : 0 },
+                            proc { |v| o.set(v.to_i == 0 ? 1 : 0) },
+                            desc)
+    end
+
     # Every setting the player can see now, in menu order:
     # [{opt:, scope:, name:, mod:, children: [{opt:, scope:}]}]
     # all: also the settings of modules that are Off/Hidden (to see where a
@@ -46,6 +61,7 @@ module KIF
                   nil
                 end
           next unless opt && opt.respond_to?(:name)
+          opt = normalize_bool_option(opt)
           name = opt.name.to_s
           if name.start_with?(" ") && parent
             parent[:children] << { :opt => opt, :scope => scope }
@@ -84,7 +100,7 @@ module KIF
           n = o.name.to_s.strip
           next if seen[n]
           seen[n] = true
-          items << { :opt => o, :scope => nil, :name => n, :mod => nil, :children => [], :pif => sc }
+          items << { :opt => normalize_bool_option(o), :scope => nil, :name => n, :mod => nil, :children => [], :pif => sc }
         end
       end
       extra = root_opts.reject { |o| !o.respond_to?(:name) || PIF_ROOT.include?(o.name.to_s) || seen[o.name.to_s.strip] }
@@ -295,16 +311,11 @@ module KIF
         end
       end
       withset = list.reject { |e| e.settings.nil? || e.settings.empty? }
-      cat = defined?(KIF::ModSettings) && KIF::ModSettings.active? && !KIF::ModSettings.registry.empty?
-      if !withset.empty? || cat
+      if !withset.empty?
         rows << Row.new(:head, nil, nil, _INTL("Settings"), :mods, "Settings", 0, nil)
         withset.each do |e|
           opt = ButtonOption.new(_INTL("{1} settings", e.name), nil, _INTL("Settings added by {1}", e.name))
           rows << Row.new(:opt, opt, :global, opt.name, :mods, "Settings", 0, nil, [:mod_page, e])
-        end
-        if cat
-          opt = ButtonOption.new(_INTL("Settings by category"), nil, _INTL("Every mod's settings, sorted by category"))
-          rows << Row.new(:opt, opt, :global, opt.name, :mods, "Settings", 0, nil, [:categories])
         end
       end
       return rows
@@ -695,7 +706,20 @@ class KifSettingsScreen
   #---------------------------------------------------------------------------
   # Running
   #---------------------------------------------------------------------------
+  def self.active?
+    return @active_count.to_i > 0
+  end
+
+  def self.push_active
+    @active_count = @active_count.to_i + 1
+  end
+
+  def self.pop_active
+    @active_count = [@active_count.to_i - 1, 0].max
+  end
+
   def main
+    self.class.push_active
     @viewport = Viewport.new(0, 0, Graphics.width, Graphics.height)
     @viewport.z = 99_999
     @sprite = Sprite.new(@viewport)
@@ -709,6 +733,7 @@ class KifSettingsScreen
     end
     close_effects
   ensure
+    self.class.pop_active
     @sprite.bitmap.dispose if @sprite && @sprite.bitmap
     @sprite.dispose if @sprite
     @viewport.dispose if @viewport
@@ -1280,44 +1305,71 @@ class KifSettingsScreen
     end
     lines = wrap(desc_of(r.opt), W - 30)
     lines = wrap(desc_of(r.opt), W - 46) if lines.length > DESC_LINES   # room for the arrows
-    first = desc_first_line(r, lines.length)
-    lines[first, DESC_LINES].each_with_index do |ln, k|
-      text(b, 14, y0 + 26 + k * DESC_DY, W - 34, DESC_DY, ln, TXT)
-    end
-    # more lines than fit: a small arrow shows which way the rest is
-    if lines.length > DESC_LINES
-      tri(b, W - 20, y0 + 32, :u, first > 0 ? DIM : LINE, 3)
-      tri(b, W - 20, y0 + 72, :d, first + DESC_LINES < lines.length ? DIM : LINE, 3)
+    if lines.length <= DESC_LINES
+      @desc_max_px = 0
+      lines.each_with_index do |ln, k|
+        text(b, 14, y0 + 26 + k * DESC_DY, W - 34, DESC_DY, ln, TXT)
+      end
+    else
+      px, max_px = desc_scroll_px(r, lines.length)
+      @desc_max_px = max_px
+      box_w = W - 46
+      box_h = DESC_LINES * DESC_DY
+      full_h = lines.length * DESC_DY
+      tmp = Bitmap.new(box_w, full_h)
+      begin
+        lines.each_with_index do |ln, k|
+          text(tmp, 0, k * DESC_DY, box_w, DESC_DY, ln, TXT)
+        end
+        b.blt(14, y0 + 26, tmp, Rect.new(0, px, box_w, box_h))
+      ensure
+        tmp.dispose
+      end
+      tri(b, W - 20, y0 + 32, :u, px > 0 ? DIM : LINE, 3)
+      tri(b, W - 20, y0 + 72, :d, px < max_px ? DIM : LINE, 3)
     end
   end
 
-  # A description longer than the panel moves up one line at a time while
-  # its row stays selected, then starts again from the top
-  DESC_LINES = 3
-  DESC_DY    = 17
-  DESC_STEP  = 100   # frames per line
-  DESC_HOLD  = 3     # steps spent on the first and last lines
+  # Smooth pixel-by-pixel scrolling for descriptions longer than the panel
+  DESC_LINES      = 3
+  DESC_DY         = 17
+  DESC_HOLD_START = 40   # frames to pause at top before scrolling
+  DESC_HOLD_END   = 50   # frames to pause at bottom before looping
+  DESC_PX_EVERY   = 2    # frames per 1px of scroll
+  DESC_STEP       = DESC_DY * DESC_PX_EVERY
 
-  def desc_first_line(r, n)
-    extra = n - DESC_LINES
-    return 0 if extra <= 0
+  def desc_scroll_px(r, n)
+    max_px = (n - DESC_LINES) * DESC_DY
+    return [0, 0] if max_px <= 0
     if @desc_row != r.object_id
       @desc_row = r.object_id
       @desc_tick = 0
     end
-    step = @desc_tick.to_i / DESC_STEP
-    cycle = extra + 2 * DESC_HOLD
-    pos = step % cycle
-    return 0 if pos < DESC_HOLD
-    return [pos - DESC_HOLD + 1, extra].min
+    scroll_frames = max_px * DESC_PX_EVERY
+    cycle = DESC_HOLD_START + scroll_frames + DESC_HOLD_END
+    t = @desc_tick.to_i % cycle
+    px = if t < DESC_HOLD_START
+           0
+         elsif t < DESC_HOLD_START + scroll_frames
+           (t - DESC_HOLD_START) / DESC_PX_EVERY
+         else
+           max_px
+         end
+    return [px, max_px]
   end
 
   def tick_description
+    return unless @desc_max_px.to_i > 0
     r = (@focus == :list || @query) ? current : nil
     return unless r && r.object_id == @desc_row
-    before = @desc_tick.to_i / DESC_STEP
+    scroll_frames = @desc_max_px * DESC_PX_EVERY
+    cycle = DESC_HOLD_START + scroll_frames + DESC_HOLD_END
+    before_t = @desc_tick.to_i % cycle
+    before_px = before_t < DESC_HOLD_START ? 0 : (before_t < DESC_HOLD_START + scroll_frames ? (before_t - DESC_HOLD_START) / DESC_PX_EVERY : @desc_max_px)
     @desc_tick = @desc_tick.to_i + 1
-    refresh if @desc_tick / DESC_STEP != before
+    after_t = @desc_tick % cycle
+    after_px = after_t < DESC_HOLD_START ? 0 : (after_t < DESC_HOLD_START + scroll_frames ? (after_t - DESC_HOLD_START) / DESC_PX_EVERY : @desc_max_px)
+    refresh if after_px != before_px
   end
 
   def wrap(str, width)
@@ -1342,6 +1394,13 @@ end
 # Options. If it fails, PIF's Options open as before and the error is logged.
 #===============================================================================
 KIF.guard_base("052_InfiniteFusion/System/Game Options/GameOptions.rb", 1334977872, "PokemonGameOption_Scene#pbEndScene (KifSettingsScreen#close_effects)")
+
+alias kif_ss_pbCreateMessageWindow pbCreateMessageWindow unless defined?(kif_ss_pbCreateMessageWindow)
+def pbCreateMessageWindow(viewport = nil, skin = nil)
+  w = kif_ss_pbCreateMessageWindow(viewport, skin)
+  w.z = 100_000 if !viewport && defined?(KifSettingsScreen) && KifSettingsScreen.active? && w.respond_to?(:z=)
+  return w
+end
 
 class PokemonOptionScreen
   alias kif_ss_pbStartScreen pbStartScreen unless method_defined?(:kif_ss_pbStartScreen)

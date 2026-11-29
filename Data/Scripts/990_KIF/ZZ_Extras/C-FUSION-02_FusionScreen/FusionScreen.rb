@@ -209,7 +209,7 @@ class FusionPreviewScreen
     @cody_overlay = BitmapSprite.new(Graphics.width, Graphics.height, @cody_vp)
     @cody_overlay.z = 2
     @cody_types = AnimatedBitmap.new("Graphics/Pictures/types")
-    @cody_hint = BitmapSprite.new(92, 28, @cody_vp)
+    @cody_hint = BitmapSprite.new(124, 28, @cody_vp)
     @cody_hint.y = 4
     @cody_hint.z = 3
     cody_fs_hint
@@ -364,10 +364,24 @@ class FusionPreviewScreen
       mon = @cody_mon[pos]
       if ab && ab.bitmap
         mon.bitmap = ab.bitmap
-        zoom = fs::SPRITE.to_f / [ab.bitmap.width, 1].max
-        mon.zoom_x = mon.zoom_y = zoom
-        mon.x = bx + (fs::BOX_W - (ab.bitmap.width * zoom).round) / 2
-        mon.y = fs::BOX_Y + (fs::BOX_H - (ab.bitmap.height * zoom).round) / 2
+        bw = ab.bitmap.width
+        bh = ab.bitmap.height
+        if bw == 288 && bh == 288
+          # PIF 288x288 sprites are 3x pixel art: 2/3 zoom yields crisp 2x pixels (no mixels)
+          zoom = 2.0 / 3.0
+          mon.zoom_x = mon.zoom_y = zoom
+          sw = ((fs::BOX_W - 8) / zoom).round
+          sh = ((fs::BOX_H - 8) / zoom).round
+          mon.src_rect.set((bw - sw) / 2, (bh - sh) / 2, sw, sh)
+          mon.x = bx + 4
+          mon.y = fs::BOX_Y + 4
+        else
+          zoom = fs::SPRITE.to_f / [bw, 1].max
+          mon.zoom_x = mon.zoom_y = zoom
+          mon.src_rect.set(0, 0, bw, bh)
+          mon.x = bx + (fs::BOX_W - (bw * zoom).round) / 2
+          mon.y = fs::BOX_Y + (fs::BOX_H - (bh * zoom).round) / 2
+        end
         cody_fs_apply_tint(mon, cody_fs_dex(pos))
       else
         mon.bitmap = nil
@@ -441,7 +455,7 @@ class FusionPreviewScreen
     bmp.clear
     bmp.fill_rect(0, 0, bmp.width, bmp.height, KIF::FusionScreen::HINT_BG)
     pbSetSmallFont(bmp)
-    pbDrawTextPositions(bmp, [[_INTL("{1}: Options", KIF::Keys.name(Input::USE)), 6, -4, 0,
+    pbDrawTextPositions(bmp, [[_INTL("{1}: Evolutions", KIF::Keys.name(Input::ACTION)), 6, -4, 0,
                                KIF::FusionScreen::LABEL, Color.new(48, 48, 48)]])
   end
 
@@ -584,6 +598,9 @@ class FusionPreviewScreen
       updateSelection
       if Input.trigger?(Input::USE)
         return @selected if @selected < 0
+        pbPlayDecisionSE
+        return @selected
+      elsif Input.trigger?(Input::ACTION) && @selected >= 0
         pbPlayDecisionSE
         if cody_fs_menu(@selected)
           return @selected

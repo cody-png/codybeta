@@ -60,7 +60,8 @@ module KIF
       end
       begin
         fused.save_to_png(out_path)
-      rescue StandardError, NotImplementedError => e
+      rescue Exception => e
+        raise if e.is_a?(SystemExit) || e.is_a?(Interrupt) || e.is_a?(SignalException) || e.is_a?(NoMemoryError)
         # an engine that can't write pictures (some phone players) or a folder
         # it can't write to: the head's own icon instead of a crash
         KIF.log("Fusion icon not saved (#{e.class}: #{e.message}); using the head's icon") if defined?(KIF.log)

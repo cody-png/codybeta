@@ -33,7 +33,7 @@ module KIF
     @applied_w  = nil
 
     def self.on?
-      return false if defined?(KitTest) || ENV["KIF_HEADLESS"]
+      return false if ENV["KIF_HEADLESS"]
       return false unless $PokemonSystem && $PokemonSystem.respond_to?(:kif_widescreen)
       return false if defined?(KIF::Modules) && !KIF::Modules.active?(FOLDER)
       return $PokemonSystem.kif_widescreen.to_i == 1
@@ -41,6 +41,11 @@ module KIF
 
     def self.active?
       return Graphics.respond_to?(:width) && Graphics.width > BASE_W
+    end
+
+    # KIF draws the wide overworld: not while KIF's Far or a mod's own zoom draws it
+    def self.camera?
+      return active? && !(defined?(KIF::MapZoom) && (KIF::MapZoom.zoomed? || KIF::MapZoom.mod_zoom?))
     end
 
     def self.target_width
@@ -141,20 +146,20 @@ module KIF
       end
 
       def center(x, y)
-        return super unless KIF::Widescreen.active? && !(defined?(KIF::MapZoom) && KIF::MapZoom.zoomed?)
+        return super unless KIF::Widescreen.camera?
         dx, dy = ws_camera(x * Game_Map::REAL_RES_X, y * Game_Map::REAL_RES_Y)
         self.map.display_x = dx
         self.map.display_y = dy
       end
 
       def isCentered
-        return super unless KIF::Widescreen.active? && !(defined?(KIF::MapZoom) && KIF::MapZoom.zoomed?)
+        return super unless KIF::Widescreen.camera?
         dx, dy = ws_camera(x * Game_Map::REAL_RES_X, y * Game_Map::REAL_RES_Y)
         return self.map.display_x == dx && self.map.display_y == dy
       end
 
       def update_screen_position(last_real_x, last_real_y)
-        return super unless KIF::Widescreen.active? && !(defined?(KIF::MapZoom) && KIF::MapZoom.zoomed?)
+        return super unless KIF::Widescreen.camera?
         return if self.map.scrolling? || !(@moved_last_frame || @moved_this_frame)
         return if $game_temp.respond_to?(:map_locked) && $game_temp.map_locked
         dx, dy = ws_camera(@real_x, @real_y)
@@ -172,13 +177,13 @@ module MapFactoryHelper
     alias kif_ws_mapInRangeById mapInRangeById? unless method_defined?(:kif_ws_mapInRangeById)
 
     def mapInRange?(map)
-      return kif_ws_mapInRange(map) unless KIF::Widescreen.active? && !(defined?(KIF::MapZoom) && KIF::MapZoom.zoomed?)
+      return kif_ws_mapInRange(map) unless KIF::Widescreen.camera?
       return mz_in_range?(map.width, map.height, map.display_x, map.display_y) if respond_to?(:mz_in_range?)
       return kif_ws_mapInRange(map)
     end
 
     def mapInRangeById?(id, dispx, dispy)
-      return kif_ws_mapInRangeById(id, dispx, dispy) unless KIF::Widescreen.active? && !(defined?(KIF::MapZoom) && KIF::MapZoom.zoomed?)
+      return kif_ws_mapInRangeById(id, dispx, dispy) unless KIF::Widescreen.camera?
       if respond_to?(:mz_in_range?)
         dims = getMapDims(id)
         return mz_in_range?(dims[0], dims[1], dispx, dispy)
@@ -196,6 +201,7 @@ class TilemapRenderer
   end
 
   def kif_ws_fit_grid
+    return unless KIF::Widescreen.camera?   # at Far, MapZoom sizes the grid; a mod's zoom keeps its own
     return if @ws_grid_w == Graphics.width
     @ws_grid_w = Graphics.width
     s = (defined?(KIF::MapZoom) && KIF::MapZoom.respond_to?(:scale)) ? KIF::MapZoom.scale : 1.0

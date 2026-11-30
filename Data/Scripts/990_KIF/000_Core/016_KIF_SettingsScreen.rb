@@ -32,10 +32,12 @@ module KIF
       return o unless v0 == "on" && v1 == "off"
       desc = o.description
       desc = [desc[1], desc[0]] if desc.is_a?(Array) && desc.length == 2
-      return EnumOption.new(o.name, [_INTL("Off"), _INTL("On")],
-                            proc { (o.get.to_i == 0) ? 1 : 0 },
-                            proc { |v| o.set(v.to_i == 0 ? 1 : 0) },
-                            desc)
+      w = EnumOption.new(o.name, [_INTL("Off"), _INTL("On")],
+                         proc { (o.get.to_i == 0) ? 1 : 0 },
+                         proc { |v| o.set(v.to_i == 0 ? 1 : 0) },
+                         desc)
+      w.instance_variable_set(:@kif_bool_flip, true)   # DESCRIPTIONS are written On-first
+      return w
     end
 
     # Every setting the player can see now, in menu order:
@@ -311,11 +313,17 @@ module KIF
         end
       end
       withset = list.reject { |e| e.settings.nil? || e.settings.empty? }
-      if !withset.empty?
+      bycat = defined?(KIF::ModSettings) && KIF::ModSettings.active? && !KIF::ModSettings.registry.empty?
+      if !withset.empty? || bycat
         rows << Row.new(:head, nil, nil, _INTL("Settings"), :mods, "Settings", 0, nil)
         withset.each do |e|
           opt = ButtonOption.new(_INTL("{1} settings", e.name), nil, _INTL("Settings added by {1}", e.name))
           rows << Row.new(:opt, opt, :global, opt.name, :mods, "Settings", 0, nil, [:mod_page, e])
+        end
+        # mods that register through ModSettingsMenu have no row of their own
+        if bycat
+          opt = ButtonOption.new(_INTL("Settings by category"), nil, _INTL("Every mod's settings, sorted by category"))
+          rows << Row.new(:opt, opt, :global, opt.name, :mods, "Settings", 0, nil, [:categories])
         end
       end
       return rows

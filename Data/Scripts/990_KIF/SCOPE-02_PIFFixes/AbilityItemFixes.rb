@@ -53,7 +53,7 @@ class PokeBattle_Battler
     return nil
   end
 
-  alias kif_aif_affectedByPowder? affectedByPowder?
+  alias kif_aif_affectedByPowder? affectedByPowder? unless method_defined?(:kif_aif_affectedByPowder?)
   def affectedByPowder?(showMsg = false)
     why = kif_aif_powder_block
     return kif_aif_affectedByPowder?(showMsg) if !why
@@ -73,7 +73,7 @@ class PokeBattle_Battler
 
   # After PIF's own checks (Protect, Magic Coat, Grass...), as its gen-6 code;
   # only its Substitute check comes before this now, and both just block.
-  alias kif_aif_pbSuccessCheckAgainstTarget pbSuccessCheckAgainstTarget
+  alias kif_aif_pbSuccessCheckAgainstTarget pbSuccessCheckAgainstTarget unless method_defined?(:kif_aif_pbSuccessCheckAgainstTarget)
   def pbSuccessCheckAgainstTarget(move, user, target)
     return false if !kif_aif_pbSuccessCheckAgainstTarget(move, user, target)
     why = move.powderMove? && target.kif_aif_powder_block
@@ -94,7 +94,7 @@ class PokeBattle_Battler
 end
 
 class PokeBattle_Move
-  alias kif_aif_ignoresSubstitute? ignoresSubstitute?
+  alias kif_aif_ignoresSubstitute? ignoresSubstitute? unless method_defined?(:kif_aif_ignoresSubstitute?)
   def ignoresSubstitute?(user)
     return true if user && user.hasActiveAbility?(:INFILTRATOR)
     return kif_aif_ignoresSubstitute?(user)

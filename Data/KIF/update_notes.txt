@@ -1,3 +1,9 @@
+KIF 2.0.13
+- Fixed: Symbiosis now passes its item to an ally, and Sweet Veil keeps allies awake too.
+- Fixed: Red Card no longer drags out a Pokemon with Suction Cups or Ingrain (the card is still used up).
+- Fixed: Overcoat and Safety Goggles now block powder moves, and Infiltrator gets past Substitute.
+- Fixed: Power Trick and Guard Split use the right stats under Wonder Room.
+
 KIF 2.0.12
 - New: Widescreen (Options > Graphics > Overworld, On by default) renders the title screen and overworld in 16:9 with menus and battles centered.
 - New: Search in the Mod Documentation, Update history and What's new reader (press D to search and jump between highlighted matches).

@@ -423,6 +423,8 @@ module KIF
         vals = (opt.respond_to?(:values) && opt.values.is_a?(Array)) ? opt.values : nil
         return nil unless vals && vals.length == d.length
         v = (opt.get rescue 0)
+        # an On/Off row the screen shows as Off/On: these texts are written On-first
+        v = 1 - v if v.is_a?(Integer) && d.length == 2 && opt.instance_variable_defined?(:@kif_bool_flip)
         return KIF::Keys.fill(_INTL(d[v.is_a?(Integer) ? v : 0] || d[0]))
       end
       return KIF::Keys.fill(_INTL(d))

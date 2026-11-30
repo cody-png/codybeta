@@ -139,7 +139,7 @@ if defined?(KIF::MapZoom) && KIF::MapZoom.respond_to?(:clamp)
     alias kif_mp_clamp clamp unless method_defined?(:kif_mp_clamp)
 
     def clamp(map, dx, dy)
-      if map && !defined?(KitTest) && KIF::MapPolish.outdoor_map?(map.map_id) && !dark?(map)
+      if map && KIF::MapPolish.outdoor_map?(map.map_id) && !dark?(map)
         return [dx.round, dy.round]
       end
       return kif_mp_clamp(map, dx, dy)

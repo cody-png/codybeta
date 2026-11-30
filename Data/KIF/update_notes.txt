@@ -1,3 +1,9 @@
+KIF 2.0.14
+- Fixed: mod settings added through the shared mod settings menu can be opened again (Mods > Settings by category).
+- Fixed: K-Eggs Rarity, Battle Animations, Autosave and Kuray's Shenanigans showed the description of the other value.
+- Fixed: the question before installing a mod again says when the mod lists nothing it needs.
+- Fixed: with Widescreen on, a mod's own overworld zoom keeps the player centered.
+
 KIF 2.0.13
 - Fixed: Symbiosis now passes its item to an ally, and Sweet Veil keeps allies awake too.
 - Fixed: Red Card no longer drags out a Pokemon with Suction Cups or Ingrain (the card is still used up).

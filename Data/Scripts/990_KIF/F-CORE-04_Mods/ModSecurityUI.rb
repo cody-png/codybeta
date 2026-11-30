@@ -160,8 +160,9 @@ module KIF
       j = item.json
       perms = j["permissions"].is_a?(Array) ? (j["permissions"].select { |x| x.is_a?(String) } & KIF::ModCheck::PERMISSION_NAMES) : nil
       bits = []
-      if perms && !perms.empty?
-        bits << _INTL("It says it: {1}.", perms.map { |p| SHORT[p] }.compact.first(5).join(", "))
+      if perms.nil? then bits << _INTL("It does not list what it needs.")
+      elsif perms.empty? then bits << _INTL("It says it needs nothing special.")
+      else bits << _INTL("It says it: {1}.", perms.map { |p| SHORT[p] }.compact.first(5).join(", "))
       end
       r = KIF::ModTrust.revoked_item(item.id, item.version)
       bits << _INTL("It was withdrawn: {1}", r["reason"]) if r

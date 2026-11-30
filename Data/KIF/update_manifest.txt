@@ -1,4 +1,4 @@
-KIF-MANIFEST 1 version=2.0.12 channel=stable files=30473
+KIF-MANIFEST 1 version=2.0.13 channel=stable files=30474
 c65b0fb10ff84054f38fbc53d9f6ed79eac2c1aa 23305 Archipelago/KIF.yaml
 5ec9399a060ad7f71049adcf49b722c9aaa999bb 560815 Archipelago/kif.apworld
 9535e6ead24be7e2c9c1c4e7d9e62b77c0da28df 1973679 Audio/BGM/Azalea Town.ogg
@@ -3393,7 +3393,7 @@ cc9ae33b53b8440a7ab35c0938c49f44ee37dce3 8583 Audio/SE/steps/water.ogg
 0fcdfa35350ee75066a25ba7163cc0301ee19dd8 16136 Audio/SE/superdamage.ogg
 307ee775d5ee6b3d0cb4ae49c4eda53e1d9c3acc 8080 Audio/SE/throw.ogg
 92e5337776335e4c00586e64a627788e66fb307b 13493 Audio/SE/whistle.ogg
-5cc047f639a054b3628b994a7d5543c4628aa0d3 83057 CHANGELOG.md
+c53bf748419d5fe38ebae7d10ab9bd7c84f0780c 83984 CHANGELOG.md
 a90df9173af903166d5dd393028faa96bca63deb 10707 Credits.txt
 7967a5432e745ce89c252788128efc799d8cd787 1574 Data/Actors.rxdata
 0f021a510dd577e0a88c1c82556e4ad9feab047e 32276 Data/Animations.rxdata
@@ -3406,14 +3406,14 @@ dee6de55a269bc79900f41c5c7c5de66081cf7a3 240857 Data/EditorScripts.rxdata
 3e62ba6d258bc19fc16370f283c930709a15ef2b 428 Data/Items.rxdata
 6ec8d986937cba90e5d03abf9bdc09f7dc79698d 43684 Data/KIF/MODDING.md
 ef274be56fa0a395d41f9d20c4627b84d49f9e46 4878 Data/KIF/MysteryGift_KIF.txt
-58a31b36bd62e862a496315b8e6d56ac12515a36 81220 Data/KIF/changelog.txt
+2462abe91a20c3c8b0b021afe98bc4d65138b9d3 82101 Data/KIF/changelog.txt
 413b744ee0239402b70786e0cf48cf902aa2fcaa 613525 Data/KIF/entrances.dat
 783e450ff7a98e577f3199267c443b992124b7cf 455844 Data/KIF/legacy_custom_sprites.dat
 ccdde561e5fc62b0b3ebd760916e6e29eb9c07f9 21721 Data/KIF/trainers_challenge.dat
 51ae8dc079aba6cb133e937aa8f37d8e131ec3b0 89121 Data/KIF/trainers_ext_classic.dat
 3a34ecaa72fdc1ac0a01632fd37e1e90137c8fa4 208629 Data/KIF/trainers_ext_expert.dat
 db4fedf795b60a9496c76d17deba35acaa8f6f17 124215 Data/KIF/trainers_ext_remix.dat
-458bc2dbdb1a5cfbd625ca6830048c1359f295b1 14957 Data/KIF/update_notes.txt
+56264fc0b0e013cf8c457314976e1ad1ec8492f8 15346 Data/KIF/update_notes.txt
 9a527fb1c545d642d4a709d95452fbabcc853867 78297 Data/Map001.rxdata
 775d19da5c3949f878e650e7bbd242a6a300dfe4 5213 Data/Map002.rxdata
 c3b515ce84529786f64ff576c20ffc7be05d739d 17634 Data/Map003.rxdata
@@ -4870,7 +4870,7 @@ cf3dadd705144fa6abf160e5f077895215bd294c 13980 Data/Scripts/990_KIF/000_Core/015
 b39d0a496ed3588fde4bc6f1a2512945696215ea 4673 Data/Scripts/990_KIF/000_Core/019_KIF_AbilityText.rb
 83c853f83f6306023c70c992cbfbd18cbbd8869e 4503 Data/Scripts/990_KIF/000_CrashLog.rb
 08d1a85457b2de28c02225d981e68d513e339585 5883 Data/Scripts/990_KIF/000_Paths.rb
-4365bb6a2b029b5a3c2446eeaf5ef0eb1c4fe8f8 1641 Data/Scripts/990_KIF/000_README.rb
+abecf08f1d564f4d519fee5f562e9a3ca444da32 1641 Data/Scripts/990_KIF/000_README.rb
 d00182ed882a1c5dd20537ac010a065b2f09a9ca 5328 Data/Scripts/990_KIF/F-BATTLE-01_BattleFormat/BattleFormat.rb
 0d98c2eefb4553d71c6f79ae75fa0322d53a95c7 5359 Data/Scripts/990_KIF/F-BATTLE-02_AutoBattle/AutoBattle.rb
 20746c28ac5125f920561939f885d1f5e10b23ee 13689 Data/Scripts/990_KIF/F-BATTLE-02_AutoBattle/AutoBattleChoices.rb
@@ -4990,6 +4990,7 @@ ab2887898eb0a81588d6021c1cc2b7cfdbf91c2b 32977 Data/Scripts/990_KIF/F-UI-12_Livi
 143ff427ce2f9d9bb13cd89562791bc1f7874a9d 41573 Data/Scripts/990_KIF/F-UI-13_Mouse/Mouse.rb
 29a79d324d21c2680e3c7e4fa492048ab88e3a01 20443 Data/Scripts/990_KIF/F-UI-13_Mouse/MouseScreens.rb
 4e7b426e36ea54491de92959ce23fade7702b2d6 9887 Data/Scripts/990_KIF/F-UI-14_LineSprites/LineSprites.rb
+ada6380232e0a84136170142a781220d47872f39 6973 Data/Scripts/990_KIF/SCOPE-02_PIFFixes/AbilityItemFixes.rb
 a4d6ac85610792dfcf0357fcff7fb3e58f2ab0eb 5644 Data/Scripts/990_KIF/SCOPE-02_PIFFixes/AtomicWrites.rb
 e45fe29f7a945df327b7517e6e7a4e698484f070 1006 Data/Scripts/990_KIF/SCOPE-02_PIFFixes/AudioNames.rb
 42d3b5f0cfe7c98c210c7aaaada5f2d6e0a2c2e5 648 Data/Scripts/990_KIF/SCOPE-02_PIFFixes/BabySpecies.rb
@@ -5113,7 +5114,7 @@ d079499de234bb27fd9dbe6edbabd4ece1f58ebc 28895 Data/Scripts/990_KIF/ZZ_Extras/C-
 1a704d48e51353a1b4b763c2b4e6b3a850e8c174 32162 Data/System.rxdata
 57538e4e549df4eb8e9369a6883fece2ecff805c 410124 Data/Tilesets.rxdata
 94c39352b0edb225fa90de0ca64fe19c8a5fdae3 345 Data/Troops.rxdata
-3bad7881d2a51854bbf60accf35e2efedb524f52 6 Data/VERSION
+476ede462b3bb67ff091aecd1724775a3949edc5 6 Data/VERSION
 d9bd3526099d335d192e97c503f107f02c8aa2ea 245 Data/Weapons.rxdata
 88cb261de46afa991fb60f0251319dcc0a4b73f5 21823 Data/abilities.dat
 6db551d2203ffcddbf4b6d82646a77b13e790887 11962 Data/berry_data.dat

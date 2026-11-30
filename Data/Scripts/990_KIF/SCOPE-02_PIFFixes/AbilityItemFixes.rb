@@ -5,9 +5,11 @@
 #   returned when the Pokemon had no item, and `b.opposes?` without an argument
 #   only looked for allies of the player's side.
 # - Sweet Veil kept only its holder awake, not its allies (no ally handler).
-# - Red Card dragged out a Pokemon with Suction Cups or rooted by Ingrain.
-# - Overcoat's powder block and Infiltrator's Substitute bypass were limited to
-#   MECHANICS_GENERATION >= 6; PIF runs 5, so neither worked.
+# - Red Card dragged out a Pokemon with Suction Cups or rooted by Ingrain
+#   (now: card used up, attacker stays in).
+# - Overcoat's and Safety Goggles' powder block and Infiltrator's Substitute
+#   bypass were limited to MECHANICS_GENERATION >= 6; PIF runs 5, so none of
+#   them worked.
 # - Power Trick and Guard Split read Defense / Sp. Def through the readers that
 #   Wonder Room swaps, so under Wonder Room they mixed the two stats up.
 # Always on (bug fixes). Date: 2026-11-29.
@@ -42,31 +44,41 @@ class PokeBattle_Battler
     end
   end
 
-  alias kif_aif_affectedByPowder? affectedByPowder?
-  def affectedByPowder?(showMsg = false)
-    if Settings::MECHANICS_GENERATION < 6 && !fainted? &&
-       !(pbHasType?(:GRASS) && Settings::MORE_TYPE_EFFECTS) &&
-       hasActiveAbility?(:OVERCOAT) && !@battle.moldBreaker
-      if showMsg
-        @battle.pbShowAbilitySplash(self)
-        if PokeBattle_SceneConstants::USE_ABILITY_SPLASH
-          @battle.pbDisplay(_INTL("{1} is unaffected!", pbThis))
-        else
-          @battle.pbDisplay(_INTL("{1} is unaffected because of its {2}!", pbThis, abilityName))
-        end
-        @battle.pbHideAbilitySplash(self)
-      end
-      return false
-    end
-    return kif_aif_affectedByPowder?(showMsg)
+  # Overcoat and Safety Goggles against powder moves, as PIF does from gen 6
+  def kif_aif_powder_block
+    return nil if Settings::MECHANICS_GENERATION >= 6 || fainted?
+    return nil if pbHasType?(:GRASS) && Settings::MORE_TYPE_EFFECTS   # PIF handles Grass
+    return :ability if hasActiveAbility?(:OVERCOAT) && !@battle.moldBreaker
+    return :item if hasActiveItem?(:SAFETYGOGGLES)
+    return nil
   end
 
+  alias kif_aif_affectedByPowder? affectedByPowder?
+  def affectedByPowder?(showMsg = false)
+    why = kif_aif_powder_block
+    return kif_aif_affectedByPowder?(showMsg) if !why
+    if showMsg && why == :ability
+      @battle.pbShowAbilitySplash(self)
+      if PokeBattle_SceneConstants::USE_ABILITY_SPLASH
+        @battle.pbDisplay(_INTL("{1} is unaffected!", pbThis))
+      else
+        @battle.pbDisplay(_INTL("{1} is unaffected because of its {2}!", pbThis, abilityName))
+      end
+      @battle.pbHideAbilitySplash(self)
+    elsif showMsg
+      @battle.pbDisplay(_INTL("{1} is unaffected because of its {2}!", pbThis, itemName))
+    end
+    return false
+  end
+
+  # After PIF's own checks (Protect, Magic Coat, Grass...), as its gen-6 code;
+  # only its Substitute check comes before this now, and both just block.
   alias kif_aif_pbSuccessCheckAgainstTarget pbSuccessCheckAgainstTarget
   def pbSuccessCheckAgainstTarget(move, user, target)
-    # PIF checks powder moves inline, after Grass; Grass keeps its own message
-    if Settings::MECHANICS_GENERATION < 6 && move.powderMove? &&
-       !(target.pbHasType?(:GRASS) && Settings::MORE_TYPE_EFFECTS) &&
-       target.hasActiveAbility?(:OVERCOAT) && !@battle.moldBreaker
+    return false if !kif_aif_pbSuccessCheckAgainstTarget(move, user, target)
+    why = move.powderMove? && target.kif_aif_powder_block
+    return true if !why
+    if why == :ability
       @battle.pbShowAbilitySplash(target)
       if PokeBattle_SceneConstants::USE_ABILITY_SPLASH
         @battle.pbDisplay(_INTL("It doesn't affect {1}...", target.pbThis(true)))
@@ -74,9 +86,10 @@ class PokeBattle_Battler
         @battle.pbDisplay(_INTL("It doesn't affect {1} because of its {2}.", target.pbThis(true), target.abilityName))
       end
       @battle.pbHideAbilitySplash(target)
-      return false
+    else
+      @battle.pbDisplay(_INTL("It doesn't affect {1}...", target.pbThis(true)))
     end
-    return kif_aif_pbSuccessCheckAgainstTarget(move, user, target)
+    return false
   end
 end
 
@@ -94,11 +107,30 @@ BattleHandlers::StatusImmunityAllyAbility.add(:SWEETVEIL,
   }
 )
 
+# Red Card: still held up and used up against Suction Cups or Ingrain, but the
+# attacker stays in (as in the main games)
 kif_aif_redcard = BattleHandlers::TargetItemAfterMoveUse[:REDCARD]
 BattleHandlers::TargetItemAfterMoveUse.add(:REDCARD,
   proc { |item, battler, user, move, switched, battle|
-    next if user.hasActiveAbility?(:SUCTIONCUPS) || user.effects[PBEffects::Ingrain]
-    kif_aif_redcard.call(item, battler, user, move, switched, battle)
+    anchored = user.hasActiveAbility?(:SUCTIONCUPS) || user.effects[PBEffects::Ingrain]
+    next kif_aif_redcard.call(item, battler, user, move, switched, battle) if !anchored
+    next if user.fainted? || switched.include?(user.index)
+    next if !battle.pbCanChooseNonActive?(user.index)   # Ingrain makes pbCanSwitch? fail
+    battle.pbCommonAnimation("UseItem", battler)
+    battle.pbDisplay(_INTL("{1} held up its {2} against {3}!",
+       battler.pbThis, battler.itemName, user.pbThis(true)))
+    battler.pbConsumeItem
+    if user.hasActiveAbility?(:SUCTIONCUPS)
+      battle.pbShowAbilitySplash(user)
+      if PokeBattle_SceneConstants::USE_ABILITY_SPLASH
+        battle.pbDisplay(_INTL("{1} anchors itself!", user.pbThis))
+      else
+        battle.pbDisplay(_INTL("{1} anchors itself with {2}!", user.pbThis, user.abilityName))
+      end
+      battle.pbHideAbilitySplash(user)
+    else
+      battle.pbDisplay(_INTL("{1} anchored itself with its roots!", user.pbThis))
+    end
   }
 )
 

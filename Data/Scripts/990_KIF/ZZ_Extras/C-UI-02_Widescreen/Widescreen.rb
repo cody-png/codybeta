@@ -330,3 +330,17 @@ if defined?(Viewport)
     end
   end
 end
+
+#-------------------------------------------------------------------------------
+# Party panels: PIF puts the right column at Graphics.width / 2, which is past
+# the middle of the centered 512 px party screen (it was cut off).
+#-------------------------------------------------------------------------------
+[PokemonPartyPanel, PokemonPartyBlankPanel].each do |klass|
+  klass.class_eval do
+    alias_method :kif_ws_initialize, :initialize unless private_method_defined?(:kif_ws_initialize)
+    def initialize(pokemon, index, viewport = nil)
+      kif_ws_initialize(pokemon, index, viewport)
+      self.x = (index % 2) * KIF::Widescreen::BASE_W / 2 if KIF::Widescreen.active?
+    end
+  end
+end

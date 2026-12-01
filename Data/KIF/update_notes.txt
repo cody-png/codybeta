@@ -1,3 +1,7 @@
+KIF 2.0.16
+- Held items show their own icon in the party screen instead of the small bag.
+- Fixed: with Widescreen on, the party screen's right column was cut off.
+
 KIF 2.0.15
 - Fixed: starting a New Game no longer gets stuck on a black screen (since 2.0.12).
 

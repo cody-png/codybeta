@@ -1,3 +1,6 @@
+KIF 2.0.15
+- Fixed: starting a New Game no longer gets stuck on a black screen (since 2.0.12).
+
 KIF 2.0.14
 - Fixed: mod settings added through the shared mod settings menu can be opened again (Mods > Settings by category).
 - Fixed: K-Eggs Rarity, Battle Animations, Autosave and Kuray's Shenanigans showed the description of the other value.

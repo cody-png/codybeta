@@ -820,6 +820,8 @@ module KIF
         h["t1"] = p.instance_variable_get(:@type1kuray).to_s if p.instance_variable_get(:@type1kuray)
         h["t2"] = p.instance_variable_get(:@type2kuray).to_s if p.instance_variable_get(:@type2kuray)
         h["to"] = 1 if p.instance_variable_get(:@typeoverwrite)
+        ft = p.instance_variable_get(:@kif_fusion_types)
+        h["ft"] = ft.map { |r| r && [r[0].to_s, r[1]] } if ft.is_a?(Array)   # F-FUSION-04 picked types
         return h
       end
 
@@ -908,6 +910,8 @@ module KIF
         p.instance_variable_set(:@type1kuray, t1) if t1
         p.instance_variable_set(:@type2kuray, t2) if t2
         p.instance_variable_set(:@typeoverwrite, true) if h["to"] == 1 && (t1 || t2)
+        ft = defined?(KIF::FusionBuilder) ? KIF::FusionBuilder.sanitize(h["ft"]) : nil
+        p.instance_variable_set(:@kif_fusion_types, ft) if ft
         p.calc_stats
         # the stats its own game worked out (IV and EV modes differ per save), up to
         # what the most generous modes could give

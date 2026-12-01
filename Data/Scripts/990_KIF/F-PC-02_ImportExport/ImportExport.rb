@@ -321,7 +321,7 @@ module KIF
       head_gender head_nickname head_shiny head_shinyhue head_shinyr head_shinyg head_shinyb
       head_shinykrs body_shiny body_shinyhue body_shinyr body_shinyg body_shinyb body_shinykrs
       kuray_no_evo ribbons spriteform_body spriteform_head type1kuray type2kuray typeoverwrite
-      sprite_scale size_category
+      sprite_scale size_category kif_fusion_types
     ]
     SPECIAL_KEYS = %w[species exp level owner moves mail heal_status pif_extra json_version]
     SKIP_EXTRA = [:@species_data, :@moves, :@owner, :@mail, :@kif_banked_exp, :@kif_sd_token]
@@ -522,6 +522,7 @@ module KIF
         when "timeReceived", "timeEggHatched", "personalID" then v = v.to_i
         when "name"      then v = v.is_a?(String) ? v : nil
         when "type1kuray", "type2kuray" then v = valid?(GameData::Type, v) ? sym(v) : nil
+        when "kif_fusion_types" then v = defined?(KIF::FusionBuilder) ? KIF::FusionBuilder.sanitize(v) : nil
         when "heal_status", "mail" then next
         end
         next unless plain_ok.call(v)

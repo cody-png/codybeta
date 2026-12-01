@@ -16,8 +16,9 @@
 # Normal/Flying rule and Type Override (prepended, so it stays in front).
 #
 # Doubled typing: effectiveness against the doubled type counts twice
-# (x2 -> x4, x0.5 -> x0.25, immune stays immune) and its STAB is x2 instead of
-# x1.5 (Adaptability stays x2). Battle damage, Stealth Rock, the AI's damage
+# (x2 -> x4, x0.5 -> x0.25, immune stays immune) and its STAB bonus is doubled:
+# x2 instead of x1.5, and x3 instead of x2 with Adaptability (Cody, 2026-12-01).
+# Battle damage, Stealth Rock, the AI's damage
 # guess and Battle Info's hints (they use pbCalcTypeMod) all see it. While
 # the battler's types are changed in battle (Soak, Transform, Roost...) it is
 # not doubled. The Summary and the Pokédex entry of the Pokémon show two chips.
@@ -67,6 +68,12 @@ module KIF
     def self.times(ret, m)
       v = ret * m
       return (v.is_a?(Integer) && v.even?) ? v / 2 : v / 2.0
+    end
+
+    # Doubled typing doubles the STAB bonus: +50% -> +100% (x1.5 -> x2), and
+    # with Adaptability +100% -> +200% (x2 -> x3). Applied on top of PIF's STAB.
+    def self.stab_boost(user)
+      return user.hasActiveAbility?(:ADAPTABILITY) ? 3 / 2.0 : 2 / 1.5
     end
 
     # The battler whose entry hazards are being worked out (Stealth Rock
@@ -157,13 +164,11 @@ end
 
 class PokeBattle_Move
   prepend KIFFusionBuilderTypeMod
-
   module KIFFusionBuilderStab
     def pbCalcDamageMultipliers(user, target, numTargets, type, baseDmg, multipliers)
       ret = super
-      if type && user.respond_to?(:kif_doubled_type) && user.kif_doubled_type == type &&
-         !user.hasActiveAbility?(:ADAPTABILITY)
-        multipliers[:final_damage_multiplier] *= 2 / 1.5   # STAB x2 instead of x1.5
+      if type && user.respond_to?(:kif_doubled_type) && user.kif_doubled_type == type
+        multipliers[:final_damage_multiplier] *= KIF::FusionBuilder.stab_boost(user)
       end
       return ret
     end
@@ -180,8 +185,8 @@ class PokeBattle_AI
       return ret if !ret.is_a?(Numeric) || ret <= 0 || move.is_a?(PokeBattle_FixedDamageMove)
       return ret if skill < PBTrainerAI.mediumSkill   # the AI's STAB needs medium skill
       t = user.respond_to?(:kif_doubled_type) ? user.kif_doubled_type : nil
-      return ret unless t && pbRoughType(move, user, skill) == t && !user.hasActiveAbility?(:ADAPTABILITY)
-      return (ret * 2 / 1.5).floor
+      return ret unless t && pbRoughType(move, user, skill) == t
+      return (ret * KIF::FusionBuilder.stab_boost(user)).floor
     end
   end
   prepend KIFFusionBuilderRough

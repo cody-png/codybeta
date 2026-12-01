@@ -181,7 +181,7 @@ module KIF
       def effect_lines
         t1, t2 = types
         lines = []
-        lines << _INTL("Doubled: STAB x2, weaknesses and resistances count twice.") if t2 && t2 == t1
+        lines << _INTL("Doubled: STAB x2 (Adaptability x3), weaknesses and resistances count twice.") if t2 && t2 == t1
         groups = Hash.new { |h, k| h[k] = [] }
         GameData::Type.each do |ty|
           next if ty.pseudo_type

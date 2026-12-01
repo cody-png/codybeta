@@ -1144,10 +1144,32 @@ module Game
   class << self
     alias kif_nz_start_new start_new unless method_defined?(:kif_nz_start_new)
 
+    # Asked on the map's first frame: start_new's Scene_Map has no spritesets
+    # yet, and a message box there crashed in Scene_Map#spriteset (black screen).
     def start_new(*args)
       ret = kif_nz_start_new(*args)
-      KIF::Nuzlocke.ask_at_save_start
+      KIF::Nuzlocke.ask_pending = true
       return ret
     end
+  end
+end
+
+module KIF
+  module Nuzlocke
+    class << self
+      attr_accessor :ask_pending
+    end
+  end
+end
+
+class Scene_Map
+  alias kif_nz_update update unless method_defined?(:kif_nz_update)
+
+  def update
+    if KIF::Nuzlocke.ask_pending && @spritesets
+      KIF::Nuzlocke.ask_pending = false
+      KIF::Nuzlocke.ask_at_save_start
+    end
+    kif_nz_update
   end
 end

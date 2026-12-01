@@ -25,6 +25,11 @@
 # Confirm always fuses the current forms ("Fuse <name>" while previewing).
 # The nature is the body's (the first choice on the next screen).
 # Off = PIF's original screen.
+# 2026-12-01 (with F-FUSION-04): the types picked on the Types screen show on
+# both sides (two chips when doubled); the level sits after the name, not in
+# the box over the sprite; the Evolutions hint is at the bottom left, sized to
+# its text; with Widescreen, PIF's Cancel, hand and Evolutions sprites move
+# with the centred screen and the shade covers the whole width.
 #===============================================================================
 KIF::Options.define(:cody_fusionscreen, 1, :global)
 
@@ -48,7 +53,7 @@ module KIF
     STATS_Y   = 252
     STATS_H   = 78
     CANCEL_Y  = 326
-    HINT_Y    = 346
+    HINT_Y    = 338
     ARROW_Y   = -18
     ARROW_CANCEL_Y = 276
     STATS     = [[:HP, "HP"], [:ATTACK, "Atk"], [:DEFENSE, "Def"],
@@ -317,8 +322,8 @@ class FusionPreviewScreen
     @cody_overlay.z = 2
     @cody_types = AnimatedBitmap.new("Graphics/Pictures/types")
     # Bottom left, beside Cancel: at the top the hand cursor covered it
-    @cody_hint = BitmapSprite.new(124, 28, @cody_vp)
-    @cody_hint.x = 8
+    @cody_hint = BitmapSprite.new(130, 40, @cody_vp)
+    @cody_hint.x = 6
     @cody_hint.y = fs::HINT_Y
     @cody_hint.z = 3
     cody_fs_hint
@@ -505,10 +510,14 @@ class FusionPreviewScreen
   def cody_fs_hint
     bmp = @cody_hint.bitmap
     bmp.clear
-    bmp.fill_rect(0, 0, bmp.width, bmp.height, KIF::FusionScreen::HINT_BG)
+    # two lines, sized to the text: one 124 px line cut "Evolutions" off, and
+    # on one line it doesn't fit beside Cancel
+    lines = [_INTL("{1}:", KIF::Keys.name(Input::ACTION)), _INTL("Evolutions")]
     pbSetSmallFont(bmp)
-    pbDrawTextPositions(bmp, [[_INTL("{1}: Evolutions", KIF::Keys.name(Input::ACTION)), 6, -4, 0,
-                               KIF::FusionScreen::LABEL, Color.new(48, 48, 48)]])
+    w = [lines.map { |l| bmp.text_size(l).width }.max + 12, bmp.width].min
+    bmp.fill_rect(0, 0, w, bmp.height, KIF::FusionScreen::HINT_BG)
+    sh = Color.new(48, 48, 48)
+    pbDrawTextPositions(bmp, lines.each_with_index.map { |l, i| [l, 6, -4 + i * 18, 0, KIF::FusionScreen::LABEL, sh] })
   end
 
   #-----------------------------------------------------------------------------

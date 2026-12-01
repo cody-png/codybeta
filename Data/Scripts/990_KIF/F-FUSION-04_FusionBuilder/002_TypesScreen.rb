@@ -128,7 +128,7 @@ module KIF
       # first choice there (head pokemon, body poke2)
       def initialize(pokemon, poke2, ss)
         @head, @body, @ss = pokemon, poke2, ss
-        @dex = getFusedPokemonIdFromDexNum(getDexNumberForSpecies(@body.species), getDexNumberForSpecies(@head.species))
+        @dex = @body.species_data.id_number * NB_POKEMON + @head.species_data.id_number   # a number, as C-FUSION-02 uses
         @level = calculateFusedPokemonLevel(@body.level, @head.level, ss)
         @pool = KIF::FusionBuilder.pool(@head, @body)
         @picks = default_picks

@@ -13,7 +13,7 @@
 #
 # A Pokémon without it (every NPC/trainer fusion, every save made before this)
 # keeps PIF's typing. The pick wins over Dominant Fusion Types, the
-# Normal/Flying rule and Type Override (prepended, so it stays in front).
+# Normal/Flying rule and Type Override (Type Override steps aside while a pick is stored).
 #
 # Doubled typing: effectiveness against the doubled type counts twice
 # (x2 -> x4, x0.5 -> x0.25, immune stays immune) and its STAB bonus is doubled:
@@ -104,40 +104,45 @@ class Pokemon
     return (p && p[2]) ? p[0] : nil
   end
 
-  module KIFFusionBuilderTypes
-    def type1
-      p = kif_fusion_pair
-      return p ? p[0] : super
-    end
+  # Guarded aliases, not prepends: other KIF layers and mods alias these
+  # methods too (kit 294/351). Type Override (F-POKE-08) loads after this and
+  # steps aside while a pick is stored.
+  alias kif_fb_type1 type1 unless method_defined?(:kif_fb_type1)
+  alias kif_fb_type2 type2 unless method_defined?(:kif_fb_type2)
+  alias kif_fb_types types unless method_defined?(:kif_fb_types)
+  alias kif_fb_species_set species= unless method_defined?(:kif_fb_species_set)
 
-    def type2
-      p = kif_fusion_pair
-      return p ? p[1] : super
-    end
-
-    def types
-      p = kif_fusion_pair
-      return super unless p
-      return (p[1] != p[0]) ? [p[0], p[1]] : [p[0]]
-    end
-
-    # DNA Reversers / Infinite Reversers swap head and body: the picked types
-    # stay the same, so the refs swap too. (Evolution changes one half only.)
-    def species=(value)
-      old = (@kif_fusion_types && GameData::Species.get(@species)) rescue nil
-      ret = super
-      if old.is_a?(GameData::FusedSpecies) && @kif_fusion_types
-        cur = GameData::Species.get(@species) rescue nil
-        if cur.is_a?(GameData::FusedSpecies) && cur.id != old.id &&
-           cur.head_pokemon.id == old.body_pokemon.id && cur.body_pokemon.id == old.head_pokemon.id
-          swap = { :head => :body, :body => :head }
-          @kif_fusion_types = @kif_fusion_types.map { |r| r && [swap[r[0]], r[1]] }
-        end
-      end
-      return ret
-    end
+  def type1
+    p = kif_fusion_pair
+    return p ? p[0] : kif_fb_type1
   end
-  prepend KIFFusionBuilderTypes
+
+  def type2
+    p = kif_fusion_pair
+    return p ? p[1] : kif_fb_type2
+  end
+
+  def types
+    p = kif_fusion_pair
+    return kif_fb_types unless p
+    return (p[1] != p[0]) ? [p[0], p[1]] : [p[0]]
+  end
+
+  # DNA Reversers / Infinite Reversers swap head and body: the picked types
+  # stay the same, so the refs swap too. (Evolution changes one half only.)
+  def species=(value)
+    old = (@kif_fusion_types && GameData::Species.get(@species)) rescue nil
+    ret = kif_fb_species_set(value)
+    if old.is_a?(GameData::FusedSpecies) && @kif_fusion_types
+      cur = GameData::Species.get(@species) rescue nil
+      if cur.is_a?(GameData::FusedSpecies) && cur.id != old.id &&
+         cur.head_pokemon.id == old.body_pokemon.id && cur.body_pokemon.id == old.head_pokemon.id
+        swap = { :head => :body, :body => :head }
+        @kif_fusion_types = @kif_fusion_types.map { |r| r && [swap[r[0]], r[1]] }
+      end
+    end
+    return ret
+  end
 end
 
 #-------------------------------------------------------------------------------
@@ -152,76 +157,82 @@ class PokeBattle_Battler
     return pbTypes(true).include?(t) ? t : nil
   end
 
-  module KIFFusionBuilderBattler
-    def pbInitPokemon(*args)
-      @kif_fb_changed = nil
-      return super
-    end
+  alias kif_fb_pbInitPokemon pbInitPokemon unless method_defined?(:kif_fb_pbInitPokemon)
+  alias kif_fb_pbChangeTypes pbChangeTypes unless method_defined?(:kif_fb_pbChangeTypes)
 
-    # Soak, Conversion, Reflect Type...: no longer the typing that was built
-    def pbChangeTypes(*args)
-      @kif_fb_changed = true
-      return super
-    end
+  def pbInitPokemon(*args)
+    @kif_fb_changed = nil
+    return kif_fb_pbInitPokemon(*args)
   end
-  prepend KIFFusionBuilderBattler
-end
 
-# Moves (battle damage, Battle Info hints) and the AI share this
-module KIFFusionBuilderTypeMod
-  def pbCalcTypeMod(moveType, user, target)
-    ret = super
-    return ret if !moveType || moveType == :SHADOW || !ret || ret == 0
-    t = target.respond_to?(:kif_doubled_type) ? target.kif_doubled_type : nil
-    return ret unless t
-    return KIF::FusionBuilder.times(ret, pbCalcTypeModSingle(moveType, t, user, target))
+  # Soak, Conversion, Reflect Type...: no longer the typing that was built
+  def pbChangeTypes(*args)
+    @kif_fb_changed = true
+    return kif_fb_pbChangeTypes(*args)
   end
 end
 
+module KIF
+  module FusionBuilder
+    # A type multiplier with the doubled type counted once more
+    def self.type_mod(ret, owner, moveType, user, target)
+      return ret if !moveType || moveType == :SHADOW || !ret || ret == 0
+      t = target.respond_to?(:kif_doubled_type) ? target.kif_doubled_type : nil
+      return ret unless t
+      return times(ret, owner.pbCalcTypeModSingle(moveType, t, user, target))
+    end
+  end
+end
+
+# Moves (battle damage, Battle Info hints)
 class PokeBattle_Move
-  prepend KIFFusionBuilderTypeMod
-  module KIFFusionBuilderStab
-    def pbCalcDamageMultipliers(user, target, numTargets, type, baseDmg, multipliers)
-      ret = super
-      if type && user.respond_to?(:kif_doubled_type) && user.kif_doubled_type == type
-        multipliers[:final_damage_multiplier] *= KIF::FusionBuilder.stab_boost(user)
-      end
-      return ret
-    end
+  alias kif_fb_pbCalcTypeMod pbCalcTypeMod unless method_defined?(:kif_fb_pbCalcTypeMod)
+  alias kif_fb_pbCalcDamageMultipliers pbCalcDamageMultipliers unless method_defined?(:kif_fb_pbCalcDamageMultipliers)
+
+  def pbCalcTypeMod(moveType, user, target)
+    return KIF::FusionBuilder.type_mod(kif_fb_pbCalcTypeMod(moveType, user, target), self, moveType, user, target)
   end
-  prepend KIFFusionBuilderStab
+
+  def pbCalcDamageMultipliers(user, target, numTargets, type, baseDmg, multipliers)
+    ret = kif_fb_pbCalcDamageMultipliers(user, target, numTargets, type, baseDmg, multipliers)
+    if type && user.respond_to?(:kif_doubled_type) && user.kif_doubled_type == type
+      multipliers[:final_damage_multiplier] *= KIF::FusionBuilder.stab_boost(user)
+    end
+    return ret
+  end
 end
 
 class PokeBattle_AI
-  prepend KIFFusionBuilderTypeMod
+  alias kif_fb_pbCalcTypeMod pbCalcTypeMod unless method_defined?(:kif_fb_pbCalcTypeMod)
+  alias kif_fb_pbRoughDamage pbRoughDamage unless method_defined?(:kif_fb_pbRoughDamage)
 
-  module KIFFusionBuilderRough
-    def pbRoughDamage(move, user, target, skill, *args)
-      ret = super
-      return ret if !ret.is_a?(Numeric) || ret <= 0 || move.is_a?(PokeBattle_FixedDamageMove)
-      return ret if skill < PBTrainerAI.mediumSkill   # the AI's STAB needs medium skill
-      t = user.respond_to?(:kif_doubled_type) ? user.kif_doubled_type : nil
-      return ret unless t && pbRoughType(move, user, skill) == t
-      return (ret * KIF::FusionBuilder.stab_boost(user)).floor
-    end
+  def pbCalcTypeMod(moveType, user, target)
+    return KIF::FusionBuilder.type_mod(kif_fb_pbCalcTypeMod(moveType, user, target), self, moveType, user, target)
   end
-  prepend KIFFusionBuilderRough
+
+  def pbRoughDamage(move, user, target, skill, *args)
+    ret = kif_fb_pbRoughDamage(move, user, target, skill, *args)
+    return ret if !ret.is_a?(Numeric) || ret <= 0 || move.is_a?(PokeBattle_FixedDamageMove)
+    return ret if skill < PBTrainerAI.mediumSkill   # the AI's STAB needs medium skill
+    t = user.respond_to?(:kif_doubled_type) ? user.kif_doubled_type : nil
+    return ret unless t && pbRoughType(move, user, skill) == t
+    return (ret * KIF::FusionBuilder.stab_boost(user)).floor
+  end
 end
 
 # Stealth Rock reads Effectiveness.calculate with the battler's types
 class PokeBattle_Battle
-  module KIFFusionBuilderEntry
-    def pbOnActiveOne(battler, *args)
-      old = KIF::FusionBuilder.entering
-      KIF::FusionBuilder.entering = battler
-      begin
-        return super
-      ensure
-        KIF::FusionBuilder.entering = old
-      end
+  alias kif_fb_pbOnActiveOne pbOnActiveOne unless method_defined?(:kif_fb_pbOnActiveOne)
+
+  def pbOnActiveOne(battler, *args)
+    old = KIF::FusionBuilder.entering
+    KIF::FusionBuilder.entering = battler
+    begin
+      return kif_fb_pbOnActiveOne(battler, *args)
+    ensure
+      KIF::FusionBuilder.entering = old
     end
   end
-  prepend KIFFusionBuilderEntry
 end
 
 module Effectiveness
@@ -247,7 +258,7 @@ alias kif_fb_unfuseCore unfuseCore unless Object.method_defined?(:kif_fb_unfuseC
 def unfuseCore(fused_pokemon)
   ret = kif_fb_unfuseCore(fused_pokemon)
   # only the parts: with a full party PIF can still cancel and keep the fusion
-  (ret || []).each { |p| p.kif_fusion_types = nil if p.is_a?(Pokemon) }
+  ret.each { |p| p.kif_fusion_types = nil if p.is_a?(Pokemon) } if ret.is_a?(Array)   # other layers may return a Symbol
   return ret
 end
 

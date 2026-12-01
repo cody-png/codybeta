@@ -347,6 +347,7 @@ class FusionPreviewScreen
     if pad > 0
       @sprites["cancel"].x += pad
       @sprites["evo"].x += pad if @sprites["evo"]
+      @sprites["arrow"].x += pad   # later moves set it in updateSelectionGraphics
       bg = @sprites["background"]
       bg.zoom_x = Graphics.width.to_f / bg.bitmap.width if bg && bg.bitmap && bg.bitmap.width > 0
     end

@@ -120,6 +120,22 @@ class Pokemon
       return super unless p
       return (p[1] != p[0]) ? [p[0], p[1]] : [p[0]]
     end
+
+    # DNA Reversers / Infinite Reversers swap head and body: the picked types
+    # stay the same, so the refs swap too. (Evolution changes one half only.)
+    def species=(value)
+      old = (@kif_fusion_types && GameData::Species.get(@species)) rescue nil
+      ret = super
+      if old.is_a?(GameData::FusedSpecies) && @kif_fusion_types
+        cur = GameData::Species.get(@species) rescue nil
+        if cur.is_a?(GameData::FusedSpecies) && cur.id != old.id &&
+           cur.head_pokemon.id == old.body_pokemon.id && cur.body_pokemon.id == old.head_pokemon.id
+          swap = { :head => :body, :body => :head }
+          @kif_fusion_types = @kif_fusion_types.map { |r| r && [swap[r[0]], r[1]] }
+        end
+      end
+      return ret
+    end
   end
   prepend KIFFusionBuilderTypes
 end
@@ -230,7 +246,7 @@ alias kif_fb_unfuseCore unfuseCore unless Object.method_defined?(:kif_fb_unfuseC
 
 def unfuseCore(fused_pokemon)
   ret = kif_fb_unfuseCore(fused_pokemon)
-  fused_pokemon.kif_fusion_types = nil if fused_pokemon.is_a?(Pokemon)
+  # only the parts: with a full party PIF can still cancel and keep the fusion
   (ret || []).each { |p| p.kif_fusion_types = nil if p.is_a?(Pokemon) }
   return ret
 end

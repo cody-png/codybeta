@@ -43,16 +43,26 @@ module KIF
       return out
     end
 
+    # The same parent: the object itself, or a copy of it (fusing a newly
+    # caught Pokémon passes a clone of the party one to selectFusion and the
+    # real one to pbFuse)
+    def self.same?(a, b)
+      return true if a.equal?(b)
+      # personalID only: by the time the fusion scene writes the pick the body
+      # already has the fused species
+      return a.is_a?(Pokemon) && b.is_a?(Pokemon) && a.personalID == b.personalID
+    end
+
     # Pick ([parent, slot] pairs) -> stored refs for a fusion with this body
     def self.refs(picks, body)
-      return picks.map { |p| p && [p[0].equal?(body) ? :body : :head, p[1]] }
+      return picks.map { |p| p && [same?(p[0], body) ? :body : :head, p[1]] }
     end
 
     def self.pending_for(a, b)
       pd = @pending
       return nil unless pd && a && b
       x, y = pd[:pair]
-      return pd if (x.equal?(a) && y.equal?(b)) || (x.equal?(b) && y.equal?(a))
+      return pd if (same?(x, a) && same?(y, b)) || (same?(x, b) && same?(y, a))
       return nil
     end
 
@@ -62,10 +72,17 @@ module KIF
       g.kif_fusion_types = refs(pd[:picks], body) if pd
     end
 
-    # The fusion scene, right after the species changed: write the pick
+    # The fusion scene, right after the species changed: write the pick. A
+    # pick that is just PIF's typing for this fusion is not stored, so the
+    # fusion keeps following PIF's rules (evolution, Dominant Fusion Types).
     def self.apply(body, head)
       pd = pending_for(body, head)
-      body.kif_fusion_types = refs(pd[:picks], body) if pd
+      return unless pd
+      r = refs(pd[:picks], body)
+      t = types_for(body.species_data, r)
+      pif = [body.type1, body.type2]   # no pick stored yet
+      return if t && !t[2] && [t[0], t[1]] == pif
+      body.kif_fusion_types = r
     end
 
     def self.rating(bst)
@@ -392,6 +409,33 @@ def pbFuse(pokemon_body, pokemon_head, *args)
   return kif_fb_pbFuse(pokemon_body, pokemon_head, *args)
 ensure
   KIF::FusionBuilder.pending = nil
+end
+
+# PIF's own preview (Fusion Screen Off, or C-FUSION-02's fallback) draws the
+# species' types: draw the picked ones instead
+class FusionPreviewScreen
+  module KIFFusionBuilderPreview
+    def drawPokemonType(pokemon_id, viewport, x_pos = 192, y_pos = 264)
+      fb = KIF::FusionBuilder
+      pd = @poke1 && @poke2 && fb.pending_for(@poke1, @poke2)
+      sd = pd && (GameData::Species.get(pokemon_id) rescue nil)
+      return super unless sd.is_a?(GameData::FusedSpecies)
+      body = (sd.body_pokemon.id_number == @poke1.species_data.id_number) ? @poke1 : @poke2
+      t = fb.types_for(sd, fb.refs(pd[:picks], body))
+      return super unless t
+      viewport.z = 1000001
+      overlay = BitmapSprite.new(Graphics.width, Graphics.height, viewport).bitmap
+      typebitmap = AnimatedBitmap.new("Graphics/Pictures/types")
+      list = (t[1] != t[0] || t[2]) ? [t[0], t[1]] : [t[0]]
+      x = (list.length == 1) ? x_pos + 33 : x_pos
+      list.each_with_index do |ty, i|
+        overlay.blt(x + i * 66, y_pos, typebitmap.bitmap, Rect.new(0, GameData::Type.get(ty).id_number * 28, 64, 28))
+      end
+      typebitmap.dispose
+      return viewport
+    end
+  end
+  prepend KIFFusionBuilderPreview
 end
 
 class PokemonFusionScene

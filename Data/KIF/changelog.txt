@@ -1,3 +1,10 @@
+KIF 2.0.15
+OVERVIEW
+- Fixed: starting a New Game no longer gets stuck on a black screen (since 2.0.12).
+FULL NOTES
+- Fixed: starting a New Game no longer gets stuck on a black screen (since 2.0.12).
+- The Nuzlocke question at New Game now comes up once the first map is drawn.
+
 KIF 2.0.14
 OVERVIEW
 - Fixed: mod settings added through the shared mod settings menu can be opened again (Mods > Settings by category).

@@ -218,7 +218,7 @@ module KIF
         @bgvp.z = 99999
         @bg = Sprite.new(@bgvp)
         @bg.bitmap = Bitmap.new(Graphics.width, Graphics.height)
-        @bg.bitmap.fill_rect(0, 0, Graphics.width, Graphics.height, Color.new(16, 24, 24, 200))
+        @bg.bitmap.fill_rect(0, 0, Graphics.width, Graphics.height, Color.new(16, 24, 24))   # opaque: the map does not show through
         @vp = Viewport.new(0, 0, Graphics.width, Graphics.height)   # Widescreen centres it
         @vp.z = 100000
         @box = Sprite.new(@vp)
@@ -456,6 +456,43 @@ def setFusionMoves(fusedPoke, poke2, *args)
   pd = KIF::FusionBuilder.pending_for(fusedPoke, poke2)
   return kif_fb_setFusionMoves(fusedPoke, poke2, *args) unless pd
   clearUIForMoves if @sprites   # inside the fusion scene (self), as PIF calls it
+  KIF::FusionBuilder.er_ability_first(fusedPoke)
   return if KIF::FusionBuilder.choose_moves(fusedPoke, poke2, pd[:ss])
   kif_fb_setFusionMoves(fusedPoke, poke2, *args)   # backed out with no move: PIF's choice
+end
+
+module KIF
+  module FusionBuilder
+    @er_done = nil
+    class << self
+      attr_accessor :er_done
+    end
+
+    # KIF-ER takes the ability row off PIF's screen and opens its own ability
+    # screen once the whole fusion is over (after the moves). In the builder
+    # the ability comes before the moves: open it here, and skip it once
+    # when KIF-ER's hook gets to it.
+    def self.er_ability_first(fused)
+      return false unless defined?(KIFER) && KIFER.respond_to?(:fusion_row_hidden) &&
+                          KIFER.respond_to?(:fusion_ability_picker) && KIFER.fusion_row_hidden
+      sc = KIFER.singleton_class
+      unless sc.method_defined?(:kif_fb_fusion_ability_picker)
+        sc.send(:alias_method, :kif_fb_fusion_ability_picker, :fusion_ability_picker)
+        KIFER.define_singleton_method(:fusion_ability_picker) do |f, *a|
+          if KIF::FusionBuilder.er_done && KIF::FusionBuilder.er_done.equal?(f)
+            KIF::FusionBuilder.er_done = nil
+            return nil
+          end
+          kif_fb_fusion_ability_picker(f, *a)
+        end
+      end
+      @er_done = nil
+      KIFER.fusion_ability_picker(fused)
+      @er_done = fused
+      return true
+    rescue StandardError => e
+      KIF.log("Fusion builder: KIF-ER ability screen first failed: #{e.class}: #{e.message}")
+      return false
+    end
+  end
 end

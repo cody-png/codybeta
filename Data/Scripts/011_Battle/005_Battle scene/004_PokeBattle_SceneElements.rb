@@ -62,7 +62,7 @@ class PokemonDataBox < SpriteWrapper
     @databoxBitmap = AnimatedBitmap.new(bgFilename)
     # Determine the co-ordinates of the data box and the left edge padding width
     if onPlayerSide
-      @spriteX = Graphics.width - 244
+      @spriteX = Settings::SCREEN_WIDTH - 244
       @spriteY = Graphics.height - 176 # 192
       @spriteBaseX = 34
     else
@@ -456,7 +456,7 @@ class AbilitySplashBar < SpriteWrapper
     self.bitmap = @contents
     pbSetSystemFont(self.bitmap)
     # Position the bar
-    self.x = (side == 0) ? -Graphics.width / 2 : Graphics.width
+    self.x = (side == 0) ? -Settings::SCREEN_WIDTH / 2 : Settings::SCREEN_WIDTH
     self.y = (side == 0) ? 180 : 80
     self.z = 120
     self.visible = false

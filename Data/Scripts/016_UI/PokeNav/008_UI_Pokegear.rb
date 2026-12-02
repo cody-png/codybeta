@@ -117,7 +117,7 @@ class PokemonPokegear_Scene
     text = @commands[@index][1]
     pbDrawTextPositions(
       name_sprite.bitmap,
-      [[text, Graphics.width / 2, -4, 2,
+      [[text, Settings::SCREEN_WIDTH / 2, -4, 2,
         Color.new(248,248,248), Color.new(40,40,40)]]
     )
 
@@ -152,7 +152,7 @@ class PokemonPokegear_Scene
       y = GRID_Y_START + (row * GRID_Y_GAP)
       @sprites["button#{i}"] = PokegearButton.new(@commands[i], x, y, @viewport)
     end
-    @sprites["appName"] = BitmapSprite.new(Graphics.width, 48, @viewport)
+    @sprites["appName"] = BitmapSprite.new(Settings::SCREEN_WIDTH, 48, @viewport)
     @sprites["appName"].y = Graphics.height - 48
     pbSetSystemFont(@sprites["appName"].bitmap)
 

@@ -52,7 +52,7 @@ module KIF
                         %w[C-RAND-01 C-GYM-01]],
       :pokemon      => ["Pokémon & Fusion",
                         "Fusion rules, breeding, evolution lock, gender, moves, types.",
-                        %w[F-FUSION-01 F-FUSION-02 C-FUSION-01 F-POKE-01 F-POKE-02 F-POKE-03 F-POKE-04 F-POKE-05 F-POKE-08 F-DATA-01]],
+                        %w[F-FUSION-01 F-FUSION-02 F-FUSION-04 C-FUSION-01 F-POKE-01 F-POKE-02 F-POKE-03 F-POKE-04 F-POKE-05 F-POKE-08 F-DATA-01]],
       :items        => ["Kuray Shop",
                         "The Kuray Shop in the pause menu (and Streamer's Dream).",
                         %w[F-ITEM-01]],

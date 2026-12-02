@@ -124,9 +124,9 @@ module KIF
       vp = Viewport.new(0, 0, Graphics.width, Graphics.height)
       vp.z = z
       bg = backdrop(vp)
-      foot = Window_UnformattedTextPokemon.newWithSize(foot_text(item), 0, Graphics.height - FOOT_H, Graphics.width, FOOT_H, vp)
-      head = Window_UnformattedTextPokemon.newWithSize("", 0, 0, Graphics.width, HEAD_H, vp)
-      win = Window_CommandPokemon.newWithSize([""], 0, HEAD_H, Graphics.width, Graphics.height - HEAD_H - FOOT_H, vp)
+      foot = Window_UnformattedTextPokemon.newWithSize(foot_text(item), 0, Graphics.height - FOOT_H, Settings::SCREEN_WIDTH, FOOT_H, vp)
+      head = Window_UnformattedTextPokemon.newWithSize("", 0, 0, Settings::SCREEN_WIDTH, HEAD_H, vp)
+      win = Window_CommandPokemon.newWithSize([""], 0, HEAD_H, Settings::SCREEN_WIDTH, Graphics.height - HEAD_H - FOOT_H, vp)
       win.setAllowArrowsJump(true)   # Left / Right: a page
       refresh = proc do
         list = shown(all, filter)
@@ -166,9 +166,9 @@ module KIF
       vp = Viewport.new(0, 0, Graphics.width, Graphics.height)
       vp.z = 100_000
       bg = backdrop(vp)
-      head = Window_UnformattedTextPokemon.newWithSize(_INTL("Choose a TM to see who can learn it."), 0, 0, Graphics.width, 64, vp)
+      head = Window_UnformattedTextPokemon.newWithSize(_INTL("Choose a TM to see who can learn it."), 0, 0, Settings::SCREEN_WIDTH, 64, vp)
       win = Window_CommandPokemon.newWithSize(items.map { |i| _INTL("{1} ({2})", GameData::Move.get(i.move).name, i.name) },
-                                              0, 64, Graphics.width, Graphics.height - 64, vp)
+                                              0, 64, Settings::SCREEN_WIDTH, Graphics.height - 64, vp)
       win.setAllowArrowsJump(true)
       win.index = 0
       loop do

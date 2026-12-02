@@ -472,7 +472,7 @@ class PokemonOption_Scene
 
   def initUIElements
     @sprites["title"] = Window_UnformattedTextPokemon.newWithSize(
-      _INTL("Options"), 0, 0, Graphics.width, 64, @viewport)
+      _INTL("Options"), 0, 0, Settings::SCREEN_WIDTH, 64, @viewport)
     @sprites["textbox"] = pbCreateMessageWindow
     @sprites["textbox"].text = _INTL("Speech frame {1}.", 1 + $PokemonSystem.textskin)
     @sprites["textbox"].letterbyletter = false
@@ -500,7 +500,7 @@ class PokemonOption_Scene
   end
 
   def initOptionsWindow
-    width = Graphics.width
+    width = Settings::SCREEN_WIDTH
     height = (Graphics.height - @sprites["title"].height - @sprites["textbox"].height) +32
     optionsWindow = Window_PokemonOption.new(@PokemonOptions, 0,
                                              @sprites["title"].height,

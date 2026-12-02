@@ -54,7 +54,7 @@ def updateCustomDexFile
     KIF.verbose("Start-up: dex.json kept (under a week old)")
     return
   end
-  KIF::Startup.timed("dex.json download") { kif_su_updateCustomDexFile }
+  KIF::Prefetch.window { KIF::Startup.timed("dex.json download") { kif_su_updateCustomDexFile } }
 end
 
 alias kif_su_updateHttpSettingsFile updateHttpSettingsFile unless defined?(kif_su_updateHttpSettingsFile)
@@ -64,14 +64,16 @@ def updateHttpSettingsFile
     KIF.verbose("Start-up: PIF settings file kept (under a day old)")
     return
   end
-  KIF::Startup.timed("PIF settings file download") { kif_su_updateHttpSettingsFile }
+  KIF::Prefetch.window { KIF::Startup.timed("PIF settings file download") { kif_su_updateHttpSettingsFile } }
 end
 
 # The load screen's version check (PIF's spot, defined in Updater.rb):
 # KIF's check, then the mod check when it's due and the network answered well
 def find_newer_available_version
   KIF::Updater.after_update
-  updating, secs = KIF::Startup.timed("KIF version check") { KIF::Updater.check(false) }
+  saved = KIF::Prefetch.saved
+  updating, secs = KIF::Prefetch.window { KIF::Startup.timed("KIF version check") { KIF::Updater.check(false) } }
+  secs += KIF::Prefetch.saved - saved   # the network's time, also when the answer came while the title showed (Updater_Prefetch.rb)
   return nil if updating == true || !defined?(KIF::ModCatalogUI)
   if KIF::Updater.unreachable || secs > KIF::Startup::SLOW_SECONDS
     KIF.log(format("Start-up: mod update check skipped (version check %s, %.1fs)", KIF::Updater.unreachable ? "got no answer" : "was slow", secs))
@@ -82,4 +84,6 @@ def find_newer_available_version
     KIF.verbose("Start-up: mod update check not due (every #{KIF::Startup::MOD_CHECK_HOURS} h)")
   end
   return nil
+ensure
+  KIF::Prefetch.finish
 end

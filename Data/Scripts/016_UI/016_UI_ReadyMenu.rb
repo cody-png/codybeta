@@ -62,7 +62,7 @@ class ReadyMenuButton < SpriteWrapper
       @icon.x = self.x+52
       @icon.y = self.y+32
     else   # Item
-      self.x = (sel) ? Graphics.width-@cursor.width : Graphics.width+16-@cursor.width
+      self.x = (sel) ? Settings::SCREEN_WIDTH-@cursor.width : Settings::SCREEN_WIDTH+16-@cursor.width
       @icon.x = self.x+32
       @icon.y = self.y+@cursor.height/4
     end

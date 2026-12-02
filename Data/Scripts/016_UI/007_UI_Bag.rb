@@ -205,7 +205,7 @@ class PokemonBag_Scene
     @sprites["itemlist"].shadowColor = ITEMLISTSHADOWCOLOR
     @sprites["itemicon"] = ItemIconSprite.new(48,Graphics.height-48,nil,@viewport)
     @sprites["itemtext"] = Window_UnformattedTextPokemon.newWithSize("",
-       72, 270, Graphics.width - 72 - 24, 128, @viewport)
+       72, 270, Settings::SCREEN_WIDTH - 72 - 24, 128, @viewport)
     @sprites["itemtext"].baseColor   = ITEMTEXTBASECOLOR
     @sprites["itemtext"].shadowColor = ITEMTEXTSHADOWCOLOR
     @sprites["itemtext"].visible     = true

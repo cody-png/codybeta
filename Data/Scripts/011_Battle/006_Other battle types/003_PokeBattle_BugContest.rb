@@ -14,7 +14,7 @@ class PokeBattle_Scene
   end
 
   def pbShowHelp(text)
-    @sprites["helpwindow"].resizeToFit(text,Graphics.width)
+    @sprites["helpwindow"].resizeToFit(text,Settings::SCREEN_WIDTH)
     @sprites["helpwindow"].y       = 0
     @sprites["helpwindow"].x       = 0
     @sprites["helpwindow"].text    = text

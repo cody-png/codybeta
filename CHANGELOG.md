@@ -3,7 +3,23 @@
 Every KIF version, newest first: a short overview, then the full notes (click Full notes to open them).
 The game shows the same notes in Options > System > Update history.
 
-[2.0.16](#kif-2016) | [2.0.15](#kif-2015) | [2.0.14](#kif-2014) | [2.0.13](#kif-2013) | [2.0.12](#kif-2012) | [2.0.11](#kif-2011) | [2.0.9](#kif-209) | [2.0.8](#kif-208) | [2.0.7](#kif-207) | [2.0.6](#kif-206) | [2.0.5](#kif-205) | [2.0.4](#kif-204) | [2.0.3](#kif-203) | [2.0.2](#kif-202) | [2.0.1](#kif-201) | [2.0.0](#kif-200) | [1.2.13](#kif-1213) | [1.2.11](#kif-1211) | [1.2.10](#kif-1210) | [1.2.9](#kif-129) | [1.2.8](#kif-128) | [1.2.7](#kif-127) | [1.2.6](#kif-126) | [1.2.5](#kif-125) | [1.2.4](#kif-124) | [1.2.3](#kif-123) | [1.2.2](#kif-122) | [1.2.1](#kif-121) | [1.2.0](#kif-120) | [1.1.1](#kif-111) | [1.1.0](#kif-110) | [1.0.7](#kif-107) | [1.0.6](#kif-106) | [1.0.5](#kif-105) | [1.0.4](#kif-104) | [1.0.3](#kif-103) | [1.0.2](#kif-102) | [1.0.1](#kif-101) | [1.0.0](#kif-100)
+[2.0.17](#kif-2017) | [2.0.16](#kif-2016) | [2.0.15](#kif-2015) | [2.0.14](#kif-2014) | [2.0.13](#kif-2013) | [2.0.12](#kif-2012) | [2.0.11](#kif-2011) | [2.0.9](#kif-209) | [2.0.8](#kif-208) | [2.0.7](#kif-207) | [2.0.6](#kif-206) | [2.0.5](#kif-205) | [2.0.4](#kif-204) | [2.0.3](#kif-203) | [2.0.2](#kif-202) | [2.0.1](#kif-201) | [2.0.0](#kif-200) | [1.2.13](#kif-1213) | [1.2.11](#kif-1211) | [1.2.10](#kif-1210) | [1.2.9](#kif-129) | [1.2.8](#kif-128) | [1.2.7](#kif-127) | [1.2.6](#kif-126) | [1.2.5](#kif-125) | [1.2.4](#kif-124) | [1.2.3](#kif-123) | [1.2.2](#kif-122) | [1.2.1](#kif-121) | [1.2.0](#kif-120) | [1.1.1](#kif-111) | [1.1.0](#kif-110) | [1.0.7](#kif-107) | [1.0.6](#kif-106) | [1.0.5](#kif-105) | [1.0.4](#kif-104) | [1.0.3](#kif-103) | [1.0.2](#kif-102) | [1.0.1](#kif-101) | [1.0.0](#kif-100)
+
+## KIF 2.0.17
+
+- New: fusing starts on a Types screen. Pick head and body and both types from either parent (the same type twice is doubled), then tick up to 4 moves.
+- Widescreen fixed on every screen: menus fill the sides, fades and battle intros cover the whole screen, nothing sits off-center or cut off.
+- KIF starts faster: about a second less from launch to the load screen.
+
+<details><summary>Full notes</summary>
+
+- New: fusing starts on a Types screen. Pick head and body and both types from either parent (the same type twice is doubled), then tick up to 4 moves.
+- Widescreen fixed on every screen: menus fill the sides, fades and battle intros cover the whole screen, nothing sits off-center or cut off.
+- KIF starts faster: about a second less from launch to the load screen.
+- Doubled typing: weaknesses and resistances count twice and the same-type attack bonus is x2 (x3 with Adaptability).
+- The version check runs while the title shows; a missing mod trust list no longer makes the mod check repeat.
+
+</details>
 
 ## KIF 2.0.16
 

@@ -247,6 +247,7 @@ class PokemonSummary_Scene
     @sprites["messagebox"].visible = true
     using(cmdwindow = Window_CommandPokemon.new([_INTL("Yes"), _INTL("No")])) {
       cmdwindow.z = @viewport.z + 1
+      cmdwindow.viewport = @viewport
       cmdwindow.visible = false
       pbBottomRight(cmdwindow)
       cmdwindow.y -= @sprites["messagebox"].height
@@ -276,6 +277,7 @@ class PokemonSummary_Scene
     using(cmdwindow = Window_CommandPokemon.new(commands)) {
       cmdwindow.z = @viewport.z + 1
       cmdwindow.index = index
+      cmdwindow.viewport = @viewport
       pbBottomRight(cmdwindow)
       loop do
         Graphics.update

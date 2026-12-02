@@ -97,7 +97,7 @@ class ItemStorage_Scene
     @sprites["pocketwindow"].y = 16
     pbSetNarrowFont(@sprites["pocketwindow"].bitmap)
     # Item description
-    @sprites["itemtextwindow"] = Window_UnformattedTextPokemon.newWithSize("",84,270,Graphics.width-84,128,@viewport)
+    @sprites["itemtextwindow"] = Window_UnformattedTextPokemon.newWithSize("",84,270,Settings::SCREEN_WIDTH-84,128,@viewport)
     @sprites["itemtextwindow"].baseColor   =  @item_text_base_color
     @sprites["itemtextwindow"].shadowColor =  @item_text_shadow_color
     @sprites["itemtextwindow"].windowskin  = nil
@@ -228,8 +228,8 @@ module UIHelper
     oldvisible = msgwindow.visible
     msgwindow.visible        = true
     msgwindow.letterbyletter = false
-    msgwindow.width          = Graphics.width
-    msgwindow.resizeHeightToFit(message,Graphics.width)
+    msgwindow.width          = KIF::Widescreen.view_w(msgwindow)
+    msgwindow.resizeHeightToFit(message,KIF::Widescreen.view_w(msgwindow))
     msgwindow.text           = message
     pbBottomRight(msgwindow)
     loop do
@@ -293,9 +293,9 @@ module UIHelper
     numwindow.viewport       = helpwindow.viewport
     numwindow.letterbyletter = false
     numwindow.text           = _ISPRINTF("x{1:03d}",curnumber)
-    numwindow.resizeToFit(numwindow.text,Graphics.width)
+    numwindow.resizeToFit(numwindow.text,KIF::Widescreen.view_w(numwindow))
     pbBottomRight(numwindow)
-    helpwindow.resizeHeightToFit(helpwindow.text,Graphics.width-numwindow.width)
+    helpwindow.resizeHeightToFit(helpwindow.text,KIF::Widescreen.view_w(helpwindow)-numwindow.width)
     pbBottomLeft(helpwindow)
     loop do
       Graphics.update
@@ -348,7 +348,7 @@ module UIHelper
     begin
       cmdwindow.viewport = helpwindow.viewport
       pbBottomRight(cmdwindow)
-      helpwindow.resizeHeightToFit(helpwindow.text,Graphics.width-cmdwindow.width)
+      helpwindow.resizeHeightToFit(helpwindow.text,KIF::Widescreen.view_w(helpwindow)-cmdwindow.width)
       pbBottomLeft(helpwindow)
       loop do
         Graphics.update

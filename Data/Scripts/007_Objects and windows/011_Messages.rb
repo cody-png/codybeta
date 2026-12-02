@@ -259,6 +259,7 @@ def pbChooseNumber(msgwindow, params)
   cmdwindow.sign = params.negativesAllowed # must be set before number
   cmdwindow.number = defaultNumber
   pbPositionNearMsgWindow(cmdwindow, msgwindow, :right)
+  cmdwindow.x += KIF::Widescreen.pad_x if !msgwindow && defined?(KIF::Widescreen)   # no message window: x=0 is left of the centered screen
   loop do
     Graphics.update
     Input.update
@@ -425,6 +426,7 @@ def pbDisplayGoldWindow(msgwindow,x=nil,y=nil)
   goldwindow.y = y if y
 
   goldwindow.viewport = msgwindow.viewport
+  goldwindow.x += KIF::Widescreen.pad_x if !msgwindow.viewport && defined?(KIF::Widescreen)   # no viewport: canvas coords, line up with the centered message box
   goldwindow.z = msgwindow.z
   return goldwindow
 end

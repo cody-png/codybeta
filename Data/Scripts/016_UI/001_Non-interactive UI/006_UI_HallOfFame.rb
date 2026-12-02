@@ -54,7 +54,7 @@ class HallOfFame_Scene
 
     @sprites["hallbars"] = IconSprite.new(@viewport)
     @sprites["hallbars"].setBitmap("Graphics/Pictures/hallfamebars")
-    @sprites["overlay"] = BitmapSprite.new(Graphics.width, Graphics.height, @viewport)
+    @sprites["overlay"] = BitmapSprite.new(Settings::SCREEN_WIDTH, Graphics.height, @viewport)
     @sprites["overlay"].z = 10
     pbSetSystemFont(@sprites["overlay"].bitmap)
     @alreadyFadedInEnd = false
@@ -186,7 +186,7 @@ class HallOfFame_Scene
       else
         ret += gap_size / 2
       end
-      ret += Graphics.width / 2 + start_position
+      ret += Settings::SCREEN_WIDTH / 2 + start_position
     end
     return ret
   end
@@ -276,7 +276,7 @@ class HallOfFame_Scene
       # Animation distance calculation
       horizontal = 1 - xpositionformula(i)
       vertical = 1 - ypositionformula(i)
-      xdistance = (horizontal == -1) ? -@sprites["pokemon#{i}"].bitmap.width : Graphics.width
+      xdistance = (horizontal == -1) ? -@sprites["pokemon#{i}"].bitmap.width : Settings::SCREEN_WIDTH
       ydistance = (vertical == -1) ? -@sprites["pokemon#{i}"].bitmap.height : Graphics.height
       xdistance = ((xdistance - @sprites["pokemon#{i}"].x) / ANIMATIONSPEED).abs + 1
       ydistance = ((ydistance - @sprites["pokemon#{i}"].y) / ANIMATIONSPEED).abs + 1
@@ -297,10 +297,10 @@ class HallOfFame_Scene
     @sprites["trainer"] = IconSprite.new(@viewport)
     @sprites["trainer"].setBitmapDirectly(generate_front_trainer_sprite_bitmap())
     if !@singlerow
-      @sprites["trainer"].x = Graphics.width - 96
+      @sprites["trainer"].x = Settings::SCREEN_WIDTH - 96
       @sprites["trainer"].y = 160
     else
-      @sprites["trainer"].x = Graphics.width / 2 # - 96
+      @sprites["trainer"].x = Settings::SCREEN_WIDTH / 2 # - 96
       @sprites["trainer"].y = 178
     end
     @sprites["trainer"].opacity = 255
@@ -314,7 +314,7 @@ class HallOfFame_Scene
     @xmovement[@battlerIndex] = 0
     @ymovement[@battlerIndex] = 0
     #if (ANIMATION)#) && !@singlerow) # Trainer Animation
-    startpoint = (Graphics.width / 2) - 200
+    startpoint = (Settings::SCREEN_WIDTH / 2) - 200
     # 2 is the trainer speed
     @xmovement[@battlerIndex] = (startpoint - @sprites["trainer"].x) / 2
     @sprites["trainer"].x = startpoint
@@ -371,15 +371,15 @@ class HallOfFame_Scene
     end
     textPositions = [
       [dexnumber, 32, Graphics.height - 86, 0, BASECOLOR, SHADOWCOLOR],
-      [pokename, Graphics.width - 192, Graphics.height - 86, 2, BASECOLOR, SHADOWCOLOR],
+      [pokename, Settings::SCREEN_WIDTH - 192, Graphics.height - 86, 2, BASECOLOR, SHADOWCOLOR],
       [_INTL("Lv. {1}", pokemon.egg? ? "?" : pokemon.level),
        64, Graphics.height - 54, 0, BASECOLOR, SHADOWCOLOR],
       [_INTL("IDNo.{1}", pokemon.egg? ? "?????" : idno),
-       Graphics.width - 192, Graphics.height - 54, 2, BASECOLOR, SHADOWCOLOR]
+       Settings::SCREEN_WIDTH - 192, Graphics.height - 54, 2, BASECOLOR, SHADOWCOLOR]
     ]
     if (hallNumber > -1)
-      textPositions.push([_INTL("Hall of Fame No."), Graphics.width / 2 - 104, -6, 0, BASECOLOR, SHADOWCOLOR])
-      textPositions.push([hallNumber.to_s, Graphics.width / 2 + 104, -6, 1, BASECOLOR, SHADOWCOLOR])
+      textPositions.push([_INTL("Hall of Fame No."), Settings::SCREEN_WIDTH / 2 - 104, -6, 0, BASECOLOR, SHADOWCOLOR])
+      textPositions.push([hallNumber.to_s, Settings::SCREEN_WIDTH / 2 + 104, -6, 1, BASECOLOR, SHADOWCOLOR])
     end
     pbDrawTextPositions(overlay, textPositions)
   end
@@ -388,10 +388,10 @@ class HallOfFame_Scene
     overlay = @sprites["overlay"].bitmap
     overlay.clear
     pbDrawTextPositions(overlay, [[_INTL("Welcome to the Hall of Fame!"),
-                                   Graphics.width / 2, Graphics.height - 80, 2, BASECOLOR, SHADOWCOLOR]])
+                                   Settings::SCREEN_WIDTH / 2, Graphics.height - 80, 2, BASECOLOR, SHADOWCOLOR]])
 
     writeDate(overlay, 120, Graphics.height - 50)
-    writeGameMode(overlay, (Graphics.width / 2) + 100, Graphics.height - 50)
+    writeGameMode(overlay, (Settings::SCREEN_WIDTH / 2) + 100, Graphics.height - 50)
   end
 
   def writeWelcomePC
@@ -403,14 +403,14 @@ class HallOfFame_Scene
       text += _INTL(" (Rematch Tier {1})",rank.to_i)
     end
     pbDrawTextPositions(overlay, [[text,
-                                   Graphics.width / 2, Graphics.height - 80, 2, BASECOLOR, SHADOWCOLOR]])
+                                   Settings::SCREEN_WIDTH / 2, Graphics.height - 80, 2, BASECOLOR, SHADOWCOLOR]])
 
     date = $PokemonGlobal.hallOfFame[@hallIndex][:DATE]
     mode = $PokemonGlobal.hallOfFame[@hallIndex][:MODE]
     difficulty = $PokemonGlobal.hallOfFame[@hallIndex][:DIFFICULTY]
 
     writeDate(overlay, 120, Graphics.height - 50,date) if date
-    writeGameMode(overlay, (Graphics.width / 2) + 100, Graphics.height - 50, mode, difficulty) if mode && difficulty
+    writeGameMode(overlay, (Settings::SCREEN_WIDTH / 2) + 100, Graphics.height - 50, mode, difficulty) if mode && difficulty
   end
 
   def writeDate(overlay, x, y, timeString = nil)

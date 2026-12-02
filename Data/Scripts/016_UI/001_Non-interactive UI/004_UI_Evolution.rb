@@ -508,7 +508,7 @@ class PokemonEvolutionScene
     rsprite1 = PokemonSprite.new(@viewport)
     rsprite1.setOffset(PictureOrigin::Center)
     rsprite1.setPokemonBitmap(@pokemon,false)
-    rsprite1.x = Graphics.width/2
+    rsprite1.x = Settings::SCREEN_WIDTH/2
     rsprite1.y = (Graphics.height-64)/2
     @pokemon.preEvolved_pif_sprite = @pokemon.pif_sprite
     @pokemon.pif_sprite = evolution_pif_sprite

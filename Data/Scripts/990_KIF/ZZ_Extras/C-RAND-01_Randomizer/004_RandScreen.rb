@@ -326,8 +326,8 @@ module KIF
       rows = proc { entries.map { |id, name| list.include?(id) ? "#{name}  [banned]" : name } }
       vp = Viewport.new(0, 0, Graphics.width, Graphics.height)
       vp.z = 999999
-      head = Window_UnformattedTextPokemon.newWithSize(label, 0, 0, Graphics.width, 64, vp)
-      win = Window_CommandPokemon.newWithSize(rows.call, 0, 64, Graphics.width, Graphics.height - 64, vp)
+      head = Window_UnformattedTextPokemon.newWithSize(label, 0, 0, Settings::SCREEN_WIDTH, 64, vp)
+      win = Window_CommandPokemon.newWithSize(rows.call, 0, 64, Settings::SCREEN_WIDTH, Graphics.height - 64, vp)
       win.index = 0
       loop do
         Graphics.update
@@ -646,7 +646,7 @@ module KifRandWindowMixin
       tb.extend(KifScrollText)
       tb.text = tb.text
     end
-    width = Graphics.width
+    width = Settings::SCREEN_WIDTH
     # without PIF's "+ 32" (SCOPE-02 OptionScreens): the last row sat under the description
     height = Graphics.height - @sprites["title"].height - @sprites["textbox"].height
     win = KifRandOptionWindow.new(@PokemonOptions, 0, @sprites["title"].height, width, height)

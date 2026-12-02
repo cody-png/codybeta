@@ -80,7 +80,7 @@ class SafariDataBox < SpriteWrapper
     @selected    = 0
     @battle      = battle
     @databox     = AnimatedBitmap.new("Graphics/Pictures/Battle/databox_safari")
-    self.x       = Graphics.width - 232
+    self.x       = Settings::SCREEN_WIDTH - 232
     self.y       = Graphics.height - 184
     @contents    = BitmapWrapper.new(@databox.width,@databox.height)
     self.bitmap  = @contents

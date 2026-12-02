@@ -125,10 +125,10 @@ module KIF
       # load screen or a message would show through the text
       bg = Sprite.new(vp)
       bg.z = -1
-      bg.bitmap = Bitmap.new(Graphics.width, Graphics.height)
-      bg.bitmap.fill_rect(0, 0, Graphics.width, Graphics.height, Color.new(0, 0, 0))
-      head = Window_UnformattedTextPokemon.newWithSize(title, 0, 0, Graphics.width, 64, vp)
-      win = SpriteWindow_Base.new(0, 64, Graphics.width, Graphics.height - 64)
+      bg.bitmap = Bitmap.new(Settings::SCREEN_WIDTH, Graphics.height)
+      bg.bitmap.fill_rect(0, 0, Settings::SCREEN_WIDTH, Graphics.height, Color.new(0, 0, 0))
+      head = Window_UnformattedTextPokemon.newWithSize(title, 0, 0, Settings::SCREEN_WIDTH, 64, vp)
+      win = SpriteWindow_Base.new(0, 64, Settings::SCREEN_WIDTH, Graphics.height - 64)
       win.viewport = vp
       win.setSkin(MessageConfig.pbGetSystemFrame) rescue nil
       head.back_opacity = 255
@@ -195,14 +195,14 @@ module KIF
         old = top
         if m && m.clicked?
           m.swallow!   # the click isn't Use too
-          if m.over_rect?(0, 0, Graphics.width, 64)
-            if m.over_rect?(Graphics.width - 140, 0, 140, 64)
+          if m.over_rect?(0, 0, Settings::SCREEN_WIDTH, 64, vp)
+            if m.over_rect?(Settings::SCREEN_WIDTH - 140, 0, 140, 64, vp)
               do_search.call
               next
             end
             break
           end
-          top += m.over_rect?(0, 64, Graphics.width, (Graphics.height - 64) / 2) ? 1 - per : per - 1
+          top += m.over_rect?(0, 64, Settings::SCREEN_WIDTH, (Graphics.height - 64) / 2, vp) ? 1 - per : per - 1
         elsif Input.trigger?(Input::SPECIAL)
           do_search.call
           next

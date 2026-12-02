@@ -440,7 +440,7 @@ class PokemonPokedex_Scene
       end
     end
     textpos = [
-      [dexname, Graphics.width / 2, -2, 2, Color.new(248, 248, 248), Color.new(0, 0, 0)]
+      [dexname, Settings::SCREEN_WIDTH / 2, -2, 2, Color.new(248, 248, 248), Color.new(0, 0, 0)]
     ]
     textpos.push([GameData::Species.get(iconspecies).name, 112, 46, 2, base, shadow]) if iconspecies
     if @searchResults

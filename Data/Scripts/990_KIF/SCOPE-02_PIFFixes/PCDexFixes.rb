@@ -85,10 +85,10 @@ class PokemonPokedexInfo_Scene
     discord_name = "Imported sprite" if @selected_pif_sprite.local_path
     author_name = File.basename(discord_name, '#*')
 
-    x = Graphics.width / 2
+    x = Settings::SCREEN_WIDTH / 2
     label_base_color = Color.new(248, 248, 248)
     label_shadow_color = Color.new(104, 104, 104)
-    split_name = splitSpriteCredits(author_name, @creditsOverlay, @creditsOverlay.width - 20)
+    split_name = splitSpriteCredits(author_name, @creditsOverlay, Settings::SCREEN_WIDTH - 20)
     line_height = @creditsOverlay.text_size(author_name).height
     textpos = split_name.each_with_index.map { |name, index|
       y = (Graphics.height - 60) + (line_height * ((index + 1) - ((split_name.length.to_f + 1) / 2)))

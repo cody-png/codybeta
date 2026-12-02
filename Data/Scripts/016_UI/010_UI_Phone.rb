@@ -42,14 +42,14 @@ class PokemonPhoneScene
     @sprites = {}
     @viewport = Viewport.new(0,0,Graphics.width,Graphics.height)
     @viewport.z = 99999
-    @sprites["list"] = Window_PhoneList.newEmpty(152,32,Graphics.width-142,Graphics.height-80,@viewport)
+    @sprites["list"] = Window_PhoneList.newEmpty(152,32,Settings::SCREEN_WIDTH-142,Graphics.height-80,@viewport)
     @sprites["header"] = Window_UnformattedTextPokemon.newWithSize(_INTL("Phone"),
        2,-18,128,64,@viewport)
     @sprites["header"].baseColor   = Color.new(248,248,248)
     @sprites["header"].shadowColor = Color.new(0,0,0)
     mapname = (@trainers[0][2]) ? pbGetMessage(MessageTypes::MapNames,@trainers[0][2]) : ""
     @sprites["bottom"] = Window_AdvancedTextPokemon.newWithSize("",
-       162,Graphics.height-64,Graphics.width-158,64,@viewport)
+       162,Graphics.height-64,Settings::SCREEN_WIDTH-158,64,@viewport)
     @sprites["bottom"].text = "<ac>"+mapname
     @sprites["info"] = Window_AdvancedTextPokemon.newWithSize("",-8,224,180,160,@viewport)
     addBackgroundPlane(@sprites,"bg","phonebg",@viewport)

@@ -10,7 +10,7 @@ class MapBottomSprite < SpriteWrapper
     @mapname     = ""
     @maplocation = ""
     @mapdetails  = ""
-    @thisbitmap = BitmapWrapper.new(Graphics.width,Graphics.height)
+    @thisbitmap = BitmapWrapper.new(Settings::SCREEN_WIDTH,Graphics.height)
     pbSetSystemFont(@thisbitmap)
     self.x = 0
     self.y = 0
@@ -49,7 +49,7 @@ class MapBottomSprite < SpriteWrapper
     textpos = [
        [@mapname,18,-8,0,Color.new(248,248,248),Color.new(0,0,0)],
        [@maplocation,18,348,0,Color.new(248,248,248),Color.new(0,0,0)],
-       [@mapdetails,Graphics.width-16,348,1,Color.new(248,248,248),Color.new(0,0,0)]
+       [@mapdetails,Settings::SCREEN_WIDTH-16,348,1,Color.new(248,248,248),Color.new(0,0,0)]
     ]
     pbDrawTextPositions(self.bitmap,textpos)
   end
@@ -117,7 +117,7 @@ class PokemonRegionMap_Scene
     addBackgroundOrColoredPlane(@sprites,"background","mapbg",Color.new(0,0,0),@viewport)
     @sprites["map"] = IconSprite.new(0,0,@viewport)
     @sprites["map"].setBitmap("Graphics/Pictures/#{@map[1]}")
-    @sprites["map"].x += (Graphics.width-@sprites["map"].bitmap.width)/2
+    @sprites["map"].x += (Settings::SCREEN_WIDTH-@sprites["map"].bitmap.width)/2
     @sprites["map"].y += (Graphics.height-@sprites["map"].bitmap.height)/2
     for hidden in Settings::REGION_MAP_EXTRAS
       if hidden[0]==mapindex && ((@wallmap && hidden[5]) ||
@@ -139,7 +139,7 @@ class PokemonRegionMap_Scene
     if playerpos && mapindex==playerpos[0]
       @sprites["player"] = IconSprite.new(0,0,@viewport)
       @sprites["player"].setBitmap(GameData::TrainerType.player_map_icon_filename($Trainer.trainer_type))
-      @sprites["player"].x = -SQUAREWIDTH/2+(@mapX*SQUAREWIDTH)+(Graphics.width-@sprites["map"].bitmap.width)/2
+      @sprites["player"].x = -SQUAREWIDTH/2+(@mapX*SQUAREWIDTH)+(Settings::SCREEN_WIDTH-@sprites["map"].bitmap.width)/2
       @sprites["player"].y = -SQUAREHEIGHT/2+(@mapY*SQUAREHEIGHT)+(Graphics.height-@sprites["map"].bitmap.height)/2
     end
     if mode>0
@@ -150,7 +150,7 @@ class PokemonRegionMap_Scene
           if healspot && $PokemonGlobal.visitedMaps[healspot[0]]
             @sprites["point#{k}"] = AnimatedSprite.create("Graphics/Pictures/mapFly",2,16)
             @sprites["point#{k}"].viewport = @viewport
-            @sprites["point#{k}"].x        = -SQUAREWIDTH/2+(i*SQUAREWIDTH)+(Graphics.width-@sprites["map"].bitmap.width)/2
+            @sprites["point#{k}"].x        = -SQUAREWIDTH/2+(i*SQUAREWIDTH)+(Settings::SCREEN_WIDTH-@sprites["map"].bitmap.width)/2
             @sprites["point#{k}"].y        = -SQUAREHEIGHT/2+(j*SQUAREHEIGHT)+(Graphics.height-@sprites["map"].bitmap.height)/2
             @sprites["point#{k}"].play
             k += 1
@@ -160,7 +160,7 @@ class PokemonRegionMap_Scene
     end
     @sprites["cursor"] = AnimatedSprite.create("Graphics/Pictures/mapCursor",2,5)
     @sprites["cursor"].viewport = @viewport
-    @sprites["cursor"].x        = -SQUAREWIDTH/2+(@mapX*SQUAREWIDTH)+(Graphics.width-@sprites["map"].bitmap.width)/2
+    @sprites["cursor"].x        = -SQUAREWIDTH/2+(@mapX*SQUAREWIDTH)+(Settings::SCREEN_WIDTH-@sprites["map"].bitmap.width)/2
     @sprites["cursor"].y        = -SQUAREHEIGHT/2+(@mapY*SQUAREHEIGHT)+(Graphics.height-@sprites["map"].bitmap.height)/2
     @sprites["cursor"].play
     @changed = false
@@ -267,7 +267,7 @@ class PokemonRegionMap_Scene
     yOffset = 0
     newX = 0
     newY = 0
-    @sprites["cursor"].x = -SQUAREWIDTH/2+(@mapX*SQUAREWIDTH)+(Graphics.width-@sprites["map"].bitmap.width)/2
+    @sprites["cursor"].x = -SQUAREWIDTH/2+(@mapX*SQUAREWIDTH)+(Settings::SCREEN_WIDTH-@sprites["map"].bitmap.width)/2
     @sprites["cursor"].y = -SQUAREHEIGHT/2+(@mapY*SQUAREHEIGHT)+(Graphics.height-@sprites["map"].bitmap.height)/2
     loop do
       Graphics.update

@@ -318,7 +318,7 @@ module KIF
       t = Time.now
       auth = auth_headers(url)
       # mkxp-z's HTTPLite.get follows no redirect unless a third argument asks: the code stays on TEST_BASE
-      res = auth ? HTTPLite.get(url, auth) : HTTPLite.get(url)
+      res = KIF::Prefetch.get(url, auth) { auth ? HTTPLite.get(url, auth) : HTTPLite.get(url) }   # or fetched while the title showed (Updater_Prefetch.rb)
       @last_status = res[:status].to_i if res.is_a?(Hash)
       secs = Time.now - t
       unless res.is_a?(Hash) && res[:status].to_i == 200

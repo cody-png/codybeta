@@ -12,7 +12,8 @@
 #   3. The Change moves screen's look (F-POKE-04's relearner), one pass:
 #      tick up to 4 from both parents' moves, the fusion's level-up moves up
 #      to its level, and egg moves when "Egg Moves" is On; X keeps them.
-# With Widescreen, black bars cover the side margins while these run.
+# With Widescreen, the Types screen's backdrop spans the whole width; the
+# other screens get C-UI-02's side fill.
 # The pick waits in KIF::FusionBuilder.pending, keyed to the two parent
 # objects, until the fusion scene writes it on the fused Pokémon (after PIF
 # has copied the parents for unfusing). NPC fusions never ask for an ability
@@ -179,32 +180,6 @@ module KIF
       return false unless picked
       fused.moves = picked.map { |m| Pokemon::Move.new(m) }
       return true
-    end
-
-    #---------------------------------------------------------------------------
-    # Widescreen: black bars over the side margins while the fusing screens
-    # (512 px, centred) are up, so the map and menus behind don't show there
-    #---------------------------------------------------------------------------
-    def self.with_bars
-      bars = nil
-      if defined?(KIF::Widescreen) && KIF::Widescreen.active? && (pad = KIF::Widescreen.pad_x) > 0
-        vp = KIF::Widescreen.full_width { Viewport.new(0, 0, Graphics.width, Graphics.height) }
-        vp.z = 999_999
-        bars = [vp]
-        [0, pad + 512].each do |x|
-          s = Sprite.new(vp)
-          s.bitmap = Bitmap.new(Graphics.width - 512 - pad, Graphics.height)
-          s.bitmap.fill_rect(0, 0, s.bitmap.width, s.bitmap.height, Color.new(0, 0, 0))
-          s.x = x
-          bars << s
-        end
-      end
-      return yield
-    ensure
-      if bars
-        bars[1..-1].each { |s| s.bitmap.dispose; s.dispose }
-        bars[0].dispose
-      end
     end
 
     #---------------------------------------------------------------------------
@@ -512,7 +487,7 @@ def selectFusion(pokemon, poke2, supersplicers = false)
   fb = KIF::FusionBuilder
   fb.pending = nil
   return kif_fb_selectFusion(pokemon, poke2, supersplicers) unless fb.offer?(pokemon, poke2)
-  ret = fb.with_bars { fb::TypesScreen.new(pokemon, poke2, supersplicers).run }
+  ret = fb::TypesScreen.new(pokemon, poke2, supersplicers).run
   return -1, nil unless ret
   fb.pending = { :pair => [pokemon, poke2], :picks => ret[0], :ss => supersplicers }
   return ret[1]
@@ -522,9 +497,7 @@ end
 alias kif_fb_pbFuse pbFuse unless Object.method_defined?(:kif_fb_pbFuse) || Object.private_method_defined?(:kif_fb_pbFuse)
 
 def pbFuse(pokemon_body, pokemon_head, *args)
-  fb = KIF::FusionBuilder
-  return kif_fb_pbFuse(pokemon_body, pokemon_head, *args) unless fb.pending_for(pokemon_body, pokemon_head)
-  return fb.with_bars { kif_fb_pbFuse(pokemon_body, pokemon_head, *args) }
+  return kif_fb_pbFuse(pokemon_body, pokemon_head, *args)
 ensure
   KIF::FusionBuilder.pending = nil
 end

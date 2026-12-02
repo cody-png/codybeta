@@ -51,12 +51,15 @@ module KIF
       return true
     end
 
-    # Samples the nearest 2x2 corner block of the map for out-of-bounds void
-    # tiles so outdoor borders extend with the map's natural terrain (trees,
-    # cliffs, water) and never duplicate doors, gatehouses, or roads on edges.
-    def self.corner_coord(v, limit)
+    # A void cell continues the map's nearest edge: inside the map's span it
+    # takes the edge row/column at its own position, outside it the edge pair
+    # repeats in 2-tile steps (trees and cliffs are 2 tiles wide). Copying the
+    # map's corner blocks along a whole side stamped corner buildings and
+    # cliffs where the edge itself is trees or water.
+    def self.edge_coord(v, limit)
       return 0 if limit <= 1
-      return v % 2 if v < limit / 2
+      return v if v >= 0 && v < limit
+      return v % 2 if v < 0
       return limit - 2 + (v % 2)
     end
 
@@ -264,8 +267,8 @@ class TilemapRenderer
         # Only fill tiles left completely empty (void) after all loaded maps drew
         next if coord[0] && coord[0].bitmap && coord[0].visible
         ty = j + dy_tile
-        bx = KIF::MapPolish.corner_coord(tx, w)
-        by = KIF::MapPolish.corner_coord(ty, h)
+        bx = KIF::MapPolish.edge_coord(tx, w)
+        by = KIF::MapPolish.edge_coord(ty, h)
         coord.each_with_index do |tile, layer|
           tile_id = map.data[bx, by, layer]
           refresh_tile(tile, i, j, map, layer, tile_id)

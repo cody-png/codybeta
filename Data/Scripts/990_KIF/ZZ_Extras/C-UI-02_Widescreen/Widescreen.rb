@@ -343,12 +343,23 @@ module KIF
       sprites.each_value do |s|
         next if s.nil? || (s.disposed? rescue true)
         next if s.is_a?(Window) || !s.respond_to?(:bitmap) || !s.respond_to?(:viewport)   # IconSprite is a SpriteWrapper, not a Sprite
-        next unless centered?(s.viewport) && s.bitmap && !s.bitmap.disposed?
-        if s.is_a?(Plane) || (s.x <= 0 && s.y <= 0 && s.bitmap.width >= BASE_W && s.bitmap.height >= 256)
+        b = bitmap_of(s)
+        next unless b && centered?(s.viewport)
+        if s.is_a?(Plane) || (s.x <= 0 && s.y <= 0 && b.width >= BASE_W && b.height >= 256)
           side_fill(s)
           return
         end
       end
+    end
+
+    # an AnimatedPlane shows its picture only from its first update
+    def self.bitmap_of(s)
+      b = s.bitmap rescue nil
+      if b.nil? && s.is_a?(AnimatedPlane)
+        a = s.instance_variable_get(:@bitmap)
+        b = a.bitmap if a.respond_to?(:bitmap)
+      end
+      return b && !b.disposed? ? b : nil
     end
 
     def self.tick
@@ -369,14 +380,14 @@ module KIF
         @dark.bitmap = @dark_bmp
         @dark.zoom_x = Graphics.width
         @dark.zoom_y = Graphics.height
-        if bg.nil?
-          # dark only
-        elsif bg.is_a?(Plane)
-          @plane = Plane.new(@vp)   # the engine's own plane: it tiles and scrolls (LargePlane ignores ox)
-          @plane.z = 1
-        else
+        unless bg.nil?   # nil: dark only
           @strips = [Sprite.new(@vp), Sprite.new(@vp)]
           @strips.each { |s| s.z = 1 }
+          # a small pattern repeats; full-screen art has its edge columns stretched
+          if bg.is_a?(Plane)
+            @plane = Plane.new(@vp)   # the engine's own plane: it tiles and scrolls (LargePlane ignores ox)
+            @plane.z = 1
+          end
         end
         @bmp = nil
         tick
@@ -395,9 +406,12 @@ module KIF
         @vp.tone = @vp_src.tone
         @vp.visible = @vp_src.visible && (@bg.nil? || @bg.visible)
         return :ok unless @bg
-        b = @bg.bitmap
-        if b && !b.disposed? && b.width > 0
-          if @plane
+        b = KIF::Widescreen.bitmap_of(@bg)
+        if b && b.width > 0
+          tile = @plane && b.width < KIF::Widescreen::BASE_W
+          @plane.visible = tile if @plane
+          @strips.each { |s| s.visible = !tile }
+          if tile
             @plane.bitmap = b unless b.equal?(@plane.bitmap)
             sx = @bg.is_a?(LargePlane) ? 0 : @bg.ox   # a LargePlane draws from x 0 whatever its ox
             @plane.ox = (sx - pad) % b.width
@@ -414,12 +428,11 @@ module KIF
             end
             @strips.each_with_index do |s, i|
               s.x = i == 0 ? 0 : pad + KIF::Widescreen::BASE_W
-              s.y = @bg.y
+              s.y = @bg.respond_to?(:y) ? @bg.y : 0
               s.zoom_x = pad
               s.zoom_y = @bg.zoom_y
               s.color = @bg.color
               s.opacity = @bg.opacity
-              s.visible = true
             end
           end
         end
@@ -451,6 +464,16 @@ end
 
 # Battles: the classic backdrop's edges carry out to the sides; EBDX's moving
 # backdrop gets dark sides
+if defined?(PokeBattle_SceneEBDX)
+  class PokeBattle_SceneEBDX
+    alias kif_ws_initializeSprites initializeSprites unless method_defined?(:kif_ws_initializeSprites)
+    def initializeSprites(*args, &blk)
+      KIF::Widescreen.side_dark(@viewport) if @viewport && KIF::Widescreen.active?
+      kif_ws_initializeSprites(*args, &blk)
+    end
+  end
+end
+
 class PokeBattle_Scene
   alias kif_ws_pbInitSprites pbInitSprites unless method_defined?(:kif_ws_pbInitSprites)
   def pbInitSprites(*args, &blk)
@@ -469,9 +492,10 @@ end
 alias kif_ws_addBackgroundPlane addBackgroundPlane unless defined?(kif_ws_addBackgroundPlane)
 def addBackgroundPlane(sprites, planename, background, viewport = nil)
   pl = kif_ws_addBackgroundPlane(sprites, planename, background, viewport)
-  if viewport && KIF::Widescreen.active? && pl && pl.bitmap
+  b = pl && KIF::Widescreen.bitmap_of(pl)
+  if viewport && KIF::Widescreen.active? && b
     if viewport.rect.width > KIF::Widescreen::BASE_W
-      bw = pl.bitmap.width
+      bw = b.width
       pl.ox = (-KIF::Widescreen.pad_x) % bw if bw > 0
     else
       KIF::Widescreen.side_fill(pl)

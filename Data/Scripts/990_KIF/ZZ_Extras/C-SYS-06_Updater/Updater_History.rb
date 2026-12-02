@@ -127,6 +127,7 @@ module KIF
       bg.z = -1
       bg.bitmap = Bitmap.new(Settings::SCREEN_WIDTH, Graphics.height)
       bg.bitmap.fill_rect(0, 0, Settings::SCREEN_WIDTH, Graphics.height, Color.new(0, 0, 0))
+      KIF::Widescreen.side_fill(bg) if defined?(KIF::Widescreen)   # black out to the screen's edges
       head = Window_UnformattedTextPokemon.newWithSize(title, 0, 0, Settings::SCREEN_WIDTH, 64, vp)
       win = SpriteWindow_Base.new(0, 64, Settings::SCREEN_WIDTH, Graphics.height - 64)
       win.viewport = vp

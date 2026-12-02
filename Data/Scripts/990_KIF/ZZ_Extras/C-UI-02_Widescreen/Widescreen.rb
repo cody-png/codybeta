@@ -368,6 +368,28 @@ module KIF
       return b && !b.disposed? ? b : nil
     end
 
+    # the column to stretch over a side: the outermost of a few near the edge
+    # with the fewest near-black pixels (art often has a frame cut at x = 0)
+    EDGE_INSETS = [0, 4, 8, 16]
+    def self.edge_col(b, side)
+      best = nil
+      best_dark = nil
+      EDGE_INSETS.each do |d|
+        x = side == :left ? d : b.width - 1 - d
+        next if x < 0 || x >= b.width
+        dark = 0
+        (0...b.height).step(4) do |y|
+          c = b.get_pixel(x, y)
+          dark += 1 if c.alpha > 0 && c.red + c.green + c.blue < 120
+        end
+        if best_dark.nil? || dark < best_dark
+          best = x
+          best_dark = dark
+        end
+      end
+      return best || (side == :left ? 0 : b.width - 1)
+    end
+
     def self.tick
       return if @fills.empty?
       @fills.reject! do |f|
@@ -434,9 +456,9 @@ module KIF
             unless b.equal?(@bmp)
               @bmp = b
               @strips[0].bitmap = b
-              @strips[0].src_rect.set(0, 0, 1, b.height)
+              @strips[0].src_rect.set(KIF::Widescreen.edge_col(b, :left), 0, 1, b.height)
               @strips[1].bitmap = b
-              @strips[1].src_rect.set(b.width - 1, 0, 1, b.height)
+              @strips[1].src_rect.set(KIF::Widescreen.edge_col(b, :right), 0, 1, b.height)
             end
             @strips.each_with_index do |s, i|
               s.x = i == 0 ? 0 : pad + KIF::Widescreen::BASE_W
@@ -491,6 +513,19 @@ if defined?(PokeBattle_SceneEBDX)
       kif_ws_pbDisposeSprites(*args, &blk)
     end
   end
+end
+
+# Battle intros cover the whole screen: the flash/fade layer (the first
+# full-screen viewport pbBattleAnimation makes) and the VS animation; the battle
+# that runs inside stays a centred 512 px screen
+alias kif_ws_pbBattleAnimation pbBattleAnimation unless defined?(kif_ws_pbBattleAnimation)
+def pbBattleAnimation(*args, &blk)
+  KIF::Widescreen.fade_full { kif_ws_pbBattleAnimation(*args, &blk) }
+end
+
+alias kif_ws_pbBattleAnimationOverride pbBattleAnimationOverride unless defined?(kif_ws_pbBattleAnimationOverride)
+def pbBattleAnimationOverride(*args, &blk)
+  KIF::Widescreen.full_width { kif_ws_pbBattleAnimationOverride(*args, &blk) }
 end
 
 # EBDX evolution and hatching draw a moving scene: dark sides while it runs

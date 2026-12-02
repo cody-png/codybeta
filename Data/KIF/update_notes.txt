@@ -1,3 +1,8 @@
+KIF 2.0.17
+- New: fusing starts on a Types screen. Pick head and body and both types from either parent (the same type twice is doubled), then tick up to 4 moves.
+- Widescreen fixed on every screen: menus fill the sides, fades and battle intros cover the whole screen, nothing sits off-center or cut off.
+- KIF starts faster: about a second less from launch to the load screen.
+
 KIF 2.0.16
 - Held items show their own icon in the party screen instead of the small bag.
 - Fixed: with Widescreen on, the party screen's right column was cut off.

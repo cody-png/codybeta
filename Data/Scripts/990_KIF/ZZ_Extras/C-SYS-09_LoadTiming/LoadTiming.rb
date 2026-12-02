@@ -94,9 +94,35 @@ end
 
 PokemonLoadScreen.prepend(KIF::LoadTiming::Screen)
 
+# Start-up, timed (PERF-BOOT, 2026-12-01): one line when the title opens,
+#   "Start-up: title after N s (scripts N s, N of N compiled from the cache; then N s)",
+#   counted from the first script (000_KIF_ScriptCache.rb); the engine's own
+#   start before it isn't seen from Ruby.
+module KIF
+  module LoadTiming
+    def self.title_opened
+      return if @title_logged || !$kif_boot_t0
+      @title_logged = true
+      total = now - $kif_boot_t0
+      files, hits, scripts = defined?(KIFScriptCache) ? KIFScriptCache.stats : [0, 0, nil]
+      scripts ||= total
+      KIF.log(format("Start-up: title after %.2f s (scripts %.2f s, %d of %d compiled from the cache; then %.2f s)",
+                     total, scripts, hits, files, total - scripts))
+    rescue StandardError
+    end
+  end
+end
+
 # Play: PIF's closeTitle (kept PIF's own) disposes the title first. Quit
 # disposes it too; the game closes then, nothing more is timed.
 class Scene_Intro
+  alias kif_ldt_main main unless method_defined?(:kif_ldt_main)
+
+  def main
+    KIF::LoadTiming.title_opened
+    kif_ldt_main
+  end
+
   alias kif_ldt_disposeTitle disposeTitle unless method_defined?(:kif_ldt_disposeTitle) || private_method_defined?(:kif_ldt_disposeTitle)
 
   def disposeTitle

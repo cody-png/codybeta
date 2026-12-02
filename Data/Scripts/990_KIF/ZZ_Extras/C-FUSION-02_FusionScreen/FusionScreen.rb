@@ -25,6 +25,12 @@
 # Confirm always fuses the current forms ("Fuse <name>" while previewing).
 # The nature is the body's (the first choice on the next screen).
 # Off = PIF's original screen.
+# 2026-12-01: the player's own fusions now pick head/body on F-FUSION-04's Types
+# screen instead (this screen stays for fusions it doesn't offer). Two chips
+# for a doubled type; the level sits after the name, not in
+# the box over the sprite; the Evolutions hint is at the bottom left, sized to
+# its text; with Widescreen, PIF's Cancel, hand and Evolutions sprites move
+# with the centred screen and the shade covers the whole width.
 #===============================================================================
 KIF::Options.define(:cody_fusionscreen, 1, :global)
 
@@ -48,6 +54,7 @@ module KIF
     STATS_Y   = 252
     STATS_H   = 78
     CANCEL_Y  = 326
+    HINT_Y    = 338
     ARROW_Y   = -18
     ARROW_CANCEL_Y = 276
     STATS     = [[:HP, "HP"], [:ATTACK, "Atk"], [:DEFENSE, "Def"],
@@ -151,6 +158,112 @@ module KIF
       g.calc_stats
       return g
     end
+
+    # Widescreen: the 512 px screen sits this far from the left edge. Our
+    # viewports are centred by C-UI-02; PIF's sprites without one are not.
+    def self.pad_x
+      return defined?(KIF::Widescreen) ? KIF::Widescreen.pad_x : 0
+    end
+
+    # Fusion sprite with the colours it will have (same rules as the preview:
+    # F-FUSION-03 KIF colours or PIF's palette)
+    def self.sprite_bitmap(dex, body, head)
+      shiny = body.isShiny? || head.isShiny?
+      look = nil
+      if shiny && defined?(KIF::Shiny) && defined?(KIF::FusionPreview)
+        look = KIF::FusionPreview.look_for(dex, body, head)
+        look = nil if look && !KIF::Shiny.decide(look)[1]
+      end
+      if look
+        old = KIF::FusionPreview.color
+        KIF::FusionPreview.color = [dex, look]
+        begin
+          ab = GameData::Species.front_sprite_bitmap(dex)
+        ensure
+          KIF::FusionPreview.color = old
+        end
+      else
+        ab = GameData::Species.front_sprite_bitmap(dex)
+        ab.shiftAllColors(dex, body.isShiny?, head.isShiny?) if ab
+      end
+      return ab
+    end
+
+    # Puts a fusion sprite in a white box whose corner is (bx, by)
+    def self.place_sprite(mon, ab, bx, by)
+      unless ab && ab.bitmap
+        mon.bitmap = nil
+        return
+      end
+      mon.bitmap = ab.bitmap
+      bw = ab.bitmap.width
+      bh = ab.bitmap.height
+      if bw == 288 && bh == 288
+        # PIF 288x288 sprites are 3x pixel art: 2/3 zoom yields crisp 2x pixels (no mixels)
+        zoom = 2.0 / 3.0
+        mon.zoom_x = mon.zoom_y = zoom
+        sw = ((BOX_W - 8) / zoom).round
+        sh = ((BOX_H - 8) / zoom).round
+        mon.src_rect.set((bw - sw) / 2, (bh - sh) / 2, sw, sh)
+        mon.x = bx + 4
+        mon.y = by + 4
+      else
+        zoom = SPRITE.to_f / [bw, 1].max
+        mon.zoom_x = mon.zoom_y = zoom
+        mon.src_rect.set(0, 0, bw, bh)
+        mon.x = bx + (BOX_W - (bw * zoom).round) / 2
+        mon.y = by + (BOX_H - (bh * zoom).round) / 2
+      end
+    end
+
+    def self.tint(dex)
+      revealed = defined?(KIF::FusionPreview) && KIF::FusionPreview.on?
+      return nil if revealed || $Trainer.seen?(dex)
+      body_id = getBodyID(dex)
+      head_id = getHeadID(dex, body_id)
+      pif = BattleSpriteLoader.new.obtain_fusion_pif_sprite(head_id, body_id)
+      # PIF tints a sprite that is a file on disk blue; in KIF those are the
+      # custom sprites the player imported (Graphics/CustomBattlers/local_sprites),
+      # so they are green like every other custom sprite
+      # (green = custom sprite, grey = autogen)
+      return Color.new(150, 255, 150, 200) if (pif && pif.local_path) || customSpriteExists(body_id, head_id)
+      # PIF's autogen colour is white, drawn on its dark box; KIF's box is white,
+      # so the autogen silhouette is grey to show up
+      return Color.new(136, 136, 144, 200)
+    end
+
+    # An unseen fusion with Fusion Preview Off is a flat silhouette, as in PIF
+    # (DoublePreviewScreen#draw_window replaces every visible pixel with the
+    # colour at alpha 200). A sprite colour blend at alpha 200 only tinted the
+    # sprite and left its details visible, so the colour is blended fully and
+    # the sprite drawn at PIF's 200 opacity instead.
+    def self.apply_tint(mon, dex)
+      t = tint(dex)
+      if t
+        mon.color = Color.new(t.red, t.green, t.blue, 255)
+        mon.opacity = t.alpha
+      else
+        mon.color = Color.new(0, 0, 0, 0)
+        mon.opacity = 255
+      end
+      return t
+    end
+
+    # The type chips to draw: two when the types differ or the type is
+    # doubled (F-FUSION-04)
+    def self.chip_types(g)
+      t1 = g.type1
+      t2 = g.type2
+      doubled = g.respond_to?(:kif_doubled_type) && g.kif_doubled_type
+      return (t2.nil? || (t1 == t2 && !doubled)) ? [t1] : [t1, t2]
+    end
+
+    def self.draw_chips(bmp, types_bmp, types, cx, y)
+      x = (types.length == 1) ? cx - 32 : cx - 65
+      types.each_with_index do |t, i|
+        bmp.blt(x + i * 66, y, types_bmp, Rect.new(0, GameData::Type.get(t).id_number * 28, 64, 28))
+      end
+    end
   end
 end
 
@@ -209,8 +322,10 @@ class FusionPreviewScreen
     @cody_overlay = BitmapSprite.new(Graphics.width, Graphics.height, @cody_vp)
     @cody_overlay.z = 2
     @cody_types = AnimatedBitmap.new("Graphics/Pictures/types")
-    @cody_hint = BitmapSprite.new(124, 28, @cody_vp)
-    @cody_hint.y = 4
+    # Bottom left, beside Cancel: at the top the hand cursor covered it
+    @cody_hint = BitmapSprite.new(130, 40, @cody_vp)
+    @cody_hint.x = 6
+    @cody_hint.y = fs::HINT_Y
     @cody_hint.z = 3
     cody_fs_hint
     @cody_dim = Sprite.new(@cody_vp)
@@ -226,6 +341,17 @@ class FusionPreviewScreen
     @cody_sel.visible = false
     @sprites["cancel"].y = fs::CANCEL_Y
     @sprites["arrow"].y = fs::ARROW_Y
+    # Widescreen: PIF's own sprites have no viewport, so they stay at 512 px
+    # coordinates while our viewports are centred; move them over too and
+    # stretch the shade across the whole width
+    pad = fs.pad_x
+    if pad > 0
+      @sprites["cancel"].x += pad
+      @sprites["evo"].x += pad if @sprites["evo"]
+      @sprites["arrow"].x += pad   # later moves set it in updateSelectionGraphics
+      bg = @sprites["background"]
+      bg.zoom_x = Graphics.width.to_f / bg.bitmap.width if bg && bg.bitmap && bg.bitmap.width > 0
+    end
     cody_fs_refresh
     hideAllEvoIcons
   end
@@ -285,66 +411,21 @@ class FusionPreviewScreen
     return g
   end
 
-  # Fusion sprite with the colours it will have (same rules as the preview:
-  # F-FUSION-03 KIF colours or PIF's palette)
   def cody_fs_bitmap(pos)
     dex = cody_fs_dex(pos)
     key = [pos, dex]
     return @cody_fs[:bitmaps][key] if @cody_fs[:bitmaps].key?(key)
     body, head = cody_fs_parents(pos)
-    shiny = body.isShiny? || head.isShiny?
-    look = nil
-    if shiny && defined?(KIF::Shiny) && defined?(KIF::FusionPreview)
-      look = KIF::FusionPreview.look_for(dex, body, head)
-      look = nil if look && !KIF::Shiny.decide(look)[1]
-    end
-    if look
-      old = KIF::FusionPreview.color
-      KIF::FusionPreview.color = [dex, look]
-      begin
-        ab = GameData::Species.front_sprite_bitmap(dex)
-      ensure
-        KIF::FusionPreview.color = old
-      end
-    else
-      ab = GameData::Species.front_sprite_bitmap(dex)
-      ab.shiftAllColors(dex, body.isShiny?, head.isShiny?) if ab
-    end
-    @cody_fs[:bitmaps][key] = ab
-    return ab
+    @cody_fs[:bitmaps][key] = KIF::FusionScreen.sprite_bitmap(dex, body, head)
+    return @cody_fs[:bitmaps][key]
   end
 
   def cody_fs_tint(dex)
-    revealed = defined?(KIF::FusionPreview) && KIF::FusionPreview.on?
-    return nil if revealed || $Trainer.seen?(dex)
-    body_id = getBodyID(dex)
-    head_id = getHeadID(dex, body_id)
-    pif = BattleSpriteLoader.new.obtain_fusion_pif_sprite(head_id, body_id)
-    # PIF tints a sprite that is a file on disk blue; in KIF those are the
-    # custom sprites the player imported (Graphics/CustomBattlers/local_sprites),
-    # so they are green like every other custom sprite
-    # (green = custom sprite, grey = autogen)
-    return Color.new(150, 255, 150, 200) if (pif && pif.local_path) || customSpriteExists(body_id, head_id)
-    # PIF's autogen colour is white, drawn on its dark box; KIF's box is white,
-    # so the autogen silhouette is grey to show up
-    return Color.new(136, 136, 144, 200)
+    return KIF::FusionScreen.tint(dex)
   end
 
-  # An unseen fusion with Fusion Preview Off is a flat silhouette, as in PIF
-  # (DoublePreviewScreen#draw_window replaces every visible pixel with the
-  # colour at alpha 200). A sprite colour blend at alpha 200 only tinted the
-  # sprite and left its details visible, so the colour is blended fully and
-  # the sprite drawn at PIF's 200 opacity instead.
   def cody_fs_apply_tint(mon, dex)
-    tint = cody_fs_tint(dex)
-    if tint
-      mon.color = Color.new(tint.red, tint.green, tint.blue, 255)
-      mon.opacity = tint.alpha
-    else
-      mon.color = Color.new(0, 0, 0, 0)
-      mon.opacity = 255
-    end
-    return tint
+    return KIF::FusionScreen.apply_tint(mon, dex)
   end
 
   #-----------------------------------------------------------------------------
@@ -362,35 +443,21 @@ class FusionPreviewScreen
       # Sprite
       ab = cody_fs_bitmap(pos)
       mon = @cody_mon[pos]
-      if ab && ab.bitmap
-        mon.bitmap = ab.bitmap
-        bw = ab.bitmap.width
-        bh = ab.bitmap.height
-        if bw == 288 && bh == 288
-          # PIF 288x288 sprites are 3x pixel art: 2/3 zoom yields crisp 2x pixels (no mixels)
-          zoom = 2.0 / 3.0
-          mon.zoom_x = mon.zoom_y = zoom
-          sw = ((fs::BOX_W - 8) / zoom).round
-          sh = ((fs::BOX_H - 8) / zoom).round
-          mon.src_rect.set((bw - sw) / 2, (bh - sh) / 2, sw, sh)
-          mon.x = bx + 4
-          mon.y = fs::BOX_Y + 4
-        else
-          zoom = fs::SPRITE.to_f / [bw, 1].max
-          mon.zoom_x = mon.zoom_y = zoom
-          mon.src_rect.set(0, 0, bw, bh)
-          mon.x = bx + (fs::BOX_W - (bw * zoom).round) / 2
-          mon.y = fs::BOX_Y + (fs::BOX_H - (bh * zoom).round) / 2
-        end
-        cody_fs_apply_tint(mon, cody_fs_dex(pos))
-      else
-        mon.bitmap = nil
-      end
-      # Level, preview tag, name
+      fs.place_sprite(mon, ab, bx, fs::BOX_Y)
+      cody_fs_apply_tint(mon, cody_fs_dex(pos)) if mon.bitmap
+      # Name with the level after it (the level used to sit in the box, over
+      # the sprite)
+      name = g.speciesName
+      lv = _INTL("Lv. {1}", @cody_level)
       pbSetSystemFont(ov)
-      text = [[_INTL("Lv. {1}", @cody_level), bx + 12, fs::BOX_Y + 4, 0, fs::LV_BASE, fs::LV_SHADOW],
-              [g.speciesName, ox + 128, fs::NAME_Y - 8, 2, fs::WHITE, fs::GREY]]
-      pbDrawTextPositions(ov, text)
+      nw = ov.text_size(name).width
+      pbSetSmallFont(ov)
+      lw = ov.text_size(lv).width
+      nx = ox + 128 - (nw + 8 + lw) / 2
+      pbSetSystemFont(ov)
+      pbDrawTextPositions(ov, [[name, nx, fs::NAME_Y - 8, 0, fs::WHITE, fs::GREY]])
+      pbSetSmallFont(ov)
+      pbDrawTextPositions(ov, [[lv, nx + nw + 8, fs::NAME_Y - 4, 0, fs::LABEL, fs::DARK]])
       if cody_fs_previewing?
         ov.fill_rect(bx + 84, fs::BOX_Y + fs::BOX_H - 26, 84, 18, fs::CHIP)
         pbSetSmallFont(ov)
@@ -398,16 +465,7 @@ class FusionPreviewScreen
                                   fs::WHITE, fs::CHIP_SH]])
       end
       # Types
-      t1 = g.type1
-      t2 = g.type2
-      n1 = GameData::Type.get(t1).id_number
-      if t2.nil? || t1 == t2
-        ov.blt(ox + 32 + 33, fs::TYPES_Y, @cody_types.bitmap, Rect.new(0, n1 * 28, 64, 28))
-      else
-        n2 = GameData::Type.get(t2).id_number
-        ov.blt(ox + 32, fs::TYPES_Y, @cody_types.bitmap, Rect.new(0, n1 * 28, 64, 28))
-        ov.blt(ox + 32 + 66, fs::TYPES_Y, @cody_types.bitmap, Rect.new(0, n2 * 28, 64, 28))
-      end
+      fs.draw_chips(ov, @cody_types.bitmap, fs.chip_types(g), ox + 97, fs::TYPES_Y)
       cody_fs_stats(ov, ox + 16, g, ghosts[1 - pos])
     end
   end
@@ -453,10 +511,14 @@ class FusionPreviewScreen
   def cody_fs_hint
     bmp = @cody_hint.bitmap
     bmp.clear
-    bmp.fill_rect(0, 0, bmp.width, bmp.height, KIF::FusionScreen::HINT_BG)
+    # two lines, sized to the text: one 124 px line cut "Evolutions" off, and
+    # on one line it doesn't fit beside Cancel
+    lines = [_INTL("{1}:", KIF::Keys.name(Input::ACTION)), _INTL("Evolutions")]
     pbSetSmallFont(bmp)
-    pbDrawTextPositions(bmp, [[_INTL("{1}: Evolutions", KIF::Keys.name(Input::ACTION)), 6, -4, 0,
-                               KIF::FusionScreen::LABEL, Color.new(48, 48, 48)]])
+    w = [lines.map { |l| bmp.text_size(l).width }.max + 12, bmp.width].min
+    bmp.fill_rect(0, 0, w, bmp.height, KIF::FusionScreen::HINT_BG)
+    sh = Color.new(48, 48, 48)
+    pbDrawTextPositions(bmp, lines.each_with_index.map { |l, i| [l, 6, -4 + i * 18, 0, KIF::FusionScreen::LABEL, sh] })
   end
 
   #-----------------------------------------------------------------------------
@@ -616,6 +678,7 @@ class FusionPreviewScreen
     return unless @cody_fs
     fs = KIF::FusionScreen
     @sprites["arrow"].y = (@selected == -1) ? fs::ARROW_CANCEL_Y : fs::ARROW_Y
+    @sprites["arrow"].x += fs.pad_x   # PIF sets it in 512 px coordinates
   end
 
   def dispose

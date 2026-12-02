@@ -375,8 +375,8 @@ module KIF
       lines = [_INTL("(nothing)")] if lines.empty?
       vp = Viewport.new(0, 0, Graphics.width, Graphics.height)
       vp.z = 999999
-      head = Window_UnformattedTextPokemon.newWithSize(title, 0, 0, Graphics.width, 64, vp)
-      win = SpriteWindow_Base.new(0, 64, Graphics.width, Graphics.height - 64)
+      head = Window_UnformattedTextPokemon.newWithSize(title, 0, 0, Settings::SCREEN_WIDTH, 64, vp)
+      win = SpriteWindow_Base.new(0, 64, Settings::SCREEN_WIDTH, Graphics.height - 64)
       win.viewport = vp
       win.setSkin(MessageConfig.pbGetSystemFrame) rescue nil
       # Solid windows, so the menu behind doesn't show through the text

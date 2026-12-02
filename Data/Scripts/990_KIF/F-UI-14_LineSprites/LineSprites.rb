@@ -210,7 +210,7 @@ class PokemonPokedexInfo_Scene
       return ret unless @pokemon && sel && ov && !ov.disposed?
       return ret if @available.all? { |s| s.species == @pokemon.species }
       ov.fill_rect(140, 36, 232, 56, Color.new(0, 0, 0, 0))
-      pbDrawTextPositions(ov, [[KIF::LineSprites.group(@pokemon, sel.species), Graphics.width / 2, 50, 2,
+      pbDrawTextPositions(ov, [[KIF::LineSprites.group(@pokemon, sel.species), Settings::SCREEN_WIDTH / 2, 50, 2,
                                 Color.new(88, 88, 80), Color.new(168, 184, 184)]])
     rescue StandardError => e
       KIF.log("Line sprites: #{e.class}: #{e.message}")

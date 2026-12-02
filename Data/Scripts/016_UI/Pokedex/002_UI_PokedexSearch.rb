@@ -11,7 +11,7 @@ class PokemonPokedex_Scene
 
     # Write various bits of text
     textpos = [
-      [_INTL("Search Mode"), Graphics.width / 2, -2, 2, base, shadow],
+      [_INTL("Search Mode"), Settings::SCREEN_WIDTH / 2, -2, 2, base, shadow],
       [_INTL("Order"), 136, 52, 2, base, shadow],
       [_INTL("Name"), 58, 110, 2, base, shadow],
       [_INTL("Type"), 58, 162, 2, base, shadow],
@@ -20,8 +20,8 @@ class PokemonPokedex_Scene
       [_INTL("Color"), 326, 110, 2, base, shadow],
       [_INTL("Shape"), 454, 162, 2, base, shadow],
       [_INTL("Reset"), 80, 338, 2, base, shadow, 1],
-      [_INTL("Start"), Graphics.width / 2, 338, 2, base, shadow, 1],
-      [_INTL("Cancel"), Graphics.width - 80, 338, 2, base, shadow, 1]
+      [_INTL("Start"), Settings::SCREEN_WIDTH / 2, 338, 2, base, shadow, 1],
+      [_INTL("Cancel"), Settings::SCREEN_WIDTH - 80, 338, 2, base, shadow, 1]
     ]
     # Write order, name and color parameters
     textpos.push([@orderCommands[params[0]], 344, 58, 2, base, shadow, 1])
@@ -88,9 +88,9 @@ class PokemonPokedex_Scene
 
     # Write various bits of text
     textpos = [
-      [_INTL("Search Mode"), Graphics.width / 2, -2, 2, base, shadow],
+      [_INTL("Search Mode"), Settings::SCREEN_WIDTH / 2, -2, 2, base, shadow],
       [_INTL("OK"), 80, 338, 2, base, shadow, 1],
-      [_INTL("Cancel"), Graphics.width - 80, 338, 2, base, shadow, 1]
+      [_INTL("Cancel"), Settings::SCREEN_WIDTH - 80, 338, 2, base, shadow, 1]
     ]
     title = [_INTL("Order"), _INTL("Name"), _INTL("Type"), _INTL("Height"),
              _INTL("Weight"), _INTL("Color"), _INTL("Shape")][mode]

@@ -40,22 +40,30 @@ class Pokemon
   def type2kuray;      return @type2kuray || self.type2; end
   def typeoverwrite;   return @typeoverwrite ? @typeoverwrite : false; end
 
+  # A type pick made when fusing (F-FUSION-04) wins over the override
+  def kif_tov_on?
+    return false unless @typeoverwrite
+    return true unless @kif_fusion_types && respond_to?(:kif_fusion_pair)
+    return true if defined?(KIF::Modules) && !KIF::Modules.active?("F-FUSION-04_FusionBuilder")
+    return kif_fusion_pair.nil?
+  end
+
   alias kif_tov_type1 type1 unless method_defined?(:kif_tov_type1)
   alias kif_tov_type2 type2 unless method_defined?(:kif_tov_type2)
   alias kif_tov_types types unless method_defined?(:kif_tov_types)
 
   def type1
-    return @type1kuray if @typeoverwrite && KIF::TypeOverride.valid?(@type1kuray)
+    return @type1kuray if kif_tov_on? && KIF::TypeOverride.valid?(@type1kuray)
     return kif_tov_type1
   end
 
   def type2
-    return @type2kuray if @typeoverwrite && KIF::TypeOverride.valid?(@type2kuray)
+    return @type2kuray if kif_tov_on? && KIF::TypeOverride.valid?(@type2kuray)
     return kif_tov_type2
   end
 
   def types
-    return kif_tov_types unless KIF::TypeOverride::TYPES_FOLLOW && @typeoverwrite
+    return kif_tov_types unless KIF::TypeOverride::TYPES_FOLLOW && kif_tov_on?
     t1 = type1
     t2 = type2
     return (t2 && t2 != t1) ? [t1, t2] : [t1]

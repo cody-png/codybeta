@@ -52,8 +52,8 @@ class BattleIntroAnimation < PokeBattle_Animation
     # left (for sprites on the player's side and the background).
     return if !@sprites[spriteName]
     s = addSprite(@sprites[spriteName],origin)
-    s.setDelta(0,(Graphics.width*deltaMult).floor,0)
-    s.moveDelta(0,appearTime,(-Graphics.width*deltaMult).floor,0)
+    s.setDelta(0,(Settings::SCREEN_WIDTH*deltaMult).floor,0)
+    s.moveDelta(0,appearTime,(-Settings::SCREEN_WIDTH*deltaMult).floor,0)
   end
 end
 
@@ -101,7 +101,7 @@ class LineupAppearAnimation < PokeBattle_Animation
     bar = sprites["partyBar_#{@side}"]
     case @side
     when 0   # Player's lineup
-      barX  = Graphics.width - BAR_DISPLAY_WIDTH
+      barX  = Settings::SCREEN_WIDTH - BAR_DISPLAY_WIDTH
       barY  = Graphics.height - 142
       ballX = barX + 44
       ballY = barY - 30
@@ -151,8 +151,8 @@ class LineupAppearAnimation < PokeBattle_Animation
     bar = addSprite(@sprites["partyBar_#{@side}"])
     bar.setVisible(0,true)
     dir = (@side==0) ? 1 : -1
-    bar.setDelta(0,dir*Graphics.width/2,0)
-    bar.moveDelta(0,8,-dir*Graphics.width/2,0)
+    bar.setDelta(0,dir*Settings::SCREEN_WIDTH/2,0)
+    bar.moveDelta(0,8,-dir*Settings::SCREEN_WIDTH/2,0)
     delay = bar.totalDuration
     for i in 0...PokeBattle_SceneConstants::NUM_BALLS
       createBall(i,(@fullAnim) ? delay+i*2 : 0,dir)
@@ -176,8 +176,8 @@ class LineupAppearAnimation < PokeBattle_Animation
     ball = addSprite(@sprites["partyBall_#{@side}_#{idxBall}"])
     ball.setVisible(delay,true)
     ball.setName(delay,graphicFilename)
-    ball.setDelta(delay,dir*Graphics.width/2,0)
-    ball.moveDelta(delay,8,-dir*Graphics.width/2,0)
+    ball.setDelta(delay,dir*Settings::SCREEN_WIDTH/2,0)
+    ball.moveDelta(delay,8,-dir*Settings::SCREEN_WIDTH/2,0)
   end
 end
 
@@ -197,8 +197,8 @@ class DataBoxAppearAnimation < PokeBattle_Animation
     box = addSprite(@sprites["dataBox_#{@idxBox}"])
     box.setVisible(0,true)
     dir = ((@idxBox%2)==0) ? 1 : -1
-    box.setDelta(0,dir*Graphics.width/2,0)
-    box.moveDelta(0,8,-dir*Graphics.width/2,0)
+    box.setDelta(0,dir*Settings::SCREEN_WIDTH/2,0)
+    box.moveDelta(0,8,-dir*Settings::SCREEN_WIDTH/2,0)
   end
 end
 
@@ -217,7 +217,7 @@ class DataBoxDisappearAnimation < PokeBattle_Animation
     return if !@sprites["dataBox_#{@idxBox}"] || !@sprites["dataBox_#{@idxBox}"].visible
     box = addSprite(@sprites["dataBox_#{@idxBox}"])
     dir = ((@idxBox%2)==0) ? 1 : -1
-    box.moveDelta(0,8,dir*Graphics.width/2,0)
+    box.moveDelta(0,8,dir*Settings::SCREEN_WIDTH/2,0)
     box.setVisible(8,false)
   end
 end
@@ -241,7 +241,7 @@ class AbilitySplashAppearAnimation < PokeBattle_Animation
 
     bar.setVisible(0,true)
     dir = (@side==0) ? 1 : -1
-    bar.moveDelta(0,8,dir*Graphics.width/2,0)
+    bar.moveDelta(0,8,dir*Settings::SCREEN_WIDTH/2,0)
   end
 end
 
@@ -260,7 +260,7 @@ class AbilitySplashDisappearAnimation < PokeBattle_Animation
     return if !@sprites["abilityBar_#{@side}"]
     bar = addSprite(@sprites["abilityBar_#{@side}"])
     dir = (@side==0) ? -1 : 1
-    bar.moveDelta(0,8,dir*Graphics.width/2,0)
+    bar.moveDelta(0,8,dir*Settings::SCREEN_WIDTH/2,0)
     bar.setVisible(8,false)
   end
 end
@@ -286,18 +286,18 @@ class TrainerAppearAnimation < PokeBattle_Animation
     # Make old trainer sprite move off-screen first if necessary
     if @idxTrainer>0 && @sprites["trainer_#{@idxTrainer}"].visible
       oldTrainer = addSprite(@sprites["trainer_#{@idxTrainer}"],PictureOrigin::Bottom)
-      oldTrainer.moveDelta(delay,TRAINER_SPRITE_MOVE_DURATION,Graphics.width/4,0)
+      oldTrainer.moveDelta(delay,TRAINER_SPRITE_MOVE_DURATION,Settings::SCREEN_WIDTH/4,0)
       oldTrainer.setVisible(delay+FADEIN_DURATION,false)
       delay = oldTrainer.totalDuration
     end
     # Make new trainer sprite move on-screen
     if @sprites["trainer_#{@idxTrainer+1}"]
       trainerX, trainerY = PokeBattle_SceneConstants.pbTrainerPosition(1)
-      trainerX += 64+Graphics.width/4
+      trainerX += 64+Settings::SCREEN_WIDTH/4
       newTrainer = addSprite(@sprites["trainer_#{@idxTrainer+1}"],PictureOrigin::Bottom)
       newTrainer.setVisible(delay,true)
       newTrainer.setXY(delay,trainerX,trainerY)
-      newTrainer.moveDelta(delay,TRAINER_SPRITE_MOVE_DURATION,-Graphics.width/4,0)
+      newTrainer.moveDelta(delay,TRAINER_SPRITE_MOVE_DURATION,-Settings::SCREEN_WIDTH/4,0)
     end
   end
 end
@@ -328,7 +328,7 @@ class PlayerFadeAnimation < PokeBattle_Animation
       i += 1
       next if !pl.visible || pl.x<0
       trainer = addSprite(pl,PictureOrigin::Bottom)
-      trainer.moveDelta(0,TRAINER_SPRITE_MOVE_DURATION,-Graphics.width/2,0)
+      trainer.moveDelta(0,TRAINER_SPRITE_MOVE_DURATION,-Settings::SCREEN_WIDTH/2,0)
       # Animate trainer sprite(s) if they have multiple frames
       if pl.bitmap && !pl.bitmap.disposed? && pl.bitmap.width>=pl.bitmap.height*2
         size = pl.src_rect.width   # Width per frame
@@ -343,7 +343,7 @@ class PlayerFadeAnimation < PokeBattle_Animation
     delay = FADEOUT_DELAY
     if @sprites["partyBar_0"] && @sprites["partyBar_0"].visible
       partyBar = addSprite(@sprites["partyBar_0"])
-      partyBar.moveDelta(delay,TRAINER_SPRITE_MOVE_DURATION,-Graphics.width/4,0) if @fullAnim
+      partyBar.moveDelta(delay,TRAINER_SPRITE_MOVE_DURATION,-Settings::SCREEN_WIDTH/4,0) if @fullAnim
       partyBar.moveOpacity(delay,FADEOUT_DURATION,0)
       partyBar.setVisible(delay+FADEOUT_DURATION,false)
       partyBar.setOpacity(delay+FADEOUT_DURATION,255)
@@ -351,7 +351,7 @@ class PlayerFadeAnimation < PokeBattle_Animation
     for i in 0...PokeBattle_SceneConstants::NUM_BALLS
       next if !@sprites["partyBall_0_#{i}"] || !@sprites["partyBall_0_#{i}"].visible
       partyBall = addSprite(@sprites["partyBall_0_#{i}"])
-      partyBall.moveDelta(delay+2*i,TRAINER_SPRITE_MOVE_DURATION,-Graphics.width,0) if @fullAnim
+      partyBall.moveDelta(delay+2*i,TRAINER_SPRITE_MOVE_DURATION,-Settings::SCREEN_WIDTH,0) if @fullAnim
       partyBall.moveOpacity(delay,FADEOUT_DURATION,0)
       partyBall.setVisible(delay+FADEOUT_DURATION,false)
       partyBall.setOpacity(delay+FADEOUT_DURATION,255)
@@ -382,16 +382,16 @@ class TrainerFadeAnimation < PokeBattle_Animation
     while @sprites[spriteNameBase+"_#{i}"]
       trSprite = @sprites[spriteNameBase+"_#{i}"]
       i += 1
-      next if !trSprite.visible || trSprite.x>Graphics.width
+      next if !trSprite.visible || trSprite.x>Settings::SCREEN_WIDTH
       trainer = addSprite(trSprite,PictureOrigin::Bottom)
-      trainer.moveDelta(0,TRAINER_SPRITE_MOVE_DURATION,Graphics.width/2,0)
+      trainer.moveDelta(0,TRAINER_SPRITE_MOVE_DURATION,Settings::SCREEN_WIDTH/2,0)
       trainer.setVisible(TRAINER_SPRITE_MOVE_DURATION,false)
     end
     # Move and fade party bar/balls
     delay = FADEOUT_DELAY
     if @sprites["partyBar_1"] && @sprites["partyBar_1"].visible
       partyBar = addSprite(@sprites["partyBar_1"])
-      partyBar.moveDelta(delay,16,Graphics.width/4,0) if @fullAnim
+      partyBar.moveDelta(delay,16,Settings::SCREEN_WIDTH/4,0) if @fullAnim
       partyBar.moveOpacity(delay,12,0)
       partyBar.setVisible(delay+12,false)
       partyBar.setOpacity(delay+12,255)
@@ -399,7 +399,7 @@ class TrainerFadeAnimation < PokeBattle_Animation
     for i in 0...PokeBattle_SceneConstants::NUM_BALLS
       next if !@sprites["partyBall_1_#{i}"] || !@sprites["partyBall_1_#{i}"].visible
       partyBall = addSprite(@sprites["partyBall_1_#{i}"])
-      partyBall.moveDelta(delay+2*i,TRAINER_SPRITE_MOVE_DURATION,Graphics.width,0) if @fullAnim
+      partyBall.moveDelta(delay+2*i,TRAINER_SPRITE_MOVE_DURATION,Settings::SCREEN_WIDTH,0) if @fullAnim
       partyBall.moveOpacity(delay,FADEOUT_DURATION,0)
       partyBall.setVisible(delay+FADEOUT_DURATION,false)
       partyBall.setOpacity(delay+FADEOUT_DURATION,255)

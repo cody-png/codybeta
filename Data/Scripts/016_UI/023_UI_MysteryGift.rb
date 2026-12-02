@@ -351,11 +351,11 @@ def downloadMysteryGifts(url,sprites, viewport, trainer)
             sprite=PokemonSprite.new(viewport)
             sprite.setOffset(PictureOrigin::Center)
             sprite.setPokemonBitmap(gift[2])
-            sprite.x=Graphics.width/2
+            sprite.x=Settings::SCREEN_WIDTH/2
             sprite.y=-sprite.bitmap.height/2
           elsif gift[2].is_a?(Symbol) #Item
             sprite=ItemIconSprite.new(0,0,gift[2],viewport)
-            sprite.x=Graphics.width/2
+            sprite.x=Settings::SCREEN_WIDTH/2
             sprite.y=-sprite.height/2
           elsif gift[2].is_a?(Hat)
             sprite=IconSprite.new(0,0,viewport)

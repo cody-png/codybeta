@@ -119,7 +119,7 @@ module KIF
         vp = Viewport.new(0, 0, Graphics.width, Graphics.height)
         vp.z = 999_999
         @status_sprite = Sprite.new(vp)
-        @status_sprite.bitmap = Bitmap.new(Graphics.width, Graphics.height)
+        @status_sprite.bitmap = Bitmap.new(Settings::SCREEN_WIDTH, Graphics.height)
       end
       b = @status_sprite.bitmap
       b.fill_rect(0, 0, b.width, b.height, Color.new(16, 16, 24))

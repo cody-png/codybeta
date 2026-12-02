@@ -123,7 +123,7 @@ end
 def download_file(url, saveLocation)
   echoln url
   begin
-    response = HTTPLite.get(url)
+    response = defined?(KIF::Prefetch) ? KIF::Prefetch.get(url) { HTTPLite.get(url) } : HTTPLite.get(url)   # or fetched while the title showed (Updater_Prefetch.rb)
     if response[:status] == 200
       KIF.atomic_write(saveLocation) { |file| file.write(response[:body]) }
       echoln "\nDownloaded file #{url} to #{saveLocation}"

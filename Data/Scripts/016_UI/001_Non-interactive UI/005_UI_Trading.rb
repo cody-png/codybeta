@@ -41,7 +41,7 @@ class PokemonTrade_Scene
     @sprites["rsprite1"] = PokemonSprite.new(@viewport)
     @sprites["rsprite1"].setPokemonBitmap(@pokemon,false)
     @sprites["rsprite1"].setOffset(PictureOrigin::Bottom)
-    @sprites["rsprite1"].x = Graphics.width/2
+    @sprites["rsprite1"].x = Settings::SCREEN_WIDTH/2
     @sprites["rsprite1"].y = 264
     @sprites["rsprite1"].z = 10
     @sprites["rsprite1"].zoom_x = Settings::FRONTSPRITE_SCALE
@@ -52,7 +52,7 @@ class PokemonTrade_Scene
     @sprites["rsprite2"] = PokemonSprite.new(@viewport)
     @sprites["rsprite2"].setPokemonBitmap(@pokemon2,false)
     @sprites["rsprite2"].setOffset(PictureOrigin::Bottom)
-    @sprites["rsprite2"].x = Graphics.width/2
+    @sprites["rsprite2"].x = Settings::SCREEN_WIDTH/2
     @sprites["rsprite2"].y = 264
     @sprites["rsprite2"].z = 10
     @sprites["rsprite2"].zoom_x = Settings::FRONTSPRITE_SCALE
@@ -77,7 +77,7 @@ class PokemonTrade_Scene
       ballopenimage = sprintf("Graphics/Battle animations/ball_%02d_open", pbGetBallType(@pokemon.poke_ball))
     end
     # Starting position of ball
-    pictureBall.setXY(0,Graphics.width/2,48)
+    pictureBall.setXY(0,Settings::SCREEN_WIDTH/2,48)
     pictureBall.setName(0,ballimage)
     pictureBall.setSrcSize(0,32,64)
     pictureBall.setOrigin(0,PictureOrigin::Center)
@@ -95,7 +95,7 @@ class PokemonTrade_Scene
     pictureBall.setSrcSize(delay,32,64)
     # Move sprite to ball
     picturePoke.moveZoom(delay,8,0)
-    picturePoke.moveXY(delay,8,Graphics.width/2,48)
+    picturePoke.moveXY(delay,8,Settings::SCREEN_WIDTH/2,48)
     picturePoke.setSE(delay+5,"Battle jump to ball")
     picturePoke.setVisible(delay+8,false)
     delay = picturePoke.totalDuration+1
@@ -103,7 +103,7 @@ class PokemonTrade_Scene
     pictureBall.setSrcSize(delay,32,64)
     # Make Poké Ball go off the top of the screen
     delay = picturePoke.totalDuration+10
-    pictureBall.moveXY(delay,6,Graphics.width/2,-32)
+    pictureBall.moveXY(delay,6,Settings::SCREEN_WIDTH/2,-32)
     # Play animation
     pbRunPictures(
        [picturePoke,pictureBall],
@@ -125,7 +125,7 @@ class PokemonTrade_Scene
       ballopenimage = sprintf("Graphics/Battle animations/ball_%02d_open", pbGetBallType(@pokemon2.poke_ball))
     end
     # Starting position of ball
-    pictureBall.setXY(0,Graphics.width/2,-32)
+    pictureBall.setXY(0,Settings::SCREEN_WIDTH/2,-32)
     pictureBall.setName(0,ballimage)
     pictureBall.setSrcSize(0,32,64)
     pictureBall.setOrigin(0,PictureOrigin::Center)
@@ -145,13 +145,13 @@ class PokemonTrade_Scene
       if i>0
         pictureBall.setZoomXY(delay,100+5*(5-i),100-5*(5-i))   # Squish
         pictureBall.moveZoom(delay,2,100)                      # Unsquish
-        pictureBall.moveXY(delay,t,Graphics.width/2,y-100/d)
+        pictureBall.moveXY(delay,t,Settings::SCREEN_WIDTH/2,y-100/d)
       end
-      pictureBall.moveXY(delay+t,t,Graphics.width/2,y)
+      pictureBall.moveXY(delay+t,t,Settings::SCREEN_WIDTH/2,y)
       pictureBall.setSE(delay+2*t,"Battle ball drop")
       delay = pictureBall.totalDuration
     end
-    picturePoke.setXY(delay,Graphics.width/2,y)
+    picturePoke.setXY(delay,Settings::SCREEN_WIDTH/2,y)
     # Open Poké Ball
     delay = pictureBall.totalDuration+15
     pictureBall.setSE(delay,"Battle recall")
@@ -161,7 +161,7 @@ class PokemonTrade_Scene
     # Pokémon appears and enlarges
     picturePoke.setVisible(delay,true)
     picturePoke.moveZoom(delay,8,100)
-    picturePoke.moveXY(delay,8,Graphics.width/2,@sprites["rsprite2"].y)
+    picturePoke.moveXY(delay,8,Settings::SCREEN_WIDTH/2,@sprites["rsprite2"].y)
     # Return Pokémon's color to normal and play cry
     delay = picturePoke.totalDuration
     picturePoke.moveColor(delay,5,Color.new(31*8,22*8,30*8,0))

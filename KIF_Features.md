@@ -18,7 +18,7 @@ Every feature belongs to a module. Each module can be:
 | Information | Fusion preview and fusion screen, the improved Pokédex (evolutions, sprites), IVs and EVs in the summary |
 | Battles & Challenges | Battle format, damage variance, Battle AI, Challenges, battle mechanics, level caps, EXP/EV/IV modes, Rocket mode, catching extras, Gym Leader teams, trainers keeping their rolled teams |
 | Randomizer | The randomizer (incl. Entrances) and gym leader teams. Off plays a randomized save without the randomizer until it's turned back on |
-| Pokémon & Fusion | Fusion rules and base stats, breeding, evolution lock, item effects, gender, move learning, Tutor.net, type overrides |
+| Pokémon & Fusion | Fusion rules and base stats, the fusion builder (pick the fusion's head and body, types and moves when fusing), breeding, evolution lock, item effects, gender, move learning, Tutor.net, type overrides |
 | Kuray Shop | The Kuray Shop in the pause menu, Streamer's Dream |
 | K-Eggs | K-Eggs (sold in the Kuray Shop) |
 | PC & Saves | PC extras (Kuray Actions), quicksave, eggs hatching into the PC |

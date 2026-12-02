@@ -545,6 +545,8 @@ module KIF
       revoked = []
       reviewed = {}
       got = false
+      asked = 0     # requests to GitHub
+      missing = 0   # of them answered 404: the catalog has no such list (Cody, 2026-12-02: counts as checked)
       KIF::ModCatalog.catalogs.each do |cat|
         next unless list_source?(cat)
         { "revoked.json" => :revoked, "reviewed.json" => :reviewed }.each do |name, kind|
@@ -554,7 +556,10 @@ module KIF
                  elsif fetch
                    fetch.call(KIF::Updater.url_for(cat.branch_base, name))
                  elsif defined?(KIF::Updater) && KIF::Updater.channel != 2
-                   KIF::Updater.fetch(KIF::Updater.url_for(cat.branch_base, name))
+                   asked += 1
+                   b = KIF::Updater.fetch(KIF::Updater.url_for(cat.branch_base, name))
+                   missing += 1 if b.nil? && KIF::Updater.instance_variable_get(:@last_status).to_i == 404
+                   b
                  end
           next if body.nil? || body.bytesize > MAX_LIST
           got = true
@@ -564,7 +569,8 @@ module KIF
           else reviewed.merge!(clean_reviewed(h["mods"])) end
         end
       end
-      return false unless got
+      # every list answered "not found" (no error, no timeout): checked, nothing listed; asked again after LIST_TIME
+      return false unless got || (asked > 0 && missing == asked)
       @lists = { "revoked" => revoked, "reviewed" => reviewed, "fetched" => Time.now.to_i }
       File.write(File.join(KIF.save_dir, LISTS_FILE) + ".tmp", KIF::ModPublish.to_json(@lists), mode: "wb")
       File.rename(File.join(KIF.save_dir, LISTS_FILE) + ".tmp", File.join(KIF.save_dir, LISTS_FILE))

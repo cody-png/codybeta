@@ -25,8 +25,9 @@
 # Confirm always fuses the current forms ("Fuse <name>" while previewing).
 # The nature is the body's (the first choice on the next screen).
 # Off = PIF's original screen.
-# 2026-12-01 (with F-FUSION-04): the types picked on the Types screen show on
-# both sides (two chips when doubled); the level sits after the name, not in
+# 2026-12-01: the player's own fusions now pick head/body on F-FUSION-04's Types
+# screen instead (this screen stays for fusions it doesn't offer). Two chips
+# for a doubled type; the level sits after the name, not in
 # the box over the sprite; the Evolutions hint is at the bottom left, sized to
 # its text; with Widescreen, PIF's Cancel, hand and Evolutions sprites move
 # with the centred screen and the shade covers the whole width.
@@ -406,7 +407,6 @@ class FusionPreviewScreen
     return @cody_fs[:ghosts][key] if @cody_fs[:ghosts][key]
     body, head = cody_fs_parents(pos)
     g = KIF::FusionScreen.ghost(body, head, dex, @cody_level, @cody_ss)
-    KIF::FusionBuilder.dress_ghost(g, body, head) if defined?(KIF::FusionBuilder)   # the types picked first
     @cody_fs[:ghosts][key] = g
     return g
   end

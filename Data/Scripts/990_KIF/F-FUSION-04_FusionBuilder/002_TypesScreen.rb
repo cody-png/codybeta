@@ -4,14 +4,15 @@
 # Every way the player fuses (party, PC, Bag, DNA Splicers, Super Splicers,
 # fusing a caught Pokémon) goes through selectFusion, then pbFuse ->
 # PokemonFusionScene#pbFusionScreen. The flow is now:
-#   1. Types screen (here): Type 1 and Type 2 from both parents' types.
-#      Up/Down: row, Left/Right: type, C: next, X: cancel the fusion,
-#      Shift: next page of weaknesses when they don't fit.
-#   2. The two-box sprite screen (C-FUSION-02), showing the picked types.
-#   3. The ability screen (PIF's, or KIF-ER's).
-#   4. The Change moves screen (F-POKE-04's relearner): picks until the
-#      fusion knows 4 moves, from both parents' moves, the fusion's level-up
-#      moves up to its level, and egg moves when "Egg Moves" is On.
+#   1. Types screen (here, in place of PIF's sprite choice, Cody 2026-12-01):
+#      which one is head and which body (the sprite), then Type 1 and Type 2
+#      from both parents' types. Up/Down: row, Left/Right: change it,
+#      C: next, X: cancel the fusion, Shift: next page of weaknesses.
+#   2. The ability screen (PIF's, or KIF-ER's).
+#   3. The Change moves screen's look (F-POKE-04's relearner), one pass:
+#      tick up to 4 from both parents' moves, the fusion's level-up moves up
+#      to its level, and egg moves when "Egg Moves" is On; X keeps them.
+# With Widescreen, black bars cover the side margins while these run.
 # The pick waits in KIF::FusionBuilder.pending, keyed to the two parent
 # objects, until the fusion scene writes it on the fused Pokémon (after PIF
 # has copied the parents for unfusing). NPC fusions never ask for an ability
@@ -66,12 +67,6 @@ module KIF
       return nil
     end
 
-    # A C-FUSION-02 preview Pokémon gets the picked types
-    def self.dress_ghost(g, body, head)
-      pd = pending_for(body, head)
-      g.kif_fusion_types = refs(pd[:picks], body) if pd
-    end
-
     # The fusion scene, right after the species changed: write the pick. A
     # pick that is just PIF's typing for this fusion is not stored, so the
     # fusion keeps following PIF's rules (evolution, Dominant Fusion Types).
@@ -98,7 +93,7 @@ module KIF
     end
 
     #---------------------------------------------------------------------------
-    # Moves: the Change moves screen until the fusion knows 4
+    # Moves: one pass on the Change moves screen, ticking up to 4
     #---------------------------------------------------------------------------
     def self.move_list(fused, other, level)
       ok = proc { |m| defined?(KIF::MoveLearning) ? KIF::MoveLearning.move_ok?(m) : GameData::Move.exists?(m) }
@@ -111,51 +106,143 @@ module KIF
       return list.uniq.select { |m| ok.call(m) }
     end
 
+    # The Change moves screen's look, with ticks: C ticks or unticks a move
+    # (up to 4), X asks to keep the ticked ones. Starts with the fusion's
+    # current moves (the body's) ticked.
+    class MovePickScene < MoveRelearner_Scene
+      attr_accessor :ticked
+
+      def pbDrawMoveList
+        super
+        o = @sprites["overlay"].bitmap
+        o.clear_rect(0, 0, Graphics.width, 32)
+        pbDrawTextPositions(o, [[_INTL("Pick up to 4 moves ({1}/4)", @ticked.length), 16, 2, 0,
+                                 Color.new(168, 184, 184), Color.new(88, 88, 80)]])
+        t = @pokemon.respond_to?(:kif_doubled_type) && @pokemon.kif_doubled_type
+        if t   # PIF draws one chip when type1 == type2: two for a doubled type
+          rect = Rect.new(0, GameData::Type.get(t).id_number * 28, 64, 28)
+          o.clear_rect(400, 70, 64, 28)
+          o.blt(366, 70, @typebitmap.bitmap, rect)
+          o.blt(436, 70, @typebitmap.bitmap, rect)
+        end
+        top = @sprites["commands"].top_item
+        VISIBLEMOVES.times do |i|
+          m = @moves[top + i]
+          next unless m
+          y = 76 + i * 64 + 40
+          o.fill_rect(80, y, 20, 20, Color.new(64, 64, 64))
+          o.fill_rect(82, y + 2, 16, 16, Color.new(248, 248, 248))
+          o.fill_rect(85, y + 5, 10, 10, Color.new(72, 168, 72)) if @ticked.include?(m)
+        end
+      end
+    end
+
+    # The ticked moves, or nil when the player keeps PIF's choice
+    def self.pick_moves(fused, list, scene_class = MovePickScene)
+      ticked = fused.moves.map { |m| m.id }.select { |m| list.include?(m) }.first(Pokemon::MAX_MOVES)
+      list = ticked + (list - ticked)
+      ret = nil
+      pbFadeOutIn {
+        scene = scene_class.new
+        scene.ticked = ticked
+        scene.pbStartScene(fused, list)
+        loop do
+          m = scene.pbChooseMove
+          if m
+            if ticked.include?(m)
+              ticked.delete(m)
+              pbPlayCursorSE
+            elsif ticked.length >= Pokemon::MAX_MOVES
+              pbPlayBuzzerSE
+            else
+              ticked << m
+              pbPlayDecisionSE
+            end
+            scene.pbDrawMoveList
+          elsif ticked.empty?
+            break if scene.pbConfirm(_INTL("Keep the moves PIF would choose?"))
+          elsif scene.pbConfirm(ticked.length == 1 ? _INTL("Keep this move?") : _INTL("Keep these {1} moves?", ticked.length))
+            ret = ticked.dup
+            break
+          end
+        end
+        scene.pbEndScene
+      }
+      return ret
+    end
+
     def self.choose_moves(fused, other, ss)
       level = calculateFusedPokemonLevel(fused.level, other.level, ss)
       list = move_list(fused, other, level)
-      old = fused.moves.map { |m| m.clone }
-      fused.moves = []
-      loop do
-        known = fused.moves.map { |m| m.id }
-        left = list - known
-        break if known.length >= Pokemon::MAX_MOVES || left.empty?
-        learned = false
-        pbFadeOutIn {
-          screen = MoveRelearnerScreen.new(MoveRelearner_Scene.new)
-          learned = screen.pbStartScreen(fused, left)
-        }
-        break unless learned
-      end
-      return !fused.moves.empty? || (fused.moves = old; false)
+      return false if list.empty?
+      picked = pick_moves(fused, list)
+      return false unless picked
+      fused.moves = picked.map { |m| Pokemon::Move.new(m) }
+      return true
     end
 
     #---------------------------------------------------------------------------
-    # The Types screen
+    # Widescreen: black bars over the side margins while the fusing screens
+    # (512 px, centred) are up, so the map and menus behind don't show there
+    #---------------------------------------------------------------------------
+    def self.with_bars
+      bars = nil
+      if defined?(KIF::Widescreen) && KIF::Widescreen.active? && (pad = KIF::Widescreen.pad_x) > 0
+        vp = KIF::Widescreen.full_width { Viewport.new(0, 0, Graphics.width, Graphics.height) }
+        vp.z = 999_999
+        bars = [vp]
+        [0, pad + 512].each do |x|
+          s = Sprite.new(vp)
+          s.bitmap = Bitmap.new(Graphics.width - 512 - pad, Graphics.height)
+          s.bitmap.fill_rect(0, 0, s.bitmap.width, s.bitmap.height, Color.new(0, 0, 0))
+          s.x = x
+          bars << s
+        end
+      end
+      return yield
+    ensure
+      if bars
+        bars[1..-1].each { |s| s.bitmap.dispose; s.dispose }
+        bars[0].dispose
+      end
+    end
+
+    #---------------------------------------------------------------------------
+    # The Types screen (step 1): head/body order (the sprite) and both types
     #---------------------------------------------------------------------------
     class TypesScreen
       # C-FUSION-02 (ZZ_Extras) loads after this folder: looked up when used
       def fs; KIF::FusionScreen; end
-      ROWS = 10        # effect lines on one page
+      ROWS = 8         # effect lines on one page
       BOX = [32, 40]   # sprite box corner
+      ROW_Y = [34, 92, 150]
+      ROW_H = 54
 
-      attr_reader :row, :picks, :page
+      attr_reader :row, :picks, :page, :side
 
-      # pokemon / poke2 as selectFusion gets them; the preview shows PIF's
-      # first choice there (head pokemon, body poke2)
+      # pokemon / poke2 as selectFusion gets them. Side 0 is PIF's left
+      # fusion (body poke2, head pokemon), side 1 the other order.
       def initialize(pokemon, poke2, ss)
-        @head, @body, @ss = pokemon, poke2, ss
-        @dex = @body.species_data.id_number * NB_POKEMON + @head.species_data.id_number   # a number, as C-FUSION-02 uses
-        @level = calculateFusedPokemonLevel(@body.level, @head.level, ss)
-        @pool = KIF::FusionBuilder.pool(@head, @body)
+        @pair = [pokemon, poke2]
+        @ss = ss
+        @level = calculateFusedPokemonLevel(poke2.level, pokemon.level, ss)
+        @pool = KIF::FusionBuilder.pool(pokemon, poke2)
+        @side = 0
         @picks = default_picks
         @row = 0
         @page = 0
       end
 
+      def body; @side == 0 ? @pair[1] : @pair[0]; end
+      def head; @side == 0 ? @pair[0] : @pair[1]; end
+
+      def dex
+        return body.species_data.id_number * NB_POKEMON + head.species_data.id_number   # a number, as C-FUSION-02 uses
+      end
+
       # PIF's typing for this fusion, as picks
       def default_picks
-        sd = GameData::Species.get(@dex)
+        sd = GameData::Species.get(dex)
         find = proc { |t| p = @pool.find { |x| x[0] == t }; p && [p[1], p[2]] }
         a = find.call(sd.type1) || [@pool[0][1], @pool[0][2]]
         b = (sd.type2 && sd.type2 != sd.type1) ? find.call(sd.type2) : nil
@@ -173,24 +260,41 @@ module KIF
 
       def options(row)
         list = @pool.map { |x| [x[1], x[2]] }
-        return row == 1 ? list + [nil] : list
+        return row == 2 ? list + [nil] : list
       end
 
       def ghost
-        g = fs.ghost(@body, @head, @dex, @level, @ss)
-        g.kif_fusion_types = KIF::FusionBuilder.refs(@picks, @body)
+        g = fs.ghost(body, head, dex, @level, @ss)
+        g.kif_fusion_types = KIF::FusionBuilder.refs(@picks, body)
         return g
       end
 
+      # What selectFusion returns: the body (PIF's callers name it
+      # "selectedHead" and pass it to pbFuse as the body) and its sprite
+      def result
+        b = getBodyID(dex)
+        sprite = BattleSpriteLoader.new.obtain_fusion_pif_sprite(getHeadID(dex, b), b) rescue nil
+        return [body, sprite]
+      end
+
       #-------------------------------------------------------------------------
-      def move_row
-        @row = 1 - @row
+      def move_row(dir = 1)
+        @row = (@row + dir) % 3
       end
 
       def cycle(dir)
-        list = options(@row)
-        i = list.index { |o| o == @picks[@row] || (o && @picks[@row] && o[0].equal?(@picks[@row][0]) && o[1] == @picks[@row][1]) } || 0
-        @picks[@row] = list[(i + dir) % list.length]
+        if @row == 0
+          same = (@picks == default_picks)
+          @side = 1 - @side
+          @picks = default_picks if same   # untouched types follow PIF's typing of the new order
+          refresh_sprite
+        else
+          slot = @row - 1
+          list = options(@row)
+          cur = @picks[slot]
+          i = list.index { |o| o.nil? ? cur.nil? : (cur && o[0].equal?(cur[0]) && o[1] == cur[1]) } || 0
+          @picks[slot] = list[(i + dir) % list.length]
+        end
         @page = 0
       end
 
@@ -231,13 +335,19 @@ module KIF
         @box.x, @box.y = BOX
         @mon = Sprite.new(@vp)
         @mon.z = 1
-        @ab = fs.sprite_bitmap(@dex, @body, @head)
-        fs.place_sprite(@mon, @ab, BOX[0], BOX[1])
-        fs.apply_tint(@mon, @dex) if @mon.bitmap
+        @abs = {}
+        refresh_sprite
         @types = AnimatedBitmap.new("Graphics/Pictures/types")
         @ov = BitmapSprite.new(512, 384, @vp)
         @ov.z = 2
         draw
+      end
+
+      def refresh_sprite
+        return unless @mon
+        @abs[dex] ||= fs.sprite_bitmap(dex, body, head)
+        fs.place_sprite(@mon, @abs[dex], BOX[0], BOX[1])
+        fs.apply_tint(@mon, dex) if @mon.bitmap
       end
 
       def close
@@ -246,10 +356,10 @@ module KIF
           s.bitmap.dispose if s.bitmap && s != @mon && !s.bitmap.disposed? rescue nil
           s.dispose unless s.disposed?
         end
-        @ab.dispose if @ab rescue nil
+        (@abs || {}).each_value { |ab| ab.dispose if ab rescue nil }
         @types.dispose if @types
         [@vp, @bgvp].each { |v| v.dispose if v && !v.disposed? }
-        @ov = @mon = @box = @bg = @ab = @types = @vp = @bgvp = nil
+        @ov = @mon = @box = @bg = @abs = @types = @vp = @bgvp = nil
       end
 
       def panel(o, x, y, w, h)
@@ -285,8 +395,8 @@ module KIF
         # title bar
         o.fill_rect(0, 0, 512, 30, fs::HINT_BG)
         pbSetSystemFont(o)
-        pbDrawTextPositions(o, [[_INTL("Fusion: types"), 12, 2, 0, fs::WHITE, fs::GREY],
-                                [_INTL("1/4"), 500, 2, 1, fs::LABEL, fs::GREY]])
+        pbDrawTextPositions(o, [[_INTL("Fusion"), 12, 2, 0, fs::WHITE, fs::GREY],
+                                [_INTL("1/3"), 500, 2, 1, fs::LABEL, fs::GREY]])
         # name, level and types under the sprite (nothing inside the box)
         pbDrawTextPositions(o, [[g.speciesName, 120, 204, 2, fs::WHITE, fs::GREY]])
         pbSetSmallFont(o)
@@ -316,50 +426,57 @@ module KIF
         end
         text << [_INTL("Base total {1}   Rating {2}", total, KIF::FusionBuilder.rating(total)), 128, 343, 2, fs::TOTAL, fs::DARK]
         pbDrawTextPositions(o, text)
-        # the two type rows
-        [_INTL("Type 1"), _INTL("Type 2")].each_with_index do |label, i|
-          y = 44 + i * 64
-          panel(o, 256, y, 240, 58)
+        # the three rows: head/body (the sprite), Type 1, Type 2
+        ROW_Y.each_with_index do |y, i|
+          panel(o, 256, y, 240, ROW_H)
           if @row == i
-            o.fill_rect(256, y, 240, 2, fs::TOTAL); o.fill_rect(256, y + 56, 240, 2, fs::TOTAL)
-            o.fill_rect(256, y, 2, 58, fs::TOTAL);  o.fill_rect(494, y, 2, 58, fs::TOTAL)
+            o.fill_rect(256, y, 240, 2, fs::TOTAL); o.fill_rect(256, y + ROW_H - 2, 240, 2, fs::TOTAL)
+            o.fill_rect(256, y, 2, ROW_H, fs::TOTAL); o.fill_rect(494, y, 2, ROW_H, fs::TOTAL)
           end
-          pbSetSmallFont(o)
-          pbDrawTextPositions(o, [[label, 266, y - 2, 0, fs::LABEL, fs::DARK]])
           pbSetSystemFont(o)
-          pbDrawTextPositions(o, [["<", 266, y + 22, 0, fs::WHITE, fs::DARK], [">", 360, y + 22, 0, fs::WHITE, fs::DARK]])
-          pick = @picks[i]
+          pbDrawTextPositions(o, [["<", 266, y + 14, 0, fs::WHITE, fs::DARK], [">", 476, y + 14, 0, fs::WHITE, fs::DARK]])
+          pbSetSmallFont(o)
+          if i == 0
+            pbDrawTextPositions(o, [[_INTL("Head: {1}", head.speciesName), 286, y - 2, 0, fs::WHITE, fs::DARK],
+                                    [_INTL("Body: {1}", body.speciesName), 286, y + 20, 0, fs::WHITE, fs::DARK]])
+            next
+          end
+          pick = @picks[i - 1]
+          label = i == 1 ? _INTL("Type 1") : _INTL("Type 2")
+          label = _INTL("{1} from {2}", label, pick[0].speciesName) if pick
+          pbDrawTextPositions(o, [[label, 286, y - 4, 0, fs::LABEL, fs::DARK]])
           if pick
-            chip(o, type_of(pick), 286, y + 24)
-            pbSetSmallFont(o)
-            pbDrawTextPositions(o, [[_INTL("from {1}", pick[0].speciesName), 486, y - 2, 1, fs::LABEL, fs::DARK]])
+            chip(o, type_of(pick), 286, y + 22)
           else
-            pbDrawTextPositions(o, [[_INTL("None"), 294, y + 22, 0, fs::WHITE, fs::DARK]])
+            pbSetSystemFont(o)
+            pbDrawTextPositions(o, [[_INTL("None"), 290, y + 18, 0, fs::WHITE, fs::DARK]])
           end
         end
         # what it means, a page at a time
-        panel(o, 256, 176, 240, 194)
+        ey = ROW_Y[2] + ROW_H + 4
+        panel(o, 256, ey, 240, 370 - ey)
         pbSetSmallFont(o)
         rows = effect_lines.flat_map { |l| wrap(o, l, 222) }
         per = rows.length > ROWS ? ROWS - 1 : ROWS
         @pages = [(rows.length + per - 1) / per, 1].max
         @page = 0 if @page >= @pages
         shown = rows[@page * per, per] || []
-        pbDrawTextPositions(o, shown.each_with_index.map { |r, i| [r, 266, 174 + i * 18, 0, fs::WHITE, fs::DARK] })
+        pbDrawTextPositions(o, shown.each_with_index.map { |r, i| [r, 266, ey - 2 + i * 18, 0, fs::WHITE, fs::DARK] })
         if @pages > 1
           more = _INTL("{1}: page {2}/{3}", KIF::Keys.name(Input::ACTION), @page + 1, @pages)
-          pbDrawTextPositions(o, [[more, 486, 174 + per * 18, 1, fs::LABEL, fs::DARK]])
+          pbDrawTextPositions(o, [[more, 486, ey - 2 + per * 18, 1, fs::LABEL, fs::DARK]])
         end
       end
 
-      # The picks ([parent, slot] pairs), or nil when the fusion is cancelled
+      # [picks ([parent, slot] pairs), [body, sprite]], or nil when the fusion
+      # is cancelled
       def run
         open
         loop do
           Graphics.update
           Input.update
           if Input.trigger?(Input::UP) || Input.trigger?(Input::DOWN)
-            move_row
+            move_row(Input.trigger?(Input::UP) ? -1 : 1)
             pbPlayCursorSE
             draw
           elsif Input.repeat?(Input::LEFT) || Input.repeat?(Input::RIGHT)
@@ -372,7 +489,7 @@ module KIF
             draw
           elsif Input.trigger?(Input::USE)
             pbPlayDecisionSE
-            return @picks.map { |p| p && p.dup }
+            return [@picks.map { |p| p && p.dup }, result]
           elsif Input.trigger?(Input::BACK)
             pbPlayCancelSE
             return nil
@@ -386,7 +503,8 @@ module KIF
 end
 
 #-------------------------------------------------------------------------------
-# Step 1 before PIF's sprite choice, on every fusing path
+# The Types screen replaces PIF's sprite choice on every fusing path: it
+# returns what PIF's preview returned (the body, then its sprite)
 #-------------------------------------------------------------------------------
 alias kif_fb_selectFusion selectFusion unless Object.method_defined?(:kif_fb_selectFusion) || Object.private_method_defined?(:kif_fb_selectFusion)
 
@@ -394,48 +512,21 @@ def selectFusion(pokemon, poke2, supersplicers = false)
   fb = KIF::FusionBuilder
   fb.pending = nil
   return kif_fb_selectFusion(pokemon, poke2, supersplicers) unless fb.offer?(pokemon, poke2)
-  picks = fb::TypesScreen.new(pokemon, poke2, supersplicers).run
-  return -1, nil unless picks
-  fb.pending = { :pair => [pokemon, poke2], :picks => picks, :ss => supersplicers }
-  ret = kif_fb_selectFusion(pokemon, poke2, supersplicers)
-  fb.pending = nil unless ret.is_a?(Array) && ret[0].is_a?(Pokemon)
-  return ret
+  ret = fb.with_bars { fb::TypesScreen.new(pokemon, poke2, supersplicers).run }
+  return -1, nil unless ret
+  fb.pending = { :pair => [pokemon, poke2], :picks => ret[0], :ss => supersplicers }
+  return ret[1]
 end
 
 # The pick lives only for the fusion it was made for
 alias kif_fb_pbFuse pbFuse unless Object.method_defined?(:kif_fb_pbFuse) || Object.private_method_defined?(:kif_fb_pbFuse)
 
 def pbFuse(pokemon_body, pokemon_head, *args)
-  return kif_fb_pbFuse(pokemon_body, pokemon_head, *args)
+  fb = KIF::FusionBuilder
+  return kif_fb_pbFuse(pokemon_body, pokemon_head, *args) unless fb.pending_for(pokemon_body, pokemon_head)
+  return fb.with_bars { kif_fb_pbFuse(pokemon_body, pokemon_head, *args) }
 ensure
   KIF::FusionBuilder.pending = nil
-end
-
-# PIF's own preview (Fusion Screen Off, or C-FUSION-02's fallback) draws the
-# species' types: draw the picked ones instead
-class FusionPreviewScreen
-  module KIFFusionBuilderPreview
-    def drawPokemonType(pokemon_id, viewport, x_pos = 192, y_pos = 264)
-      fb = KIF::FusionBuilder
-      pd = @poke1 && @poke2 && fb.pending_for(@poke1, @poke2)
-      sd = pd && (GameData::Species.get(pokemon_id) rescue nil)
-      return super unless sd.is_a?(GameData::FusedSpecies)
-      body = (sd.body_pokemon.id_number == @poke1.species_data.id_number) ? @poke1 : @poke2
-      t = fb.types_for(sd, fb.refs(pd[:picks], body))
-      return super unless t
-      viewport.z = 1000001
-      overlay = BitmapSprite.new(Graphics.width, Graphics.height, viewport).bitmap
-      typebitmap = AnimatedBitmap.new("Graphics/Pictures/types")
-      list = (t[1] != t[0] || t[2]) ? [t[0], t[1]] : [t[0]]
-      x = (list.length == 1) ? x_pos + 33 : x_pos
-      list.each_with_index do |ty, i|
-        overlay.blt(x + i * 66, y_pos, typebitmap.bitmap, Rect.new(0, GameData::Type.get(ty).id_number * 28, 64, 28))
-      end
-      typebitmap.dispose
-      return viewport
-    end
-  end
-  prepend KIFFusionBuilderPreview
 end
 
 class PokemonFusionScene
@@ -444,6 +535,15 @@ class PokemonFusionScene
     def pbChooseAbility(*args)
       KIF::FusionBuilder.apply(@pokemon1, @pokemon2)
       return super
+    end
+
+    # Widescreen: PIF makes the message box Graphics.width wide inside the
+    # centred 512 px viewport, so it ran past the screen's right edge
+    def pbStartScreen(*args)
+      ret = super
+      w = @sprites && @sprites["msgwindow"]
+      w.width = 512 if w && Graphics.width > 512 && w.respond_to?(:width=)
+      return ret
     end
   end
   prepend KIFFusionBuilderScene

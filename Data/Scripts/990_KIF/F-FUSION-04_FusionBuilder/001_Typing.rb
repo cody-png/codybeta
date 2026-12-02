@@ -275,6 +275,24 @@ class PokemonSummary_Scene
       t = @pokemon && !@pokemon.egg? && @pokemon.respond_to?(:kif_doubled_type) && @pokemon.kif_doubled_type
       return unless t && @sprites && @sprites["overlay"] && @typebitmap
       ov = @sprites["overlay"].bitmap
+      # KIF-ER adds types from abilities (Half Drake: Dragon) and redraws the
+      # row with them: draw the whole row again, doubled type twice, all of
+      # them narrower when they don't fit (as KIF-ER does)
+      extra = (single_x == 402 && defined?(KIFER::AbilityTypes)) ? (KIFER::AbilityTypes.for_pokemon(@pokemon) rescue []) : []
+      unless extra.empty?
+        types = [t, t] + extra
+        left, right, gap = 296, 506, 2
+        w = [64, (right - left - gap * (types.length - 1)) / types.length].min
+        ov.clear_rect(left, y, right - left, 28)
+        x = right - types.length * w - (types.length - 1) * gap
+        cw = [(2 * w / 64.0).round, 1].max
+        types.each do |ty|
+          ov.stretch_blt(Rect.new(x, y, w, 28), @typebitmap.bitmap, Rect.new(0, GameData::Type.get(ty).id_number * 28, 64, 28))
+          [[x, y], [x + w - cw, y], [x, y + 26], [x + w - cw, y + 26]].each { |cx, cy| ov.clear_rect(cx, cy, cw, 2) }
+          x += w + gap
+        end
+        return
+      end
       rect = Rect.new(0, GameData::Type.get(t).id_number * 28, 64, 28)
       ov.clear_rect(single_x, y, 64, 28)
       ov.blt(x1, y, @typebitmap.bitmap, rect)

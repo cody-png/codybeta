@@ -59,6 +59,7 @@ end
 # (it loads those itself; loading twice ran a mod twice).
 def load_scripts_from_folder(path)
   return if File.file?(path + "/mod.json")   # a Mod Manager mod (see above)
+  KIFScriptCache.finish if defined?(KIFScriptCache) && path.end_with?("/999_Main")   # compiled scripts (000_KIF_ScriptCache.rb)
   files   = []
   folders = []
   ignored = ['.', '..', '.git', '.idea', '.gitignore']
@@ -75,9 +76,12 @@ def load_scripts_from_folder(path)
   files.each do |f|
     # a mod script KIF's Mods loader already ran (Mods/<folder>/, 2026-10-14)
     next if defined?(KIF::Mods) && KIF::Mods.respond_to?(:loaded_file?) && KIF::Mods.loaded_file?(path + "/" + f)
-    code = File.open(path + "/" + f, "r") { |file| file.read }
     begin
-      eval(code, nil, f)
+      if defined?(KIFScriptCache) && KIFScriptCache.on?
+        KIFScriptCache.run(path + "/" + f, f)
+      else
+        eval(File.open(path + "/" + f, "r") { |file| file.read }, nil, f)
+      end
       # 999_Main.rb is the game itself: when it returns, the player quit
       KIF::SessionLog.finish if f == "999_Main.rb" && defined?(KIF::SessionLog)
     rescue SystemExit

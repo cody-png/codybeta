@@ -163,6 +163,7 @@ def pbBattleAnimationOverride(viewport,battletype=0,foe=nil)
         viewvs.z = viewport.z
         fade = Sprite.new(viewport)
         fade.bitmap  = RPG::Cache.transition("vsFlash")
+        fade.zoom_x  = Graphics.width.to_f / fade.bitmap.width   # the whole screen (Widescreen)
         fade.tone    = Tone.new(-255,-255,-255)
         fade.opacity = 100
         overlay = Sprite.new(viewport)
@@ -194,6 +195,7 @@ def pbBattleAnimationOverride(viewport,battletype=0,foe=nil)
         vs.visible = false
         flash = Sprite.new(viewvs)
         flash.bitmap  = RPG::Cache.transition("vsFlash")
+        flash.zoom_x  = Graphics.width.to_f / flash.bitmap.width
         flash.opacity = 0
         # Animate bars sliding in from either side
         slideInTime = (Graphics.frame_rate*0.25).floor

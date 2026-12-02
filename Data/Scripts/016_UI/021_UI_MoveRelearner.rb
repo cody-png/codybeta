@@ -178,7 +178,7 @@ class MoveRelearnerScreen
   def pbGetRelearnableMoves(pkmn)
     return [] if !pkmn || pkmn.egg? || pkmn.shadowPokemon?
     moves = []
-    pkmn.learned_moves = [] unless pkmn.learned_moves
+    pkmn.instance_variable_set(:@learned_moves, []) unless pkmn.learned_moves
 
     pkmn.getMoveList.each do |m|
       next if m[0] > pkmn.level || pkmn.hasMove?(m[1])

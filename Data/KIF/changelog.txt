@@ -1,3 +1,15 @@
+KIF 2.0.17
+OVERVIEW
+- New: fusing starts on a Types screen. Pick head and body and both types from either parent (the same type twice is doubled), then tick up to 4 moves.
+- Widescreen fixed on every screen: menus fill the sides, fades and battle intros cover the whole screen, nothing sits off-center or cut off.
+- KIF starts faster: about a second less from launch to the load screen.
+FULL NOTES
+- New: fusing starts on a Types screen. Pick head and body and both types from either parent (the same type twice is doubled), then tick up to 4 moves.
+- Widescreen fixed on every screen: menus fill the sides, fades and battle intros cover the whole screen, nothing sits off-center or cut off.
+- KIF starts faster: about a second less from launch to the load screen.
+- Doubled typing: weaknesses and resistances count twice and the same-type attack bonus is x2 (x3 with Adaptability).
+- The version check runs while the title shows; a missing mod trust list no longer makes the mod check repeat.
+
 KIF 2.0.16
 OVERVIEW
 - Held items show their own icon in the party screen instead of the small bag.

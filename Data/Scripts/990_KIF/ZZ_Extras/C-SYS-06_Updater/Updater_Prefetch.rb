@@ -24,9 +24,10 @@
 module KIF
   module Prefetch
     MAX_AGE  = 600     # seconds an answer fetched ahead stays usable
-    WAIT_MAX = 10.0    # seconds Play waits for a download still running, then asks as before
+    WAIT_MAX = 10.0    # seconds Play waits for a download that hasn't received a byte yet, then asks as before
     DIR      = "Cache/KIFPrefetch"
     OFF      = "prefetch_off"
+    OFF_DAYS = 7       # curl failing where the game's request worked: off for a week on that computer
 
     # one curl.exe download into DIR: the answer's body and its headers
     class Job
@@ -47,6 +48,13 @@ module KIF
       end
 
       def spawned?; return @code != -1; end
+
+      # bytes of the answer arrived (a download under way is waited for, however long)
+      def receiving?
+        return File.file?(@head) && File.size(@head) > 0
+      rescue StandardError
+        return false
+      end
 
       def done?
         @code ||= KIF::Updater::Win.exit_code(@h) if @h
@@ -98,12 +106,27 @@ module KIF
 
     def self.usable?
       u = KIF::Updater
-      return u.windows? && !u::Win.wine? && u::Win.curl && u.stored_choices[OFF].nil? ? true : false
+      return false if Time.now.to_i - u.stored_choices[OFF].to_i < OFF_DAYS * 86_400
+      return u.windows? && !u::Win.wine? && u::Win.curl ? true : false
     rescue StandardError
       return false
     end
 
-    def self.dir; return KIF::Paths.writable(DIR); end
+    # this game's own folder (two copies started from one game folder never share files)
+    def self.dir; return File.join(KIF::Paths.writable(DIR), Process.pid.to_s); end
+
+    # folders an earlier start left (it quit or crashed before the load screen), an hour old
+    def self.clear_old
+      root = KIF::Paths.writable(DIR)
+      return unless File.directory?(root)
+      Dir.children(root).each do |c|
+        p = File.join(root, c)
+        next unless c =~ /\A\d+\z/ && c != Process.pid.to_s && Time.now - File.mtime(p) > 3600
+        Dir.children(p).each { |f| (File.delete(File.join(p, f)) rescue nil) }
+        (Dir.rmdir(p) rescue nil)
+      end
+    rescue StandardError
+    end
 
     # The title opened: the GETs the load screen's steps will make
     def self.start
@@ -111,9 +134,10 @@ module KIF
       @saved = 0.0
       @failed = {}
       return unless defined?(KIF::Updater) && defined?(KIF::Startup) && usable?
+      clear_old
       d = dir
       KIF.mkdir_p(d)
-      Dir.children(d).each { |f| (File.delete(File.join(d, f)) rescue nil) }   # a start that ended early
+      Dir.children(d).each { |f| (File.delete(File.join(d, f)) rescue nil) }
       @stats = { :jobs => 0, :used => 0, :ready => 0 }
       urls = []
       st = KIF::Startup
@@ -129,7 +153,7 @@ module KIF
         v = u.url_for(base, u::VERSION_FILE)
         urls << v if v =~ %r{\Ahttps?://[^"\s]+\z} && u.trusted_url?(v) && u.auth_headers(v).nil?
       end
-      urls.each do |url|
+      urls.select { |x| x =~ %r{\Ahttps?://[^"\s]+\z} }.each do |url|   # no quote or space on curl's command line
         job = Job.new(url, d, @stats[:jobs])
         next job.dispose unless job.spawned?   # curl didn't start
         @jobs[url] = job
@@ -141,7 +165,7 @@ module KIF
 
     # A GET of the start-up steps: the answer fetched ahead, else the block's (the network, as before)
     def self.get(url, headers = nil)
-      res = headers.nil? ? take(url) : nil
+      res = headers.nil? ? (take(url) rescue nil) : nil   # any problem here: the request as before
       return res if res
       res = yield
       # curl failed, the game's own request got an answer: curl is kept out on this computer
@@ -160,10 +184,12 @@ module KIF
         return nil if Time.now - job.started > MAX_AGE   # too old: asked again
         ready = job.done?
         t = Time.now
-        sleep 0.005 until job.done? || Time.now - t > WAIT_MAX
+        # a download under way is waited for (curl's own --max-time ends it); one that got nothing in WAIT_MAX: asked as before
+        sleep 0.005 until job.done? || (Time.now - t > WAIT_MAX && !job.receiving?)
+        return nil unless job.done?
         res = job.answer
         unless res
-          @failed[url] = true
+          @failed[url] = true   # curl ended without a whole answer
           return nil
         end
         @saved += [job.took - (Time.now - t), 0.0].max
@@ -188,6 +214,7 @@ module KIF
     def self.finish(report = true)
       @jobs.each_value(&:dispose)
       @jobs.clear
+      (Dir.rmdir(dir) rescue nil) if defined?(KIF::Paths) && @stats   # this start's folder, empty now
       s = @stats
       @stats = nil
       return unless report && s && s[:jobs] > 0
@@ -198,6 +225,8 @@ module KIF
     end
   end
 end
+
+at_exit { KIF::Prefetch.finish(false) }   # quitting at the title: no curl left running
 
 class Scene_Intro
   alias kif_pf_main main unless method_defined?(:kif_pf_main)

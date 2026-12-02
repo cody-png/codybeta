@@ -676,6 +676,20 @@ def pbBottomLeftLines(window, lines, width = nil)
   window.y = Graphics.height - window.height
 end
 
+# Scene transitions (Essentials' Ruby transitions: FadeFromBlack after every
+# plain Graphics.transition, e.g. the map appearing after a save loads,
+# FadeToBlack, splash, stripes...) cover the whole canvas: each makes its own
+# full-screen viewport, which the centring below would shrink to 512 px
+if Graphics.singleton_class.method_defined?(:judge_special_transition) ||
+   Graphics.singleton_class.private_method_defined?(:judge_special_transition)
+  class << Graphics
+    alias kif_ws_judge_special_transition judge_special_transition unless method_defined?(:kif_ws_judge_special_transition) || private_method_defined?(:kif_ws_judge_special_transition)
+    def judge_special_transition(*args, &blk)
+      KIF::Widescreen.full_width { kif_ws_judge_special_transition(*args, &blk) }
+    end
+  end
+end
+
 # Screen fades cover the whole canvas, not only the centered 512 px
 alias kif_ws_pbFadeOutIn pbFadeOutIn unless defined?(kif_ws_pbFadeOutIn)
 alias kif_ws_pbFadeOutInWithUpdate pbFadeOutInWithUpdate unless defined?(kif_ws_pbFadeOutInWithUpdate)

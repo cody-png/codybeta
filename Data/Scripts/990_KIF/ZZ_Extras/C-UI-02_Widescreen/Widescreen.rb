@@ -319,8 +319,14 @@ module KIF
       return vp.rect.x == pad_x && vp.rect.width == BASE_W
     end
 
+    # a screen that keeps its viewport alive after closing (battles) ends its fill here
+    def self.release(vp)
+      @fills.reject! { |f| f.vp_src.equal?(vp) && (f.dispose rescue nil; true) }
+    end
+
     def self.side_fill(bg)
       return nil unless bg && !bg.disposed? && centered?(bg.viewport)
+      @fills.reject! { |f| f.bg && f.bg.disposed? && (f.dispose rescue nil; true) }
       return nil if @fills.any? { |f| f.bg.equal?(bg) || f.vp_src.equal?(bg.viewport) }
       f = SideFill.new(bg, bg.viewport)
       @fills << f
@@ -364,7 +370,14 @@ module KIF
 
     def self.tick
       return if @fills.empty?
-      @fills.reject! { |f| f.tick == :gone }
+      @fills.reject! do |f|
+        begin
+          f.tick == :gone
+        rescue StandardError
+          (f.dispose rescue nil)
+          true
+        end
+      end
     end
 
     class SideFill
@@ -413,9 +426,8 @@ module KIF
           @strips.each { |s| s.visible = !tile }
           if tile
             @plane.bitmap = b unless b.equal?(@plane.bitmap)
-            sx = @bg.is_a?(LargePlane) ? 0 : @bg.ox   # a LargePlane draws from x 0 whatever its ox
-            @plane.ox = (sx - pad) % b.width
-            @plane.oy = @bg.is_a?(LargePlane) ? 0 : @bg.oy
+            @plane.ox = (@bg.ox - pad) % b.width
+            @plane.oy = @bg.oy
             @plane.color = @bg.color
             @plane.opacity = @bg.opacity
           else
@@ -471,10 +483,24 @@ if defined?(PokeBattle_SceneEBDX)
       KIF::Widescreen.side_dark(@viewport) if @viewport && KIF::Widescreen.active?
       kif_ws_initializeSprites(*args, &blk)
     end
+
+    # its own pbDisposeSprites does not call the classic one
+    alias kif_ws_pbDisposeSprites pbDisposeSprites unless method_defined?(:kif_ws_pbDisposeSprites)
+    def pbDisposeSprites(*args, &blk)
+      KIF::Widescreen.release(@viewport) if @viewport
+      kif_ws_pbDisposeSprites(*args, &blk)
+    end
   end
 end
 
 class PokeBattle_Scene
+  # the battle keeps its viewport after it ends: the side fill must go with the sprites
+  alias kif_ws_pbDisposeSprites pbDisposeSprites unless method_defined?(:kif_ws_pbDisposeSprites)
+  def pbDisposeSprites(*args, &blk)
+    KIF::Widescreen.release(@viewport) if @viewport
+    kif_ws_pbDisposeSprites(*args, &blk)
+  end
+
   alias kif_ws_pbInitSprites pbInitSprites unless method_defined?(:kif_ws_pbInitSprites)
   def pbInitSprites(*args, &blk)
     ret = kif_ws_pbInitSprites(*args, &blk)
@@ -583,12 +609,12 @@ if defined?(Viewport)
       alias kif_ws_new new unless method_defined?(:kif_ws_new)
       def new(*args)
         center = false
-        if KIF::Widescreen.active? && args.length == 4
+        if args.length == 4
           x, y, w, h = args
           if x == 0 && y == 0 && h == KIF::Widescreen::BASE_H &&
              (w == KIF::Widescreen::BASE_W || w == Graphics.width)
-            fade = KIF::Widescreen.take_fade
-            center = !(fade || KIF::Widescreen.full_width?)
+            fade = KIF::Widescreen.take_fade   # the fade's own viewport, Widescreen on or off
+            center = KIF::Widescreen.active? && !(fade || KIF::Widescreen.full_width?)
           end
         end
         return kif_ws_new(*args) unless center
@@ -690,6 +716,7 @@ class PokemonPartyPanel
 
   alias kif_ws_refresh refresh unless method_defined?(:kif_ws_refresh)
   def refresh
+    return kif_ws_refresh if @refreshing
     redraw = @refreshBitmap
     kif_ws_refresh
     d = @kif_ws_extra.to_i
@@ -702,6 +729,7 @@ class PokemonPartyPanel
     else
       KIF::Widescreen.shift_rect(bmp, 126, 44, 130, 54, d)   # HP bar, HP numbers, lock icon
     end
+    pbSetSystemFont(bmp)   # the name's own font (refresh ends on the small one)
     name_end = 96 + (bmp.text_size(@pokemon.name).width rescue 0)
     KIF::Widescreen.shift_rect(bmp, 218, 0, 38, 44, d) if name_end < 218   # gender
   end

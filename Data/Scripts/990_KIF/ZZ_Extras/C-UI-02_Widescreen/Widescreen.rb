@@ -371,7 +371,17 @@ module KIF
     # the column to stretch over a side: the outermost of a few near the edge
     # with the fewest near-black pixels (art often has a frame cut at x = 0)
     EDGE_INSETS = [0, 4, 8, 16]
-    def self.edge_col(b, side)
+    # [column, near-black samples] for each side; a side with no clean column
+    # (art with a box drawn right at its edge) uses the other side's if that is clearly cleaner
+    def self.edge_cols(b)
+      l = edge_col(b, :left, true)
+      r = edge_col(b, :right, true)
+      return [r[0], r[0]] if l[1] > r[1] + 2
+      return [l[0], l[0]] if r[1] > l[1] + 2
+      return [l[0], r[0]]
+    end
+
+    def self.edge_col(b, side, with_dark = false)
       best = nil
       best_dark = nil
       EDGE_INSETS.each do |d|
@@ -387,7 +397,19 @@ module KIF
           best_dark = dark
         end
       end
-      return best || (side == :left ? 0 : b.width - 1)
+      best ||= (side == :left ? 0 : b.width - 1)
+      return with_dark ? [best, best_dark.to_i] : best
+    end
+
+    # backgrounds with boxes drawn at their edges: [cell x, y, w, h, header height]
+    SIDE_TILES = {
+      "Graphics/Pictures/Pokedex/bg_forms" => [422, 262, 64, 64, 50]   # Pokedex sprites page
+    }
+    def self.side_tile(bg)
+      name = (bg.name rescue nil).to_s.sub(/\.png\z/i, "")
+      return nil if name.empty?
+      SIDE_TILES.each { |k, v| return v if name.end_with?(k) }
+      return nil
     end
 
     def self.tick
@@ -412,6 +434,7 @@ module KIF
         @dark_bmp = Bitmap.new(1, 1)
         @dark_bmp.fill_rect(0, 0, 1, 1, DARK)
         @dark = Sprite.new(@vp)
+        @dark.z = -1
         @dark.bitmap = @dark_bmp
         @dark.zoom_x = Graphics.width
         @dark.zoom_y = Graphics.height
@@ -455,10 +478,14 @@ module KIF
           else
             unless b.equal?(@bmp)
               @bmp = b
+              lx, rx = KIF::Widescreen.edge_cols(b)
+              spec = KIF::Widescreen.side_tile(@bg)
+              strip_h = spec ? spec[4] : b.height
               @strips[0].bitmap = b
-              @strips[0].src_rect.set(KIF::Widescreen.edge_col(b, :left), 0, 1, b.height)
+              @strips[0].src_rect.set(lx, 0, 1, strip_h)
               @strips[1].bitmap = b
-              @strips[1].src_rect.set(KIF::Widescreen.edge_col(b, :right), 0, 1, b.height)
+              @strips[1].src_rect.set(rx, 0, 1, strip_h)
+              set_tile(b, spec, pad)
             end
             @strips.each_with_index do |s, i|
               s.x = i == 0 ? 0 : pad + KIF::Widescreen::BASE_W
@@ -468,13 +495,40 @@ module KIF
               s.color = @bg.color
               s.opacity = @bg.opacity
             end
+            if @tile && !@tile.disposed?
+              @tile.color = @bg.color
+              @tile.opacity = @bg.opacity
+            end
           end
         end
         @dark.color = @bg.color
         return :ok
       end
 
+      # art whose edges are boxes and shadows (no clean column): the sides tile
+      # one clean cell of its pattern below a stretched header
+      def set_tile(b, spec, pad)
+        if @tile
+          @tile.bitmap.dispose if @tile.bitmap && !@tile.bitmap.disposed?
+          @tile.dispose unless @tile.disposed?
+          @tile = nil
+        end
+        return unless spec
+        tx, ty, tw, th, = spec
+        cell = Bitmap.new(tw, th)
+        cell.blt(0, 0, b, Rect.new(tx, ty, tw, th))
+        @tile = Plane.new(@vp)
+        @tile.z = 0
+        @tile.bitmap = cell
+        @tile.ox = (-(pad + tx)) % tw
+        @tile.oy = (-ty) % th
+      end
+
       def dispose
+        if @tile && !@tile.disposed?
+          @tile.bitmap.dispose if @tile.bitmap && !@tile.bitmap.disposed?
+          @tile.dispose
+        end
         @plane.dispose if @plane && !@plane.disposed?
         (@strips || []).each { |s| s.dispose unless s.disposed? }
         @dark.dispose unless @dark.disposed?

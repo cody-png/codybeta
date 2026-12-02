@@ -108,18 +108,24 @@ class PokemonSummary_Scene
     return if @pokemon.shadowPokemon? && @pokemon.heartStage <= 3
     nature = @pokemon.nature_for_stats
     return unless nature
-    up = Color.new(224, 56, 48)
-    down = Color.new(56, 96, 200)
     nature.stat_changes.each do |stat, change|
       i = stats.index(stat)
       next if i.nil? || change == 0
       cy = ys[i] + 21
       if change > 0
-        overlay.fill_rect(229, cy, 5, 1, up)
-        overlay.fill_rect(231, cy - 2, 1, 5, up)
+        kif_nature_mark(overlay, cy, Color.new(232, 64, 48), Color.new(120, 32, 24), true)
       else
-        overlay.fill_rect(229, cy, 5, 1, down)
+        kif_nature_mark(overlay, cy, Color.new(72, 112, 216), Color.new(32, 48, 112), false)
       end
+    end
+  end
+
+  # drawn on the font's 2x2 pixel grid with its 2 px drop shadow: a 3x3-cell
+  # plus or a 3-cell minus
+  def kif_nature_mark(overlay, cy, color, shadow, plus)
+    [[shadow, 2], [color, 0]].each do |c, o|
+      overlay.fill_rect(228 + o, cy - 1 + o, 6, 2, c)
+      overlay.fill_rect(230 + o, cy - 3 + o, 2, 6, c) if plus
     end
   end
 end

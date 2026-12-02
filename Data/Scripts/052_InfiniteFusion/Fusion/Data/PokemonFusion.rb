@@ -573,7 +573,7 @@ class PokemonFusionScene
   def generateConfettiMetaFile(start_frame_offset, nb_particles = 30)
     @confetti_metafiles = []
 
-    center_x = Graphics.width / 2
+    center_x = Settings::SCREEN_WIDTH / 2
     center_y = (Graphics.height / 2) - 50
 
     nb_particles.times do |i|
@@ -774,7 +774,7 @@ class PokemonFusionScene
     @sprites["rsprite2"] = PokemonSprite.new(@viewport)
     @sprites["rsprite3"] = PokemonSprite.new(@viewport)
     @sprites["dnasplicer"] = IconSprite.new(300, 150, @viewport)
-    @sprites["dnasplicer"].x = (Graphics.width / 2) - 30
+    @sprites["dnasplicer"].x = (Settings::SCREEN_WIDTH / 2) - 30
     @sprites["dnasplicer"].y = (Graphics.height / 2) - 50
     @sprites["dnasplicer"].opacity = 0
 
@@ -817,12 +817,12 @@ class PokemonFusionScene
     @sprites["rsprite2"].ox = @sprites["rsprite2"].bitmap.width / 2
     @sprites["rsprite2"].oy = @sprites["rsprite2"].bitmap.height / 2
 
-    @sprites["rsprite2"].x = Graphics.width / 2
+    @sprites["rsprite2"].x = Settings::SCREEN_WIDTH / 2
     @sprites["rsprite1"].y = (Graphics.height - 96) / 2
     @sprites["rsprite3"].y = (Graphics.height - 96) / 2
 
-    @sprites["rsprite1"].x = (Graphics.width / 2) - 100
-    @sprites["rsprite3"].x = (Graphics.width / 2) + 100
+    @sprites["rsprite1"].x = (Settings::SCREEN_WIDTH / 2) - 100
+    @sprites["rsprite3"].x = (Settings::SCREEN_WIDTH / 2) + 100
 
     @sprites["rsprite2"].y = (Graphics.height - 96) / 2
     @sprites["rsprite2"].opacity = 0
@@ -838,7 +838,7 @@ class PokemonFusionScene
 
     # pbGenerateMetafiles(@sprites["rsprite1"].ox, @sprites["rsprite1"].oy, @sprites["rsprite2"].ox, @sprites["rsprite2"].oy, @sprites["rsprite3"].ox, @sprites["rsprite3"].oy, @sprites["rsprite1"].x, @sprites["rsprite3"].x)
 
-    ellipse_center_x = (Graphics.width / 2)
+    ellipse_center_x = (Settings::SCREEN_WIDTH / 2)
     ellipse_center_y = (Graphics.height / 2) - 50
     ellipse_major_axis_length = 250
     ellipse_minor_axis_length = 100
@@ -1140,7 +1140,7 @@ def drawSpriteCredits(pif_sprite, viewport)
   pbSetSystemFont(@credits_overlay) 
   return if pif_sprite.type == :AUTOGEN
   return if pif_sprite.local_path
-  x = Graphics.width / 2
+  x = Settings::SCREEN_WIDTH / 2
   y = 240
   spritename = pif_sprite.to_filename()
   spritename = File.basename(spritename, '.*')

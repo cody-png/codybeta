@@ -493,6 +493,22 @@ if defined?(PokeBattle_SceneEBDX)
   end
 end
 
+# EBDX evolution and hatching draw a moving scene: dark sides while it runs
+[(defined?(PokemonEvolutionSceneEBDX) && PokemonEvolutionSceneEBDX),
+ (defined?(PokemonEggHatchSceneEBDX) && PokemonEggHatchSceneEBDX)].compact.each do |klass|
+  next unless klass.method_defined?(:update)
+  klass.class_eval do
+    alias_method :kif_ws_update, :update unless method_defined?(:kif_ws_update)
+    def update(*args, &blk)
+      if @viewport && !@kif_ws_dark && KIF::Widescreen.active?
+        @kif_ws_dark = true
+        KIF::Widescreen.side_dark(@viewport)
+      end
+      kif_ws_update(*args, &blk)
+    end
+  end
+end
+
 class PokeBattle_Scene
   # the battle keeps its viewport after it ends: the side fill must go with the sprites
   alias kif_ws_pbDisposeSprites pbDisposeSprites unless method_defined?(:kif_ws_pbDisposeSprites)

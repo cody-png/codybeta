@@ -121,6 +121,7 @@ class PokemonPokedexInfo_Scene
         @sprites["previousSprite"].bitmap = load_pif_sprite(@previous_pif_sprite)
       @sprites["previousSprite"].visible = true
     end
+    fit_small_sprites
 
     @selecting_blacklist = $PokemonSystem.random_sprites && !@pokemon
     init_blacklist_icons
@@ -255,6 +256,51 @@ class PokemonPokedexInfo_Scene
       end
     end
 
+  end
+
+  # The side boxes (143x132 in bg_forms): the drawn part of each small sprite is
+  # centred in the box's inner area and only shrunk when it can't fit, so
+  # flames, heads and feet no longer run into the box borders.
+  SMALL_BOX_W = 143
+  SMALL_BOX_H = 132
+  SMALL_BOX_INSET = [6, 10, 6, 12]   # left, top, right, bottom (borders and purple bars)
+
+  def fit_small_sprites
+    fit_small_sprite(@sprites["previousSprite"], X_POSITION_BG_PREVIOUS)
+    fit_small_sprite(@sprites["nextSprite"], X_POSITION_BG_NEXT)
+  end
+
+  def fit_small_sprite(sp, box_x)
+    return unless sp && !sp.disposed? && sp.bitmap && !sp.bitmap.disposed?
+    b = sp.bitmap
+    x0, y0, x1, y1 = small_sprite_bounds(b)
+    return unless x0
+    l, t, r, btm = SMALL_BOX_INSET
+    iw = SMALL_BOX_W - l - r
+    ih = SMALL_BOX_H - t - btm
+    cw = x1 - x0 + 1
+    ch = y1 - y0 + 1
+    z = [Settings::FRONTSPRITE_SCALE, iw.to_f / cw, ih.to_f / ch].min
+    sp.zoom_x = z
+    sp.zoom_y = z
+    sp.x = (box_x + l + (iw - cw * z) / 2.0 - x0 * z).round
+    sp.y = (Y_POSITION_BG_SMALL + t + (ih - ch * z) / 2.0 - y0 * z).round
+  end
+
+  # the drawn (non-transparent) part of a sprite, cached per bitmap
+  def small_sprite_bounds(b)
+    @small_bounds ||= {}
+    return @small_bounds[b.object_id] if @small_bounds.key?(b.object_id)
+    xs = []
+    ys = []
+    (0...b.height).step(2) do |y|
+      (0...b.width).step(2) do |x|
+        next if b.get_pixel(x, y).alpha == 0
+        xs << x
+        ys << y
+      end
+    end
+    @small_bounds[b.object_id] = xs.empty? ? nil : [xs.min, ys.min, [xs.max + 1, b.width - 1].min, [ys.max + 1, b.height - 1].min]
   end
 
   def load_pif_sprite(pif_sprite)
@@ -437,6 +483,7 @@ class PokemonPokedexInfo_Scene
     @sprites["previousSprite"].bitmap = load_pif_sprite(@previous_pif_sprite) if previousIndex != nextIndex
     @sprites["selectedSprite"].bitmap = load_pif_sprite(@selected_pif_sprite)
     @sprites["nextSprite"].bitmap = load_pif_sprite(@next_pif_sprite)
+    fit_small_sprites
 
     # selected_bitmap = @sprites["selectedSprite"].getBitmap
     # sprite_path = selected_bitmap.path

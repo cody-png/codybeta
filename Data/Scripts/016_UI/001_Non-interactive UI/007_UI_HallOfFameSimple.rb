@@ -123,17 +123,17 @@ class HallOfFameSimple_Scene < HallOfFame_Scene
     overlay = @sprites["overlay"].bitmap
     overlay.clear
     pbDrawTextPositions(overlay, [[_INTL("Pokémon Infinite Fusion 2: Hoenn"),
-                                   Graphics.width / 2, Graphics.height - 80, 2, BASECOLOR, SHADOWCOLOR]])
+                                   Settings::SCREEN_WIDTH / 2, Graphics.height - 80, 2, BASECOLOR, SHADOWCOLOR]])
     pbDrawTextPositions(overlay, [[_INTL("Part 1"),
-                                   Graphics.width / 2, Graphics.height - 50, 2, BASECOLOR, SHADOWCOLOR]])
+                                   Settings::SCREEN_WIDTH / 2, Graphics.height - 50, 2, BASECOLOR, SHADOWCOLOR]])
   end
   def writeInfo
     overlay = @sprites["overlay"].bitmap
     overlay.clear
     pbDrawTextPositions(overlay, [[_INTL("Pokémon Infinite Fusion 2: Hoenn (Part 1)"),
-                                   Graphics.width / 2, Graphics.height - 80, 2, BASECOLOR, SHADOWCOLOR]])
+                                   Settings::SCREEN_WIDTH / 2, Graphics.height - 80, 2, BASECOLOR, SHADOWCOLOR]])
     writeDate(overlay, 120, Graphics.height - 50)
-    writeGameMode(overlay, (Graphics.width / 2) + 100, Graphics.height - 50)
+    writeGameMode(overlay, (Settings::SCREEN_WIDTH / 2) + 100, Graphics.height - 50)
   end
 
   #List every battled trainer that is at at least 1 heart

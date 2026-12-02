@@ -49,7 +49,7 @@ class PokemonPokedexMenu_Scene
     @sprites["headings"]=Window_AdvancedTextPokemon.newWithSize(
        _INTL("<c3=F8F8F8,C02028>SEEN<r>OBTAINED</c3>"),286,136,208,64,@viewport)
     @sprites["headings"].windowskin  = nil
-    @sprites["commands"] = Window_DexesList.new(commands,commands2,Graphics.width-84)
+    @sprites["commands"] = Window_DexesList.new(commands,commands2,Settings::SCREEN_WIDTH-84)
     @sprites["commands"].x      = 40
     @sprites["commands"].y      = 192
     @sprites["commands"].height = 192

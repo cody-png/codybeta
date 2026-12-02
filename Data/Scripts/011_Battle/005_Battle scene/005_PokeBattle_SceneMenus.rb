@@ -150,7 +150,7 @@ class CommandMenuDisplay < BattleMenuBase
       @buttons = Array.new(4) do |i|   # 4 command options, therefore 4 buttons
         button = SpriteWrapper.new(viewport)
         button.bitmap = @buttonBitmap.bitmap
-        button.x      = self.x+Graphics.width-260
+        button.x      = self.x+Settings::SCREEN_WIDTH-260
         button.x      += (((i%2)==0) ? 0 : @buttonBitmap.width/2-4)
         button.y      = self.y+6
         button.y      += (((i/2)==0) ? 0 : BUTTON_HEIGHT-4)
@@ -162,7 +162,7 @@ class CommandMenuDisplay < BattleMenuBase
     else
       # Create command window (shows Fight/Bag/Pokémon/Run)
       @cmdWindow = Window_CommandPokemon.newWithSize([],
-         self.x+Graphics.width-240,self.y,240,Graphics.height-self.y,viewport)
+         self.x+Settings::SCREEN_WIDTH-240,self.y,240,Graphics.height-self.y,viewport)
       @cmdWindow.columns       = 2
       @cmdWindow.columnSpacing = 4
       @cmdWindow.ignore_input  = true
@@ -273,13 +273,13 @@ class FightMenuDisplay < BattleMenuBase
         next button
       end
       # Create overlay for buttons (shows move names)
-      @pokemon_name_overlay = BitmapSprite.new(Graphics.width, Graphics.height-self.y, viewport)
+      @pokemon_name_overlay = BitmapSprite.new(Settings::SCREEN_WIDTH, Graphics.height-self.y, viewport)
       @pokemon_name_overlay.x = self.x
       @pokemon_name_overlay.y = self.y
       pbSetNarrowFont(@pokemon_name_overlay.bitmap)
       addSprite("overlay", @pokemon_name_overlay)
       # Create overlay for selected move's info (shows move's PP)
-      @infoOverlay = BitmapSprite.new(Graphics.width,Graphics.height-self.y,viewport)
+      @infoOverlay = BitmapSprite.new(Settings::SCREEN_WIDTH,Graphics.height-self.y,viewport)
       @infoOverlay.x = self.x
       @infoOverlay.y = self.y
       pbSetNarrowFont(@infoOverlay.bitmap)
@@ -307,7 +307,7 @@ class FightMenuDisplay < BattleMenuBase
     else
       # Create message box (shows type and PP of selected move)
       @msgBox = Window_AdvancedTextPokemon.newWithSize("",
-         self.x+320,self.y,Graphics.width-320,Graphics.height-self.y,viewport)
+         self.x+320,self.y,Settings::SCREEN_WIDTH-320,Graphics.height-self.y,viewport)
       @msgBox.baseColor   = TEXT_BASE_COLOR
       @msgBox.shadowColor = TEXT_SHADOW_COLOR
       pbSetNarrowFont(@msgBox.contents)
@@ -526,7 +526,7 @@ class TargetMenuDisplay < BattleMenuBase
       next button
     end
     # Create overlay (shows target names)
-    @pokemon_name_overlay = BitmapSprite.new(Graphics.width, Graphics.height-self.y, viewport)
+    @pokemon_name_overlay = BitmapSprite.new(Settings::SCREEN_WIDTH, Graphics.height-self.y, viewport)
     @pokemon_name_overlay.x = self.x
     @pokemon_name_overlay.y = self.y
     pbSetNarrowFont(@pokemon_name_overlay.bitmap)

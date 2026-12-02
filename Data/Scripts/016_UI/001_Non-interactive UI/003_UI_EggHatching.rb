@@ -22,7 +22,7 @@ class PokemonEggHatch_Scene
     # Create egg sprite/Pokémon sprite
     @sprites["pokemon"]=PokemonSprite.new(@viewport)
     @sprites["pokemon"].setOffset(PictureOrigin::Bottom)
-    @sprites["pokemon"].x = Graphics.width/2
+    @sprites["pokemon"].x = Settings::SCREEN_WIDTH/2
     @sprites["pokemon"].y = 264+56   # 56 to offset the egg sprite
     @sprites["pokemon"].setSpeciesBitmap(@pokemon.species, @pokemon.gender,
                                          @pokemon.form, @pokemon.shiny?,
@@ -42,9 +42,9 @@ class PokemonEggHatch_Scene
     @sprites["hatch"].src_rect = Rect.new(0,0,@hatchSheet.width/5,@hatchSheet.height)
     @sprites["hatch"].visible = false
     # Create flash overlay
-    @sprites["overlay"]=BitmapSprite.new(Graphics.width,Graphics.height,@viewport)
+    @sprites["overlay"]=BitmapSprite.new(Settings::SCREEN_WIDTH,Graphics.height,@viewport)
     @sprites["overlay"].z=200
-    @sprites["overlay"].bitmap=Bitmap.new(Graphics.width,Graphics.height)
+    @sprites["overlay"].bitmap=Bitmap.new(Settings::SCREEN_WIDTH,Graphics.height)
     @sprites["overlay"].bitmap.fill_rect(0,0,Graphics.width,Graphics.height,
         Color.new(255,255,255))
     @sprites["overlay"].opacity=0
@@ -84,7 +84,7 @@ class PokemonEggHatch_Scene
     end
     updateScene(Graphics.frame_rate*3/4)
     @sprites["pokemon"].setPokemonBitmap(@pokemon) # Pokémon sprite
-    @sprites["pokemon"].x = Graphics.width/2
+    @sprites["pokemon"].x = Settings::SCREEN_WIDTH/2
     @sprites["pokemon"].y = 264
     @sprites["pokemon"].zoom_x=Settings::FRONTSPRITE_SCALE
     @sprites["pokemon"].zoom_y=Settings::FRONTSPRITE_SCALE

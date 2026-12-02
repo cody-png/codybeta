@@ -32,7 +32,7 @@ class PokeBattle_Scene
     messageBox.z = 195
     # Create message window (displays the message)
     msgWindow = Window_AdvancedTextPokemon.newWithSize("",
-                                                       16, Graphics.height - 96 + 2, Graphics.width - 32, 96, @viewport)
+                                                       16, Graphics.height - 96 + 2, Settings::SCREEN_WIDTH - 32, 96, @viewport)
     msgWindow.z = 200
     msgWindow.opacity = 0
 
@@ -141,7 +141,7 @@ class PokeBattle_Scene
   def apply_backdrop_graphics(battleBG,playerBase,enemyBase,messageBG)
     bg = pbAddSprite("battle_bg", 0, 0, battleBG, @viewport)
     bg.z = 0
-    bg = pbAddSprite("battle_bg2", -Graphics.width, 0, battleBG, @viewport)
+    bg = pbAddSprite("battle_bg2", -Settings::SCREEN_WIDTH, 0, battleBG, @viewport)
     bg.z = 0
     bg.mirror = true
     for side in 0...2

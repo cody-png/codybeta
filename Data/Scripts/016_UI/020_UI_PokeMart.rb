@@ -295,12 +295,12 @@ class PokemonMart_Scene
     @sprites["icon"] = ItemIconSprite.new(36, Graphics.height - 50, nil, @viewport)
     winAdapter = buying ? BuyAdapter.new(adapter) : SellAdapter.new(adapter)
     @sprites["itemwindow"] = Window_PokemonMart.new(stock, winAdapter,
-                                                    Graphics.width - 316 - 16, 12, 330 + 16, Graphics.height - 126)
+                                                    Settings::SCREEN_WIDTH - 316 - 16, 12, 330 + 16, Graphics.height - 126)
     @sprites["itemwindow"].viewport = @viewport
     @sprites["itemwindow"].index = 0
     @sprites["itemwindow"].refresh
     @sprites["itemtextwindow"] = Window_UnformattedTextPokemon.newWithSize("",
-                                                                           64, Graphics.height - 96 - 16, Graphics.width - 64, 128, @viewport)
+                                                                           64, Graphics.height - 96 - 16, Settings::SCREEN_WIDTH - 64, 128, @viewport)
 
     pbPrepareWindow(@sprites["itemtextwindow"])
     @sprites["itemtextwindow"].baseColor = Color.new(248, 248, 248)

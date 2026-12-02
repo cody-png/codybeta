@@ -205,7 +205,7 @@ class PokeBattle_Scene
     dw = @sprites["messageWindow"]
     dw.text = msg
     cw = Window_CommandPokemon.new(commands)
-    cw.x        = Graphics.width-cw.width
+    cw.x        = Settings::SCREEN_WIDTH-cw.width
     cw.y        = Graphics.height-cw.height-dw.height
     cw.z        = dw.z+1
     cw.index    = 0

@@ -99,11 +99,11 @@ class PokemonStorageScene
   end
 
   def pbDisplay(message)
-    msgwindow = Window_UnformattedTextPokemon.newWithSize("", 180, 0, Graphics.width - 180, 32)
+    msgwindow = Window_UnformattedTextPokemon.newWithSize("", 180, 0, Settings::SCREEN_WIDTH - 180, 32)
     msgwindow.viewport = @viewport
     msgwindow.visible = true
     msgwindow.letterbyletter = false
-    msgwindow.resizeHeightToFit(message, Graphics.width - 180)
+    msgwindow.resizeHeightToFit(message, Settings::SCREEN_WIDTH - 180)
     msgwindow.text = message
     pbBottomRight(msgwindow)
     loop do
@@ -121,12 +121,12 @@ class PokemonStorageScene
 
   def pbShowCommands(message, commands, index = 0)
     ret = -1
-    msgwindow = Window_UnformattedTextPokemon.newWithSize("", 180, 0, Graphics.width - 180, 32)
+    msgwindow = Window_UnformattedTextPokemon.newWithSize("", 180, 0, Settings::SCREEN_WIDTH - 180, 32)
     msgwindow.viewport = @viewport
     msgwindow.visible = true
     msgwindow.letterbyletter = false
     msgwindow.text = message
-    msgwindow.resizeHeightToFit(message, Graphics.width - 180)
+    msgwindow.resizeHeightToFit(message, Settings::SCREEN_WIDTH - 180)
     pbBottomRight(msgwindow)
     cmdwindow = Window_CommandPokemon.new(commands)
     cmdwindow.viewport = @viewport
@@ -791,12 +791,12 @@ class PokemonStorageScene
     @sprites["markingbg"].visible = true
     @sprites["markingoverlay"].visible = true
     msg = _INTL("Mark your Pokémon.")
-    msgwindow = Window_UnformattedTextPokemon.newWithSize("", 180, 0, Graphics.width - 180, 32)
+    msgwindow = Window_UnformattedTextPokemon.newWithSize("", 180, 0, Settings::SCREEN_WIDTH - 180, 32)
     msgwindow.viewport = @viewport
     msgwindow.visible = true
     msgwindow.letterbyletter = false
     msgwindow.text = msg
-    msgwindow.resizeHeightToFit(msg, Graphics.width - 180)
+    msgwindow.resizeHeightToFit(msg, Settings::SCREEN_WIDTH - 180)
     pbBottomRight(msgwindow)
     base = Color.new(248, 248, 248)
     shadow = Color.new(80, 80, 80)

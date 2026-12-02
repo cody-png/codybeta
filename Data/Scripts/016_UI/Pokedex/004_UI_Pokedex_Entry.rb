@@ -378,11 +378,11 @@ class PokemonPokedexInfo_Scene
     displayedText = pages[@entry_page]
     if pages.length > 1
       page_indicator_text = "#{@entry_page + 1}/#{pages.length}"
-      drawTextEx(overlay, 425, 340, Graphics.width - (40 * 2), 4, # overlay, x, y, width, num lines
+      drawTextEx(overlay, 425, 340, Settings::SCREEN_WIDTH - (40 * 2), 4, # overlay, x, y, width, num lines
                  page_indicator_text, baseColor, shadow)
     end
 
-    drawTextEx(overlay, 40, 244, Graphics.width - (40 * 2), 4, # overlay, x, y, width, num lines
+    drawTextEx(overlay, 40, 244, Settings::SCREEN_WIDTH - (40 * 2), 4, # overlay, x, y, width, num lines
                displayedText, baseColor, shadowColor)
   end
 
@@ -560,7 +560,7 @@ class PokemonPokedexInfo_Scene
     for j in 0...points.length
       if points[j]
         x = (j % mapwidth) * sqwidth
-        x += (Graphics.width - @sprites["areamap"].bitmap.width) / 2
+        x += (Settings::SCREEN_WIDTH - @sprites["areamap"].bitmap.width) / 2
         y = (j / mapwidth) * sqheight
         y += (Graphics.height + 32 - @sprites["areamap"].bitmap.height) / 2
         @sprites["areahighlight"].bitmap.fill_rect(x, y, sqwidth, sqheight, pointcolor)
@@ -584,11 +584,11 @@ class PokemonPokedexInfo_Scene
       pbDrawImagePositions(overlay, [
         [sprintf("Graphics/Pictures/Pokedex/overlay_areanone"), 108, 188]
       ])
-      textpos.push([_INTL("Area unknown"), Graphics.width / 2, Graphics.height / 2 - 6, 2, base, shadow])
+      textpos.push([_INTL("Area unknown"), Settings::SCREEN_WIDTH / 2, Graphics.height / 2 - 6, 2, base, shadow])
     end
     textpos.push([pbGetMessage(MessageTypes::RegionNames, @region), 414, 38, 2, base, shadow])
     textpos.push([_INTL("{1}'s area", GameData::Species.get(@species).name),
-                  Graphics.width / 2, 346, 2, base, shadow])
+                  Settings::SCREEN_WIDTH / 2, 346, 2, base, shadow])
     pbDrawTextPositions(overlay, textpos)
   end
 
@@ -610,8 +610,8 @@ class PokemonPokedexInfo_Scene
       end
     end
     textpos = [
-      [GameData::Species.get(@species).name, Graphics.width / 2, Graphics.height - 94, 2, base, shadow],
-      [formname, Graphics.width / 2, Graphics.height - 62, 2, base, shadow],
+      [GameData::Species.get(@species).name, Settings::SCREEN_WIDTH / 2, Graphics.height - 94, 2, base, shadow],
+      [formname, Settings::SCREEN_WIDTH / 2, Graphics.height - 62, 2, base, shadow],
     ]
     # Draw all text
     pbDrawTextPositions(overlay, textpos)

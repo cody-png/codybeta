@@ -138,8 +138,11 @@ if defined?(KIF::MapZoom) && KIF::MapZoom.respond_to?(:clamp)
   class << KIF::MapZoom
     alias kif_mp_clamp clamp unless method_defined?(:kif_mp_clamp)
 
+    # At Far the player stays centred and the border fill covers the rest; at
+    # Normal (Widescreen) the camera keeps its edge stops: running past every
+    # outdoor edge showed copied corner tiles in a hard band that followed the player
     def clamp(map, dx, dy)
-      if map && KIF::MapPolish.outdoor_map?(map.map_id) && !dark?(map)
+      if map && zoomed? && KIF::MapPolish.outdoor_map?(map.map_id) && !dark?(map)
         return [dx.round, dy.round]
       end
       return kif_mp_clamp(map, dx, dy)

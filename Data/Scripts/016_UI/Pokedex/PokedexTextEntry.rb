@@ -19,7 +19,7 @@ class PokedexTextEntry
     else
       @sprites["entry"]=Window_TextEntry.new(initialText,0,0,400,96,helptext,false)
     end
-    @sprites["entry"].x=(Graphics.width/2)-(@sprites["entry"].width/2)+32
+    @sprites["entry"].x=(Settings::SCREEN_WIDTH/2)-(@sprites["entry"].width/2)+32
     @sprites["entry"].viewport=@viewport
     @sprites["entry"].visible=true
     @minlength=minlength
@@ -31,17 +31,17 @@ class PokedexTextEntry
       @sprites["entry2"].setOtherCharset(@@Characters[@symtype][1])
       @sprites["entry2"].viewport=@viewport
       @sprites["entry2"].visible=true
-      @sprites["entry2"].x=(Graphics.width/2)-(@sprites["entry2"].width/2)
+      @sprites["entry2"].x=(Settings::SCREEN_WIDTH/2)-(@sprites["entry2"].width/2)
     end
     if minlength==0
       @sprites["helpwindow"]=Window_UnformattedTextPokemon.newWithSize(
         _INTL("Enter text using the keyboard. Press\nEnter to confirm, or Esc to cancel."),
-        32,Graphics.height-96,Graphics.width-64,96,@viewport
+        32,Graphics.height-96,Settings::SCREEN_WIDTH-64,96,@viewport
       )
     else
       @sprites["helpwindow"]=Window_UnformattedTextPokemon.newWithSize(
         _INTL("Enter text using the keyboard.\nPress Enter to confirm."),
-        32,Graphics.height-96,Graphics.width-64,96,@viewport
+        32,Graphics.height-96,Settings::SCREEN_WIDTH-64,96,@viewport
       )
     end
     @sprites["helpwindow"].letterbyletter=false

@@ -265,9 +265,10 @@ if defined?(KifSettingsScreen)
   class KifSettingsScreen
     alias kif_ws_main main unless method_defined?(:kif_ws_main)
     def main
-      KIF::Widescreen.full_width do
+      begin
         self.class.push_active
-        @viewport = Viewport.new(0, 0, Graphics.width, Graphics.height)
+        # only its own viewport is full width: screens its buttons open stay centered
+        @viewport = Viewport.kif_ws_new(0, 0, Graphics.width, Graphics.height)
         @viewport.z = 99_999
         @bg_sprite = Sprite.new(@viewport)
         @bg_sprite.bitmap = Bitmap.new(KIF::Widescreen::WIDE_W, H)
@@ -299,6 +300,258 @@ if defined?(KifSettingsScreen)
   end
 end
 
+#-------------------------------------------------------------------------------
+# Side fill: a centered 512 px screen's own background carries on out to the
+# canvas edges instead of the map showing there. A tiled background (a plane)
+# repeats; a fixed one has its left and right edge columns stretched out; below
+# the art the sides are dark. The fill follows its background every frame
+# (bitmap swaps, scrolling, fades, visibility) and goes away with it.
+#   KIF::Widescreen.side_fill(sprite_or_plane)  - for screens that draw their
+#   own background (returns nil when there is nothing to do)
+#-------------------------------------------------------------------------------
+module KIF
+  module Widescreen
+    DARK = Color.new(12, 16, 22)
+    @fills = []
+
+    def self.centered?(vp)
+      return false unless vp && !vp.disposed? && active?
+      return vp.rect.x == pad_x && vp.rect.width == BASE_W
+    end
+
+    # a screen that keeps its viewport alive after closing (battles) ends its fill here
+    def self.release(vp)
+      @fills.reject! { |f| f.vp_src.equal?(vp) && (f.dispose rescue nil; true) }
+    end
+
+    def self.side_fill(bg)
+      return nil unless bg && !bg.disposed? && centered?(bg.viewport)
+      @fills.reject! { |f| f.bg && f.bg.disposed? && (f.dispose rescue nil; true) }
+      return nil if @fills.any? { |f| f.bg.equal?(bg) || f.vp_src.equal?(bg.viewport) }
+      f = SideFill.new(bg, bg.viewport)
+      @fills << f
+      return f
+    end
+
+    # dark sides only, for as long as the viewport lives (a moving backdrop)
+    def self.side_dark(vp)
+      return nil unless centered?(vp)
+      return nil if @fills.any? { |f| f.vp_src.equal?(vp) }
+      f = SideFill.new(nil, vp)
+      @fills << f
+      return f
+    end
+
+    # the screen's background in a sprite hash: a plane, or a sprite at the
+    # top left at least 512 px wide
+    def self.fill_from_hash(sprites)
+      return unless active? && sprites.is_a?(Hash)
+      sprites.each_value do |s|
+        next if s.nil? || (s.disposed? rescue true)
+        next if s.is_a?(Window) || !s.respond_to?(:bitmap) || !s.respond_to?(:viewport)   # IconSprite is a SpriteWrapper, not a Sprite
+        b = bitmap_of(s)
+        next unless b && centered?(s.viewport)
+        if s.is_a?(Plane) || (s.x <= 0 && s.y <= 0 && b.width >= BASE_W && b.height >= 256)
+          side_fill(s)
+          return
+        end
+      end
+    end
+
+    # an AnimatedPlane shows its picture only from its first update
+    def self.bitmap_of(s)
+      b = s.bitmap rescue nil
+      if b.nil? && s.is_a?(AnimatedPlane)
+        a = s.instance_variable_get(:@bitmap)
+        b = a.bitmap if a.respond_to?(:bitmap)
+      end
+      return b && !b.disposed? ? b : nil
+    end
+
+    def self.tick
+      return if @fills.empty?
+      @fills.reject! do |f|
+        begin
+          f.tick == :gone
+        rescue StandardError
+          (f.dispose rescue nil)
+          true
+        end
+      end
+    end
+
+    class SideFill
+      attr_reader :bg, :vp_src
+
+      def initialize(bg, vp_src)
+        @bg = bg
+        @vp_src = vp_src
+        @vp = @vp_src.kif_ws_reserve || Viewport.kif_ws_new(0, 0, Graphics.width, Graphics.height)
+        @dark_bmp = Bitmap.new(1, 1)
+        @dark_bmp.fill_rect(0, 0, 1, 1, DARK)
+        @dark = Sprite.new(@vp)
+        @dark.bitmap = @dark_bmp
+        @dark.zoom_x = Graphics.width
+        @dark.zoom_y = Graphics.height
+        unless bg.nil?   # nil: dark only
+          @strips = [Sprite.new(@vp), Sprite.new(@vp)]
+          @strips.each { |s| s.z = 1 }
+          # a small pattern repeats; full-screen art has its edge columns stretched
+          if bg.is_a?(Plane)
+            @plane = Plane.new(@vp)   # the engine's own plane: it tiles and scrolls (LargePlane ignores ox)
+            @plane.z = 1
+          end
+        end
+        @bmp = nil
+        tick
+      end
+
+      def tick
+        if (@bg && @bg.disposed?) || @vp_src.disposed? || !KIF::Widescreen.active?
+          dispose
+          return :gone
+        end
+        pad = KIF::Widescreen.pad_x
+        # a reserve layer follows its screen's z in Viewport#z= (setting z here every
+        # frame would lift it over the screen's other viewports at the same z)
+        @vp.z = @vp_src.z - 1 unless @vp_src.kif_ws_reserve.equal?(@vp) || @vp.z == @vp_src.z - 1
+        @vp.color = @vp_src.color
+        @vp.tone = @vp_src.tone
+        @vp.visible = @vp_src.visible && (@bg.nil? || @bg.visible)
+        return :ok unless @bg
+        b = KIF::Widescreen.bitmap_of(@bg)
+        if b && b.width > 0
+          tile = @plane && b.width < KIF::Widescreen::BASE_W
+          @plane.visible = tile if @plane
+          @strips.each { |s| s.visible = !tile }
+          if tile
+            @plane.bitmap = b unless b.equal?(@plane.bitmap)
+            @plane.ox = (@bg.ox - pad) % b.width
+            @plane.oy = @bg.oy
+            @plane.color = @bg.color
+            @plane.opacity = @bg.opacity
+          else
+            unless b.equal?(@bmp)
+              @bmp = b
+              @strips[0].bitmap = b
+              @strips[0].src_rect.set(0, 0, 1, b.height)
+              @strips[1].bitmap = b
+              @strips[1].src_rect.set(b.width - 1, 0, 1, b.height)
+            end
+            @strips.each_with_index do |s, i|
+              s.x = i == 0 ? 0 : pad + KIF::Widescreen::BASE_W
+              s.y = @bg.respond_to?(:y) ? @bg.y : 0
+              s.zoom_x = pad
+              s.zoom_y = @bg.zoom_y
+              s.color = @bg.color
+              s.opacity = @bg.opacity
+            end
+          end
+        end
+        @dark.color = @bg.color
+        return :ok
+      end
+
+      def dispose
+        @plane.dispose if @plane && !@plane.disposed?
+        (@strips || []).each { |s| s.dispose unless s.disposed? }
+        @dark.dispose unless @dark.disposed?
+        @dark_bmp.dispose unless @dark_bmp.disposed?
+        @vp.visible = false unless @vp.disposed?   # a reserve layer goes with its screen's viewport
+        @vp.dispose unless @vp.disposed? || @vp_src.kif_ws_reserve.equal?(@vp)
+      end
+    end
+  end
+end
+
+module Graphics
+  class << self
+    alias kif_ws_update update unless method_defined?(:kif_ws_update)
+    def update(*args)
+      KIF::Widescreen.tick rescue nil
+      kif_ws_update(*args)
+    end
+  end
+end
+
+# Battles: the classic backdrop's edges carry out to the sides; EBDX's moving
+# backdrop gets dark sides
+if defined?(PokeBattle_SceneEBDX)
+  class PokeBattle_SceneEBDX
+    alias kif_ws_initializeSprites initializeSprites unless method_defined?(:kif_ws_initializeSprites)
+    def initializeSprites(*args, &blk)
+      KIF::Widescreen.side_dark(@viewport) if @viewport && KIF::Widescreen.active?
+      kif_ws_initializeSprites(*args, &blk)
+    end
+
+    # its own pbDisposeSprites does not call the classic one
+    alias kif_ws_pbDisposeSprites pbDisposeSprites unless method_defined?(:kif_ws_pbDisposeSprites)
+    def pbDisposeSprites(*args, &blk)
+      KIF::Widescreen.release(@viewport) if @viewport
+      kif_ws_pbDisposeSprites(*args, &blk)
+    end
+  end
+end
+
+# EBDX evolution and hatching draw a moving scene: dark sides while it runs
+[(defined?(PokemonEvolutionSceneEBDX) && PokemonEvolutionSceneEBDX),
+ (defined?(PokemonEggHatchSceneEBDX) && PokemonEggHatchSceneEBDX)].compact.each do |klass|
+  next unless klass.method_defined?(:update)
+  klass.class_eval do
+    alias_method :kif_ws_update, :update unless method_defined?(:kif_ws_update)
+    def update(*args, &blk)
+      if @viewport && !@kif_ws_dark && KIF::Widescreen.active?
+        @kif_ws_dark = true
+        KIF::Widescreen.side_dark(@viewport)
+      end
+      kif_ws_update(*args, &blk)
+    end
+  end
+end
+
+class PokeBattle_Scene
+  # the battle keeps its viewport after it ends: the side fill must go with the sprites
+  alias kif_ws_pbDisposeSprites pbDisposeSprites unless method_defined?(:kif_ws_pbDisposeSprites)
+  def pbDisposeSprites(*args, &blk)
+    KIF::Widescreen.release(@viewport) if @viewport
+    kif_ws_pbDisposeSprites(*args, &blk)
+  end
+
+  alias kif_ws_pbInitSprites pbInitSprites unless method_defined?(:kif_ws_pbInitSprites)
+  def pbInitSprites(*args, &blk)
+    ret = kif_ws_pbInitSprites(*args, &blk)
+    if KIF::Widescreen.active?
+      ebdx = defined?(PokeBattle_SceneEBDX) && is_a?(PokeBattle_SceneEBDX)
+      bg = @sprites && @sprites["battle_bg"]
+      (ebdx || !bg) ? KIF::Widescreen.side_dark(@viewport) : KIF::Widescreen.side_fill(bg)
+    end
+    return ret
+  end
+end
+
+# A tiled background: in a full-width viewport its art stays centred; in a
+# centered one it repeats out to the edges
+alias kif_ws_addBackgroundPlane addBackgroundPlane unless defined?(kif_ws_addBackgroundPlane)
+def addBackgroundPlane(sprites, planename, background, viewport = nil)
+  pl = kif_ws_addBackgroundPlane(sprites, planename, background, viewport)
+  b = pl && KIF::Widescreen.bitmap_of(pl)
+  if viewport && KIF::Widescreen.active? && b
+    if viewport.rect.width > KIF::Widescreen::BASE_W
+      bw = b.width
+      pl.ox = (-KIF::Widescreen.pad_x) % bw if bw > 0
+    else
+      KIF::Widescreen.side_fill(pl)
+    end
+  end
+  return pl
+end
+
+alias kif_ws_pbFadeInAndShow pbFadeInAndShow unless defined?(kif_ws_pbFadeInAndShow)
+def pbFadeInAndShow(sprites, visiblesprites = nil, &blk)
+  KIF::Widescreen.fill_from_hash(sprites)
+  kif_ws_pbFadeInAndShow(sprites, visiblesprites, &blk)
+end
+
 alias kif_ws_pbCreateMessageWindow pbCreateMessageWindow unless defined?(kif_ws_pbCreateMessageWindow)
 def pbCreateMessageWindow(viewport = nil, skin = nil)
   w = kif_ws_pbCreateMessageWindow(viewport, skin)
@@ -310,6 +563,60 @@ def pbCreateMessageWindow(viewport = nil, skin = nil)
 end
 
 #-------------------------------------------------------------------------------
+# Window helpers measure a window's own viewport: a window inside a centered
+# 512 px screen was placed against the 684 px canvas (172 px too far right)
+#-------------------------------------------------------------------------------
+module KIF
+  module Widescreen
+    def self.view_w(window)
+      vp = window.viewport rescue nil
+      return vp && !vp.disposed? ? vp.rect.width : Graphics.width
+    end
+  end
+end
+
+def pbBottomRight(window)
+  window.x = KIF::Widescreen.view_w(window) - window.width
+  window.y = Graphics.height - window.height
+end
+
+def pbBottomLeftLines(window, lines, width = nil)
+  window.x = 0
+  window.width = width ? width : KIF::Widescreen.view_w(window)
+  window.height = (window.borderY rescue 32) + lines * 32
+  window.y = Graphics.height - window.height
+end
+
+# Screen fades cover the whole canvas, not only the centered 512 px
+alias kif_ws_pbFadeOutIn pbFadeOutIn unless defined?(kif_ws_pbFadeOutIn)
+alias kif_ws_pbFadeOutInWithUpdate pbFadeOutInWithUpdate unless defined?(kif_ws_pbFadeOutInWithUpdate)
+def pbFadeOutIn(*args, &blk)
+  KIF::Widescreen.fade_full { kif_ws_pbFadeOutIn(*args, &blk) }
+end
+def pbFadeOutInWithUpdate(*args, &blk)
+  KIF::Widescreen.fade_full { kif_ws_pbFadeOutInWithUpdate(*args, &blk) }
+end
+
+module KIF
+  module Widescreen
+    @fade_next = 0
+    # the next full-screen viewport made (the fade's own, made first) stays full width
+    def self.fade_full
+      @fade_next += 1
+      return yield
+    ensure
+      @fade_next = 0
+    end
+
+    def self.take_fade
+      return false unless @fade_next > 0
+      @fade_next -= 1
+      return true
+    end
+  end
+end
+
+#-------------------------------------------------------------------------------
 # Automatically center fixed 512x384 UI / Battle viewports in 16:9
 #-------------------------------------------------------------------------------
 if defined?(Viewport)
@@ -317,30 +624,169 @@ if defined?(Viewport)
     class << self
       alias kif_ws_new new unless method_defined?(:kif_ws_new)
       def new(*args)
-        vp = kif_ws_new(*args)
-        if KIF::Widescreen.active? && !KIF::Widescreen.full_width? && args.length == 4
+        center = false
+        if args.length == 4
           x, y, w, h = args
           if x == 0 && y == 0 && h == KIF::Widescreen::BASE_H &&
              (w == KIF::Widescreen::BASE_W || w == Graphics.width)
-            vp.rect.set(KIF::Widescreen.pad_x, 0, KIF::Widescreen::BASE_W, KIF::Widescreen::BASE_H)
+            fade = KIF::Widescreen.take_fade   # the fade's own viewport, Widescreen on or off
+            center = KIF::Widescreen.active? && !(fade || KIF::Widescreen.full_width?)
           end
         end
+        return kif_ws_new(*args) unless center
+        # made first, so at the same z it draws under the screen: the side fill's layer
+        reserve = kif_ws_new(0, 0, Graphics.width, Graphics.height)
+        reserve.visible = false
+        vp = kif_ws_new(*args)
+        vp.rect.set(KIF::Widescreen.pad_x, 0, KIF::Widescreen::BASE_W, KIF::Widescreen::BASE_H)
+        vp.instance_variable_set(:@kif_ws_reserve, reserve)
         return vp
       end
+    end
+
+    alias kif_ws_dispose dispose unless method_defined?(:kif_ws_dispose)
+    def dispose
+      r = @kif_ws_reserve
+      @kif_ws_reserve = nil
+      r.dispose if r && !r.disposed?
+      kif_ws_dispose
+    end
+
+    def kif_ws_reserve; @kif_ws_reserve; end
+
+    # setting z puts a viewport last among those at that z: the reserve goes
+    # first so it stays just under its screen
+    alias kif_ws_set_z z= unless method_defined?(:kif_ws_set_z)
+    def z=(value)
+      r = @kif_ws_reserve
+      r.z = value if r && !r.disposed?
+      kif_ws_set_z(value)
     end
   end
 end
 
 #-------------------------------------------------------------------------------
-# Party panels: PIF puts the right column at Graphics.width / 2, which is past
-# the middle of the centered 512 px party screen (it was cut off).
+# Wide party screen: the party scene uses the full 684 px. Each panel is 342 px
+# wide: the plain middle band of the panel art (x = 160) is stretched by 86 px
+# and the HP bar, HP numbers and gender move right with it. Name, icon, level
+# and status stay where they are. CANCEL and the help box move right too.
 #-------------------------------------------------------------------------------
-[PokemonPartyPanel, PokemonPartyBlankPanel].each do |klass|
-  klass.class_eval do
-    alias_method :kif_ws_initialize, :initialize unless private_method_defined?(:kif_ws_initialize)
-    def initialize(pokemon, index, viewport = nil)
-      kif_ws_initialize(pokemon, index, viewport)
-      self.x = (index % 2) * KIF::Widescreen::BASE_W / 2 if KIF::Widescreen.active?
+module KIF
+  module Widescreen
+    PANEL_CUT = 160   # a plain column in every Party/panel_* image
+
+    # an AnimatedBitmap stand-in holding a stretched copy (for ChangelingSprite)
+    class WideBitmap
+      attr_reader :bitmap
+      def initialize(src_anim, extra)
+        @src = src_anim
+        @bitmap = KIF::Widescreen.widen(src_anim.bitmap, extra, PANEL_CUT)
+      end
+      def update; end
+      def dispose
+        @bitmap.dispose if @bitmap && !@bitmap.disposed?
+        @src.dispose if @src
+      end
     end
+
+    def self.widen(src, extra, cut)
+      w = src.width
+      h = src.height
+      b = Bitmap.new(w + extra, h)
+      b.blt(0, 0, src, Rect.new(0, 0, cut, h))
+      b.blt(cut + extra, 0, src, Rect.new(cut, 0, w - cut, h))
+      b.stretch_blt(Rect.new(cut, 0, extra, h), src, Rect.new(cut, 0, 1, h))
+      return b
+    end
+
+    # how much wider than 256 a party panel in this viewport is (0 = classic)
+    def self.party_extra(viewport)
+      w = viewport && !viewport.disposed? ? viewport.rect.width : BASE_W
+      return [w / 2 - BASE_W / 2, 0].max
+    end
+
+    # moves a rectangle of a bitmap right by dx (cleared behind)
+    def self.shift_rect(bmp, x, y, w, h, dx)
+      return if w <= 0 || h <= 0
+      tmp = Bitmap.new(w, h)
+      tmp.blt(0, 0, bmp, Rect.new(x, y, w, h))
+      bmp.fill_rect(x, y, w, h, Color.new(0, 0, 0, 0))
+      bmp.blt(x + dx, y, tmp, tmp.rect)
+      tmp.dispose
+    end
+  end
+end
+
+class PokemonPartyPanel
+  alias kif_ws_initialize initialize unless private_method_defined?(:kif_ws_initialize)
+  def initialize(pokemon, index, viewport = nil)
+    @kif_ws_extra = KIF::Widescreen.party_extra(viewport)
+    kif_ws_initialize(pokemon, index, viewport)
+    self.x = (index % 2) * (KIF::Widescreen::BASE_W / 2 + @kif_ws_extra)
+    return if @kif_ws_extra == 0
+    bms = @panelbgsprite.instance_variable_get(:@bitmaps)
+    bms.keys.each { |k| bms[k] = KIF::Widescreen::WideBitmap.new(bms[k], @kif_ws_extra) }
+    @refreshBitmap = true
+    refresh
+  end
+
+  alias kif_ws_refresh refresh unless method_defined?(:kif_ws_refresh)
+  def refresh
+    return kif_ws_refresh if @refreshing
+    redraw = @refreshBitmap
+    kif_ws_refresh
+    d = @kif_ws_extra.to_i
+    return if d == 0 || disposed?
+    @hpbgsprite.x = self.x + 96 + d if @hpbgsprite && !@hpbgsprite.disposed?
+    return unless redraw && @overlaysprite && !@overlaysprite.disposed? && @overlaysprite.bitmap
+    bmp = @overlaysprite.bitmap
+    if @text && @text.length > 0
+      KIF::Widescreen.shift_rect(bmp, 96, 44, 160, 54, d)    # annotation ("ABLE")
+    else
+      KIF::Widescreen.shift_rect(bmp, 126, 44, 130, 54, d)   # HP bar, HP numbers, lock icon
+    end
+    pbSetSystemFont(bmp)   # the name's own font (refresh ends on the small one)
+    name_end = 96 + (bmp.text_size(@pokemon.name).width rescue 0)
+    KIF::Widescreen.shift_rect(bmp, 218, 0, 38, 44, d) if name_end < 218   # gender
+  end
+end
+
+class PokemonPartyBlankPanel
+  alias kif_ws_initialize initialize unless private_method_defined?(:kif_ws_initialize)
+  def initialize(pokemon, index, viewport = nil)
+    kif_ws_initialize(pokemon, index, viewport)
+    d = KIF::Widescreen.party_extra(viewport)
+    self.x = (index % 2) * (KIF::Widescreen::BASE_W / 2 + d)
+    return if d == 0
+    @kif_ws_bmp = KIF::Widescreen.widen(@panelbgsprite.bitmap, d, KIF::Widescreen::PANEL_CUT)
+    self.bitmap = @kif_ws_bmp
+  end
+
+  alias kif_ws_dispose dispose unless method_defined?(:kif_ws_dispose)
+  def dispose
+    kif_ws_dispose
+    @kif_ws_bmp.dispose if @kif_ws_bmp && !@kif_ws_bmp.disposed?
+  end
+end
+
+class PokemonPartyConfirmCancelSprite
+  alias kif_ws_initialize initialize unless private_method_defined?(:kif_ws_initialize)
+  def initialize(text, x, y, narrowbox = false, viewport = nil)
+    kif_ws_initialize(text, x + 2 * KIF::Widescreen.party_extra(viewport), y, narrowbox, viewport)
+  end
+end
+
+class PokemonParty_Scene
+  alias kif_ws_pbStartScene pbStartScene unless method_defined?(:kif_ws_pbStartScene)
+  def pbStartScene(*args, &blk)
+    return kif_ws_pbStartScene(*args, &blk) unless KIF::Widescreen.active?
+    KIF::Widescreen.full_width { kif_ws_pbStartScene(*args, &blk) }
+  end
+
+  alias kif_ws_pbSetHelpText pbSetHelpText unless method_defined?(:kif_ws_pbSetHelpText)
+  def pbSetHelpText(helptext)
+    kif_ws_pbSetHelpText(helptext)
+    hw = @sprites["helpwindow"]
+    hw.width += 2 * KIF::Widescreen.party_extra(@viewport) if hw
   end
 end

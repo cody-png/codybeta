@@ -568,7 +568,9 @@ module KIF
     #---------------------------------------------------------------------------
     def status(title, line, frac = nil, foot = nil)
       unless @sprite && !@sprite.disposed?
-        vp = Viewport.new(0, 0, Graphics.width, Graphics.height)
+        # the whole canvas, Widescreen or not: text centred on the real screen
+        mk = proc { Viewport.new(0, 0, Graphics.width, Graphics.height) }
+        vp = defined?(KIF::Widescreen) ? KIF::Widescreen.full_width(&mk) : mk.call
         vp.z = 999_999
         @sprite = Sprite.new(vp)
         @sprite.bitmap = Bitmap.new(Graphics.width, Graphics.height)

@@ -608,9 +608,9 @@ module KIF
         Screen.opened(self)
         @vp = Viewport.new(0, 0, Graphics.width, Graphics.height)
         @vp.z = 99_999   # same z as the pause menu and PIF's map name box, made later: drawn over them; messages made later go on top
-        @head = Window_UnformattedTextPokemon.newWithSize("", 0, 0, Graphics.width, HEAD_H, @vp)
-        @cmd = list.newWithSize([""], 0, HEAD_H, Graphics.width, Graphics.height - HEAD_H - HELP_H, @vp)
-        @help = Window_UnformattedTextPokemon.newWithSize("", 0, Graphics.height - HELP_H, Graphics.width, HELP_H, @vp)
+        @head = Window_UnformattedTextPokemon.newWithSize("", 0, 0, Settings::SCREEN_WIDTH, HEAD_H, @vp)
+        @cmd = list.newWithSize([""], 0, HEAD_H, Settings::SCREEN_WIDTH, Graphics.height - HEAD_H - HELP_H, @vp)
+        @help = Window_UnformattedTextPokemon.newWithSize("", 0, Graphics.height - HELP_H, Settings::SCREEN_WIDTH, HELP_H, @vp)
         @cmds = nil
       end
 

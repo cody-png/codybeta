@@ -1,3 +1,6 @@
+KIF 2.0.18
+- Fusion builder: a type can be doubled only when both parents have it (Charmander and Charmander can be Fire Fire; Charmander and Pidgey can't double).
+
 KIF 2.0.17
 - New: fusing starts on a Types screen. Pick head and body and both types from either parent (the same type twice is doubled), then tick up to 4 moves.
 - Widescreen fixed on every screen: menus fill the sides, fades and battle intros cover the whole screen, nothing sits off-center or cut off.

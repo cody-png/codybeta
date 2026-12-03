@@ -233,8 +233,14 @@ module KIF
         return [type_of(@picks[0]), type_of(@picks[1])]
       end
 
+      # a type can be doubled only when both parents have it
+      def double_ok?(t)
+        return [head, body].all? { |pk| sd = GameData::Species.get(pk.species); [sd.type1, sd.type2].include?(t) }
+      end
+
       def options(row)
-        list = @pool.map { |x| [x[1], x[2]] }
+        other = types[row == 1 ? 1 : 0]
+        list = @pool.reject { |x| x[0] == other && !double_ok?(x[0]) }.map { |x| [x[1], x[2]] }
         return row == 2 ? list + [nil] : list
       end
 

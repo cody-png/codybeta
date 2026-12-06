@@ -676,7 +676,7 @@ module Transitions
       end
       width  = @bitmap.width
       height = @bitmap.height
-      cx = Graphics.width/width     # 8
+      cx = (Graphics.width+width-1)/width     # 8 at 512; covers Widescreen too
       cy = Graphics.height/height   # 6
       @numtiles = cx*cy
       @viewport = Viewport.new(0,0,Graphics.width,Graphics.height)
@@ -756,7 +756,7 @@ module Transitions
       end
       width  = @bitmap.width
       height = @bitmap.height
-      cx = Graphics.width/width # 8
+      cx = (Graphics.width+width-1)/width # 8 at 512; covers Widescreen too
       cy = Graphics.height/height # 6
       @numtiles = cx*cy
       @viewport = Viewport.new(0,0,Graphics.width,Graphics.height)
@@ -1153,7 +1153,7 @@ module Transitions
       end
       @width  = @buffer.width
       @height = @buffer.height
-      cx = Graphics.width/@blackbitmap.width # 8
+      cx = (Graphics.width+@blackbitmap.width-1)/@blackbitmap.width # 8 at 512; Widescreen 684 needs 11 to cover
       cy = Graphics.height/@blackbitmap.height # 6
       @numtiles = cx*cy
       @viewport = Viewport.new(0,0,@width,@height)
@@ -1174,7 +1174,7 @@ module Transitions
           @blacksprites[k].y = @blackbitmap.height*i
           @blacksprites[k].visible = false
           @blacksprites[k].bitmap = @blackbitmap
-          @frame[k] = (((cy-i-1)*8+[0,4,1,6,7,2,5,3][j])*(@numframes*0.75)/@numtiles).floor
+          @frame[k] = (((cy-i-1)*8+[0,4,1,6,7,2,5,3][j%8])*(@numframes*0.75)/@numtiles).floor   # the order repeats past 8 columns (Widescreen)
         end
       end
       @ballsprites = []

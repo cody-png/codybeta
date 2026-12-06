@@ -45,6 +45,34 @@ module KIF
       KIF.log("Battle log: line not kept (#{e.class}: #{e.message})") if defined?(KIF.log)
     end
 
+    # A move's hit (2026-12-06): HP lost and its share of max HP, one line per
+    # hit of a multi-hit move. A hit that faints the target or is held at 1 HP
+    # (Sturdy, Focus Sash, Endure, False Swipe) also says what the hit did, so
+    # a one-hit KO's damage is known. A foe's HP numbers stay hidden unless
+    # Foe Info is All (Battle Info shows the foe's HP as a percentage too).
+    def damage(battle, target)
+      ds = target.damageState
+      lost = ds.hpLost.to_i
+      return if ds.substitute || lost <= 0   # "The substitute took damage" is already shown
+      dealt = [ds.calcDamage.to_i, lost].max
+      max = [target.totalhp.to_i, 1].max
+      pct = lambda do |n|
+        p = [(100.0 * n / max).round, 1].max
+        p = 99 if p >= 100 && n < max
+        "#{p}%"
+      end
+      if KIF::BattleInfo.own?(target) || KIF::BattleInfo.show_all?
+        text = _INTL("{1} lost {2} HP ({3}).", target.pbThis, lost, pct.call(lost))
+        text += " " + _INTL("The hit did {1} ({2}).", dealt, pct.call(dealt)) if dealt > lost
+      else
+        text = _INTL("{1} lost {2} of its HP.", target.pbThis, pct.call(lost))
+        text += " " + _INTL("The hit did {1}.", pct.call(dealt)) if dealt > lost
+      end
+      add(battle, text, target)
+    rescue StandardError => e
+      KIF.log("Battle log: damage line not kept (#{e.class}: #{e.message})") if defined?(KIF.log)
+    end
+
     # An ability pop-up: the name the splash shows (a mod's innate passes it)
     def popup(battle, battler, name = nil)
       return unless battler && battler.pokemon
@@ -67,6 +95,16 @@ class PokeBattle_Battle
     # the forfeit question: "<player> forfeited the match!" follows when it's a yes
     KIF::BattleLog.add(self, msg) unless msg == _INTL("Would you like to forfeit the match and quit now?")
     return kif_log_pbDisplayConfirm(msg)
+  end
+end
+
+# Each hit's damage: after its effectiveness message, before any faint message
+class PokeBattle_Move
+  alias kif_log_pbRecordDamageLost pbRecordDamageLost unless method_defined?(:kif_log_pbRecordDamageLost) || private_method_defined?(:kif_log_pbRecordDamageLost)
+
+  def pbRecordDamageLost(user, target)
+    KIF::BattleLog.damage(@battle, target) if @battle
+    return kif_log_pbRecordDamageLost(user, target)
   end
 end
 

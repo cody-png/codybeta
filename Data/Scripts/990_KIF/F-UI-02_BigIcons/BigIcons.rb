@@ -380,6 +380,67 @@ class PokemonBoxPartySprite
   end
 end
 
+#-------------------------------------------------------------------------------
+# Battle (2026-12-06): the party/switch screen is the party scene above in
+# PIF's battle screen and EBDX's alike. EBDX's doubles target buttons drew the
+# small icon (a fusion's DNA icon); with Limited or All they show the big one,
+# unscaled, its top 3 px under the button's top and cut off 4 px above its
+# bottom like EBDX's own icons (a small Pokémon is centred instead).
+#-------------------------------------------------------------------------------
+module KIF
+  module BigIcons
+    # [left, top, right, bottom] of the opaque pixels, or nil
+    def self.opaque_box(bmp)
+      xs = []; ys = []
+      bmp.height.times do |y|
+        bmp.width.times do |x|
+          next if bmp.get_pixel(x, y).alpha == 0
+          xs << x; ys << y
+        end
+      end
+      return nil if xs.empty?
+      return [xs.min, ys.min, xs.max, ys.max]
+    end
+
+    def self.draw_in_button(dest, icon, opacity)
+      box = opaque_box(icon) or return
+      l, t, r, b = box
+      w = r - l + 1
+      room = dest.height - 4
+      top = (b - t + 1) <= room - 6 ? (room - (b - t + 1)) / 2 : 3
+      dest.blt((dest.width - w) / 2, top, icon, Rect.new(l, t, w, [room - top, b - t + 1].min), opacity)
+    end
+  end
+end
+
+if defined?(TargetWindowEBDX)
+  class TargetWindowEBDX
+    alias kif_big_refresh refresh unless method_defined?(:kif_big_refresh)
+
+    def refresh(texts)
+      ret = kif_big_refresh(texts)
+      return ret unless KIF::BigIcons.mode >= 1
+      texts.each_index do |i|
+        btn = @buttons["#{i}"]
+        bt = @battle.battlers[i]
+        next if texts[i].nil? || !btn || !bt || bt.hp <= 0
+        pkmn = bt.displayPokemon or next
+        icon = KIF::BigIcons.bitmap_for(pkmn) or next
+        bg = pbBitmap(@path + @btnImg)
+        btn.bitmap.clear
+        btn.bitmap.blt(0, 0, bg, bg.rect)
+        bg.dispose
+        KIF::BigIcons.draw_in_button(btn.bitmap, icon.bitmap, 216)
+        icon.dispose
+      end
+      return ret
+    rescue => e
+      KIF.log("Big icon target buttons failed: #{e.message}")
+      return ret
+    end
+  end
+end
+
 # A new main sprite picked in the Pokédex changes the picture of every
 # Pokémon of that species without one of its own; the scaled icons cached
 # under the old picture are dropped.

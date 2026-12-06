@@ -1,3 +1,6 @@
+KIF 2.0.19
+- Fixed: with Widescreen on, the three-ball battle intro (Gentlemen on the S.S. Anne and others) no longer crashes the game.
+
 KIF 2.0.18
 - Fusion builder: a type can be doubled only when both parents have it (Charmander and Charmander can be Fire Fire; Charmander and Pidgey can't double).
 

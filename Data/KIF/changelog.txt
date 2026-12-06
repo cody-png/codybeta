@@ -1,3 +1,12 @@
+KIF 2.0.21
+OVERVIEW
+- New: the Battle Info log shows the damage of every hit (HP and percent), including hits that knock out.
+- With Big Icons on, EBDX's double-battle target buttons show the full sprite, the same as the PC.
+FULL NOTES
+- New: the Battle Info log shows the damage of every hit (HP and percent), including hits that knock out.
+- With Big Icons on, EBDX's double-battle target buttons show the full sprite, the same as the PC.
+- Foe lines show percent only unless Foe Info is set to All; a one-hit knockout also shows how much the hit really did.
+
 KIF 2.0.20
 OVERVIEW
 - Fixed: Shield Dust no longer cancels a move's boost to its user (Power-Up Punch, Flame Charge, Ancient Power); it still blocks effects on its holder.

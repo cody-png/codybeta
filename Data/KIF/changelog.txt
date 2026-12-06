@@ -1,3 +1,10 @@
+KIF 2.0.20
+OVERVIEW
+- Fixed: Shield Dust no longer cancels a move's boost to its user (Power-Up Punch, Flame Charge, Ancient Power); it still blocks effects on its holder.
+FULL NOTES
+- Fixed: Shield Dust no longer cancels a move's boost to its user (Power-Up Punch, Flame Charge, Ancient Power); it still blocks effects on its holder.
+- As in the newer main games, Shield Dust only protects the Pokemon that has it.
+
 KIF 2.0.19
 OVERVIEW
 - Fixed: with Widescreen on, the three-ball battle intro (Gentlemen on the S.S. Anne and others) no longer crashes the game.

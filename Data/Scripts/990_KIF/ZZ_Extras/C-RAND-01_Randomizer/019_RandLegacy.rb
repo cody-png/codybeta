@@ -201,6 +201,8 @@ class Object
 
   def getNewCustomSpecies(*args)
     return KIF::Rand::Legacy.new_custom_species(*args) if KIF::Rand.legacy?
+    # PIF's Champion pick passes 3 of the 6 required arguments: fill getNewSpecies' defaults
+    args += [false, true, false][(args.length - 3)..] if args.length.between?(3, 5)
     return kif_legacy_getNewCustomSpecies(*KIF::Rand.egg_args(args))
   end
 

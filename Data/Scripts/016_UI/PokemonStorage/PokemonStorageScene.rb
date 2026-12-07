@@ -917,7 +917,7 @@ class PokemonStorageScene
     nonbase = Color.new(208, 208, 208)
     nonshadow = Color.new(224, 224, 224)
 
-    if isDarkMode
+    if darkModeArt?("Graphics/Pictures/Storage/overlay_main")
       base, shadow = shadow, base
     end
 

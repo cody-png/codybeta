@@ -380,7 +380,7 @@ class FightMenuDisplay < BattleMenuBase
         #       of code to ensure the font is an appropriate colour.
         moveNameBase = button.bitmap.get_pixel(10,button.src_rect.y+34)
       end
-      if isDarkMode
+      if darkModeArt?("Graphics/Pictures/Battle/cursor_fight")
         textPos.push([moves[i].name,x,y,2,TEXT_SHADOW_COLOR,moveNameBase])
       else
         textPos.push([moves[i].name,x,y,2,moveNameBase,TEXT_SHADOW_COLOR])
@@ -435,7 +435,7 @@ class FightMenuDisplay < BattleMenuBase
 
       ppColorBase = PP_COLORS[ppFraction*2]
       ppColorShadow = PP_COLORS[ppFraction*2+1]
-      if isDarkMode
+      if darkModeArt?("Graphics/Pictures/Battle/overlay_fight")
         ppColorBase, ppColorShadow = ppColorShadow, ppColorBase
       end
 

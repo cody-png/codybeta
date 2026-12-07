@@ -13,7 +13,7 @@ class Window_CharacterEntry < Window_DrawableCommand
     colors = getDefaultTextColors(self.windowskin)
     @text_color_base = colors[0]
     @text_color_shadow = colors[1]
-    if isDarkMode
+    if darkModeArt?("Graphics/Pictures/Naming/bg")
       @text_color_base, @text_color_shadow = @text_color_shadow, @text_color_base
     end
     self.baseColor = @text_color_base
@@ -85,7 +85,7 @@ class PokemonEntryScene
     @text_color_base = Color.new(16, 24, 32)
     @text_color_shadow = Color.new(168, 184, 184)
 
-    if isDarkMode
+    if darkModeArt?("Graphics/Pictures/Naming/bg_2")
       @text_color_base, @text_color_shadow = @text_color_shadow, @text_color_base
     end
 
@@ -388,7 +388,7 @@ class PokemonEntryScene2
   def pbStartScene(helptext,minlength,maxlength,initialText,subject=0,pokemon=nil)
     @text_color_base = Color.new(16, 24, 32)
     @text_color_shadow = Color.new(168, 184, 184)
-    if isDarkMode
+    if darkModeArt?("Graphics/Pictures/Naming/bg")
       @text_color_base, @text_color_shadow = @text_color_shadow, @text_color_base
     end
     @viewport = Viewport.new(0, 0, Graphics.width, Graphics.height)

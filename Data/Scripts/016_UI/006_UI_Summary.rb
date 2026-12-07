@@ -110,8 +110,8 @@ class PokemonSummary_Scene
 
   def pbStartScene(party, partyindex, inbattle = false, is_player = true)
     @is_player = is_player
-    @text_color_base = isDarkMode ? pbColor(:LIGHT_TEXT_MAIN_COLOR) : Color.new(64, 64, 64)
-    @text_color_shadow = isDarkMode ? pbColor(:LIGHT_TEXT_SHADOW_COLOR) : Color.new(176, 176, 176)
+    @text_color_base = darkModeArt?("Graphics/Pictures/Summary/bg_1") ? pbColor(:LIGHT_TEXT_MAIN_COLOR) : MessageConfig::PANEL_TEXT_MAIN_COLOR
+    @text_color_shadow = darkModeArt?("Graphics/Pictures/Summary/bg_1") ? pbColor(:LIGHT_TEXT_SHADOW_COLOR) : MessageConfig::PANEL_TEXT_SHADOW_COLOR
 
     @viewport = Viewport.new(0, 0, Graphics.width, Graphics.height)
     @viewport.z = 99999
@@ -205,8 +205,8 @@ class PokemonSummary_Scene
     @sprites["movesel"].visible = true
     @sprites["movesel"].index = 0
 
-    @text_color_base = isDarkMode ? pbColor(:LIGHT_TEXT_MAIN_COLOR) : Color.new(64, 64, 64)
-    @text_color_shadow = isDarkMode ? pbColor(:LIGHT_TEXT_SHADOW_COLOR) : Color.new(176, 176, 176)
+    @text_color_base = darkModeArt?("Graphics/Pictures/Summary/bg_1") ? pbColor(:LIGHT_TEXT_MAIN_COLOR) : MessageConfig::PANEL_TEXT_MAIN_COLOR
+    @text_color_shadow = darkModeArt?("Graphics/Pictures/Summary/bg_1") ? pbColor(:LIGHT_TEXT_SHADOW_COLOR) : MessageConfig::PANEL_TEXT_SHADOW_COLOR
 
     new_move = (move_to_learn) ? Pokemon::Move.new(move_to_learn) : nil
     drawSelectedMove(new_move, @pokemon.moves[0])
@@ -368,7 +368,7 @@ class PokemonSummary_Scene
     if @pokemon.hasItem?
       textpos.push([@pokemon.item.name, 16, 346, 0, @text_color_base, @text_color_shadow])
     else
-      textpos.push([_INTL("None"), 16, 346, 0, Color.new(192, 200, 208), Color.new(208, 216, 224)])
+      textpos.push([_INTL("None"), 16, 346, 0, Color.new(128, 128, 128), Color.new(200, 200, 200)])
     end
     # Write the gender symbol
     if @pokemon.male?
@@ -562,7 +562,7 @@ class PokemonSummary_Scene
     if @pokemon.hasItem?
       textpos.push([@pokemon.item.name, 16, 346, 0, @text_color_base, @text_color_shadow])
     else
-      textpos.push([_INTL("None"), 16, 346, 0, Color.new(192, 200, 208), Color.new(208, 216, 224)])
+      textpos.push([_INTL("None"), 16, 346, 0, Color.new(128, 128, 128), Color.new(200, 200, 200)])
     end
     # Draw all text
     pbDrawTextPositions(overlay, textpos)
@@ -591,7 +591,7 @@ class PokemonSummary_Scene
     eggstate = _INTL("Sounds can be heard coming from inside! It will hatch soon!") if @pokemon.steps_to_hatch < 1275
     memo += sprintf("%s\n", eggstate)
     # Draw all text
-    drawFormattedTextEx(overlay, 232, 82, 268, memo)
+    drawFormattedTextEx(overlay, 232, 82, 268, memo, @text_color_base, @text_color_shadow)
     # Draw the Pokémon's markings
     drawMarkings(overlay, 84, 292)
   end
@@ -688,7 +688,7 @@ class PokemonSummary_Scene
       memo += sprintf("%s\n", characteristics[best_stat][best_iv % 5])
     end
     # Write all text
-    drawFormattedTextEx(overlay, 232, 82, 268, memo)
+    drawFormattedTextEx(overlay, 232, 82, 268, memo, @text_color_base, @text_color_shadow)
   end
 
   def drawPageThree

@@ -3,6 +3,9 @@ module MessageConfig
   LIGHT_TEXT_SHADOW_COLOR = Color.new(72, 80, 88)
   DARK_TEXT_MAIN_COLOR    = Color.new(80, 80, 88)
   DARK_TEXT_SHADOW_COLOR  = Color.new(160, 160, 168)
+  # text on light panels (Summary's own colours)
+  PANEL_TEXT_MAIN_COLOR   = Color.new(64, 64, 64)
+  PANEL_TEXT_SHADOW_COLOR = Color.new(176, 176, 176)
 
   BLUE_TEXT_MAIN_COLOR    =  Color.new(35, 130, 200)
   BLUE_TEXT_SHADOW_COLOR  =  Color.new(20, 75, 115)

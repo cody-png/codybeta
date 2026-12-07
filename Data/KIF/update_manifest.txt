@@ -1,4 +1,4 @@
-KIF-MANIFEST 1 version=2.0.22 channel=stable files=30481
+KIF-MANIFEST 1 version=2.0.23 channel=stable files=30481
 c65b0fb10ff84054f38fbc53d9f6ed79eac2c1aa 23305 Archipelago/KIF.yaml
 5ec9399a060ad7f71049adcf49b722c9aaa999bb 560815 Archipelago/kif.apworld
 9535e6ead24be7e2c9c1c4e7d9e62b77c0da28df 1973679 Audio/BGM/Azalea Town.ogg
@@ -3393,7 +3393,7 @@ cc9ae33b53b8440a7ab35c0938c49f44ee37dce3 8583 Audio/SE/steps/water.ogg
 0fcdfa35350ee75066a25ba7163cc0301ee19dd8 16136 Audio/SE/superdamage.ogg
 307ee775d5ee6b3d0cb4ae49c4eda53e1d9c3acc 8080 Audio/SE/throw.ogg
 92e5337776335e4c00586e64a627788e66fb307b 13493 Audio/SE/whistle.ogg
-d491a8a2c8fe58f974178d3fcb28b9946cf152c8 89909 CHANGELOG.md
+675398334b88bcd8dcbe9fefcc9f85c26b4be4b8 90637 CHANGELOG.md
 a90df9173af903166d5dd393028faa96bca63deb 10707 Credits.txt
 7967a5432e745ce89c252788128efc799d8cd787 1574 Data/Actors.rxdata
 0f021a510dd577e0a88c1c82556e4ad9feab047e 32276 Data/Animations.rxdata
@@ -3406,14 +3406,14 @@ dee6de55a269bc79900f41c5c7c5de66081cf7a3 240857 Data/EditorScripts.rxdata
 3e62ba6d258bc19fc16370f283c930709a15ef2b 428 Data/Items.rxdata
 6ec8d986937cba90e5d03abf9bdc09f7dc79698d 43684 Data/KIF/MODDING.md
 ef274be56fa0a395d41f9d20c4627b84d49f9e46 4878 Data/KIF/MysteryGift_KIF.txt
-28be882f813958480e783b2ae2ecd515ea60f78a 87576 Data/KIF/changelog.txt
+67bd11e059533a7feb7730d8029865e6bca5cb01 88254 Data/KIF/changelog.txt
 413b744ee0239402b70786e0cf48cf902aa2fcaa 613525 Data/KIF/entrances.dat
 783e450ff7a98e577f3199267c443b992124b7cf 455844 Data/KIF/legacy_custom_sprites.dat
 ccdde561e5fc62b0b3ebd760916e6e29eb9c07f9 21721 Data/KIF/trainers_challenge.dat
 51ae8dc079aba6cb133e937aa8f37d8e131ec3b0 89121 Data/KIF/trainers_ext_classic.dat
 3a34ecaa72fdc1ac0a01632fd37e1e90137c8fa4 208629 Data/KIF/trainers_ext_expert.dat
 db4fedf795b60a9496c76d17deba35acaa8f6f17 124215 Data/KIF/trainers_ext_remix.dat
-cfcde69b7a847f82996c5d30337243ae65023a2f 17456 Data/KIF/update_notes.txt
+68f2aaf26cf9acdd7301c33cdf4eebccaa71aa9d 17746 Data/KIF/update_notes.txt
 9a527fb1c545d642d4a709d95452fbabcc853867 78297 Data/Map001.rxdata
 775d19da5c3949f878e650e7bbd242a6a300dfe4 5213 Data/Map002.rxdata
 c3b515ce84529786f64ff576c20ffc7be05d739d 17634 Data/Map003.rxdata
@@ -4231,7 +4231,7 @@ f8b11a50c909afb760ba230fbe797c6f6a952e5d 37334 Data/Scripts/006_Map renderer/001
 2b0468a2b92b5fed3f5beb2f8426beddf9c1d054 3715 Data/Scripts/006_Map renderer/003_AutotileExpander.rb
 a7e61c33a0369435bf66ac4e7f22b7d5f1160e36 8734 Data/Scripts/006_Map renderer/004_TileDrawingHelper.rb
 9983699a44e259cc13755826ffc5b75adb7760b9 3570 Data/Scripts/007_Objects and windows/001_RPG_Cache.rb
-8bcb66cf31192c5a3dc2c93b877328eee56d8598 25780 Data/Scripts/007_Objects and windows/002_MessageConfig.rb
+07cf32e0b76a434d7c5c2dede69774050ecd663f 25932 Data/Scripts/007_Objects and windows/002_MessageConfig.rb
 0bd0a6f013b6d3fd5301988aaf3ae6d189a492fb 16386 Data/Scripts/007_Objects and windows/003_Window.rb
 0188cd94ebb93ad6d078dbb6e26b2ccdf718c866 26816 Data/Scripts/007_Objects and windows/004_SpriteWindow.rb
 32a83a1daf09f56fa024a465e4f78456575ca038 37260 Data/Scripts/007_Objects and windows/005_SpriteWindow_text.rb
@@ -4328,7 +4328,7 @@ e367d610c3cf36b0dfe24b8a4327c7b0bcd511df 10024 Data/Scripts/011_Battle/005_Battl
 fb680856aeffcd8859744d60cdacc95653d8d5c4 33555 Data/Scripts/011_Battle/005_Battle scene/002_PokeBattle_SceneAnimations.rb
 389a0bbea4d47dec930e7b1f09ad9580f9488560 2305 Data/Scripts/011_Battle/005_Battle scene/003_PokeBattle_SceneConstants.rb
 c295874d82a0102f759fec864e4029f722c0e1e4 23663 Data/Scripts/011_Battle/005_Battle scene/004_PokeBattle_SceneElements.rb
-c26b28ad10069d93f718b92ce627e662e13103c2 19231 Data/Scripts/011_Battle/005_Battle scene/005_PokeBattle_SceneMenus.rb
+221ab997865fdb09b44d7ea3c4b822c793e63a6c 19318 Data/Scripts/011_Battle/005_Battle scene/005_PokeBattle_SceneMenus.rb
 602145f3e8759cb2f8723095011a97e898dff781 11886 Data/Scripts/011_Battle/005_Battle scene/006_PokeBattle_Scene.rb
 6c2416f6bd123fcf024802c029cc998797e34e63 10926 Data/Scripts/011_Battle/005_Battle scene/007_Scene_Initialize.rb
 22a7cf33b4027bf560194f84f58a23e3109031e9 18685 Data/Scripts/011_Battle/005_Battle scene/008_Scene_Commands.rb
@@ -4398,8 +4398,8 @@ cbe4a9cf0c26dfdf9176e0fcd4ef9d600cd66036 16111 Data/Scripts/016_UI/001_Non-inter
 bcfd518f013538f77b81c18328a9bc26e91c56a3 3240 Data/Scripts/016_UI/001_Non-interactive UI/Credits/CREDITS_KANTO.rb
 14b69ad812870e30f7e07105adc693f828ae2a94 10925 Data/Scripts/016_UI/001_UI_PauseMenu.rb
 f34b1df6d4fc40d56b17023684617e8385afd361 52045 Data/Scripts/016_UI/005_UI_Party.rb
-1cd5d1ed15439e6109f9f16f594b849864a6c7f7 54895 Data/Scripts/016_UI/006_UI_Summary.rb
-891ed5315ebdd2e302853fc99af43a42195389d9 26418 Data/Scripts/016_UI/007_UI_Bag.rb
+9890532f4dc647b7eb742dcee34c7bcee8baa63f 55173 Data/Scripts/016_UI/006_UI_Summary.rb
+2c0fd72c16578f0b66fe7e61cb42a363b7da849a 26514 Data/Scripts/016_UI/007_UI_Bag.rb
 047b68f40fe2b0595aeeffdf6230766cc005cfc4 11575 Data/Scripts/016_UI/009_UI_RegionMap.rb
 e812acb01b9d958fe59535df91f50c85b0cd93bb 5629 Data/Scripts/016_UI/010_UI_Phone.rb
 f55bc2e7552382a08c2316b1052886ec2482d2a7 4853 Data/Scripts/016_UI/011_UI_Jukebox.rb
@@ -4408,13 +4408,13 @@ ef3eb4d9eb5768f191d72b4c02f1e1112175a068 7026 Data/Scripts/016_UI/012_UI_Trainer
 444c485b5429cb3e7c4a08cd04407386dfbfb19e 4125 Data/Scripts/016_UI/014_UI_Save.rb
 05aec79ea10933e6354eaf2c7d25f3e0565ff056 18335 Data/Scripts/016_UI/015_UI_Options.rb
 e492acc141950fdd291dc8b475bbcb09d6669acf 10039 Data/Scripts/016_UI/016_UI_ReadyMenu.rb
-90bc3b6c3c49c8ec21addb67efaef1dd30b10816 11696 Data/Scripts/016_UI/018_UI_ItemStorage.rb
+6bb68abbe9aa2d87f6ef1db8ddb49adfcc679d1d 11728 Data/Scripts/016_UI/018_UI_ItemStorage.rb
 f99c6a8eeb88e84e4da4c4587085b76e944a035d 7729 Data/Scripts/016_UI/019_UI_PC.rb
-cd7bb52c0435510a8acd3f805606e70d7fa406e4 24315 Data/Scripts/016_UI/020_UI_PokeMart.rb
+309753d2cfa14e2a03cab6bd6047e412a53834df 24349 Data/Scripts/016_UI/020_UI_PokeMart.rb
 ee1d4c89e1d1e433ebfc8008e5f580d6e1c6fe55 8196 Data/Scripts/016_UI/021_UI_MoveRelearner.rb
 f6d2f69b5e12f833365d1bb4e6aa281bafdb558e 37765 Data/Scripts/016_UI/022_UI_PurifyChamber.rb
 ebf8d3b92b31800c0c1daa322ff7ccf003324746 19906 Data/Scripts/016_UI/023_UI_MysteryGift.rb
-dff64051f294afdc397da2be62a79a404cf67599 27505 Data/Scripts/016_UI/024_UI_TextEntry.rb
+6bb5f2fb7598e60f3b31ab8e41b74be05ef5ab75 27606 Data/Scripts/016_UI/024_UI_TextEntry.rb
 0156ffd7ca7e29df2e9076c4268ffb518e663513 13631 Data/Scripts/016_UI/025_MultiSelectOptionsMenu.rb
 4bfd71e341beb8c0f1ac24e8747835973e110f86 8105 Data/Scripts/016_UI/PokeNav/008_UI_Pokegear.rb
 ffadff84e4affaf9c96594dfe2f3abd89ef4d645 29069 Data/Scripts/016_UI/Pokedex/002_UI_PokedexSearch.rb
@@ -4422,7 +4422,7 @@ ffadff84e4affaf9c96594dfe2f3abd89ef4d645 29069 Data/Scripts/016_UI/Pokedex/002_U
 d0ef2aaaea6d72c1983c33f7d262c9d9878b5ff3 19415 Data/Scripts/016_UI/Pokedex/003_UI_Pokedex_Main.rb
 f9114b27089bf31d48d9a61be60f3e11035bbf48 29340 Data/Scripts/016_UI/Pokedex/004_UI_Pokedex_Entry.rb
 6ee66c3f5157558a83bc2f1b6ebd9af45f599a2d 6845 Data/Scripts/016_UI/Pokedex/PokedexTextEntry.rb
-800d3c8307f4ca144df24390358316e0e24b7aba 30755 Data/Scripts/016_UI/PokemonStorage/PokemonStorageScene.rb
+b23a833c11d1f313f2f7426cfcf982da889e8ef3 30799 Data/Scripts/016_UI/PokemonStorage/PokemonStorageScene.rb
 5e7679c27affb9358d8c216adfd0036a08f9f243 26476 Data/Scripts/016_UI/PokemonStorage/PokemonStorageScreen.rb
 a779fb6aa6182c132a8d3642932d2096a5deb5a4 5164 Data/Scripts/016_UI/PokemonStorage/PokemonStorageScreen_Fusing.rb
 30ca3166f18fe8b148879c3655e5885968d38933 5539 Data/Scripts/016_UI/PokemonStorage/UI/PokemonBoxArrow.rb
@@ -4507,7 +4507,7 @@ ecc61d905271627e9d1ba2a3155e525a614d226f 9404 Data/Scripts/050_Outfits/UI/Charac
 c99096d0ed20cabc8a5f8d2c0febfca8d54f0ebb 5561 Data/Scripts/050_Outfits/UI/PokemonHatScreenPresenter.rb
 68a504cdccbddc7738cd32225f556ec57fac8d1a 3709 Data/Scripts/050_Outfits/UI/PokemonHatScreenView.rb
 78d1b0d6de62f0e289360c5a1df11cdfa2d88cb6 2006 Data/Scripts/050_Outfits/UI/TrainerClothesPreview.rb
-a4867aea51cd54977745a2c717f9b86f8246c4e3 3843 Data/Scripts/050_Outfits/UI/clothesShop/0_OutfitsMartAdapter.rb
+180ee4f95efa8063efe17d1a4c651b48ca287a07 3891 Data/Scripts/050_Outfits/UI/clothesShop/0_OutfitsMartAdapter.rb
 36e5b832391fadb6feaed1dc673f99df4887c8c0 2587 Data/Scripts/050_Outfits/UI/clothesShop/ClothesMartAdapter.rb
 73d6ce1fdcd2724adcbc424273b5eb566b5e01e4 4443 Data/Scripts/050_Outfits/UI/clothesShop/ClothesShop.rb
 e12ba1d45d6bdc726275de7e4385ec50762a8e30 4524 Data/Scripts/050_Outfits/UI/clothesShop/ClothesShopPresenter.rb
@@ -4553,7 +4553,7 @@ d7fafc318792890e24aa4a5a6623a9088bf65aba 25188 Data/Scripts/052_InfiniteFusion/F
 29945fe98a1e6b07e3e06e1f99ffae4de688d6ff 10726 Data/Scripts/052_InfiniteFusion/Fusion/Menus/DoublePreviewScreen.rb
 d555ab7ec6fb7022e0efb62dcf13032297f018c9 1174 Data/Scripts/052_InfiniteFusion/Fusion/Menus/FusionAnim.rb
 c32a8e1863531a9280a31405fb8406fab11ef997 3868 Data/Scripts/052_InfiniteFusion/Fusion/Menus/FusionMenu.rb
-a43ec81caab5a707e2caa599f4521bfcff0c65c4 20261 Data/Scripts/052_InfiniteFusion/Fusion/Menus/FusionMovesMenu.rb
+076a1ad8ad9277eae9160d47c3c3a0fef94229c7 20866 Data/Scripts/052_InfiniteFusion/Fusion/Menus/FusionMovesMenu.rb
 62beb9dc295538a2ddaca51745ced3e197ad91f5 1225 Data/Scripts/052_InfiniteFusion/Fusion/Menus/FusionPreviewScreen.rb
 f2a67c779b5df0e75a3786ed4e8d2dc7d52dcb45 1323 Data/Scripts/052_InfiniteFusion/Fusion/Sprites/001_PifSpriteBitmapCache.rb
 319a79750ad7f66a4491260781f70b2228c32baa 3055 Data/Scripts/052_InfiniteFusion/Fusion/Sprites/002_PIFSpriteExtracter.rb
@@ -4568,7 +4568,7 @@ de161e85ffc5acf506892724d86365903f664cda 2484 Data/Scripts/052_InfiniteFusion/Fu
 090ca5525d51898ee879a34e9f1a9089acd55d4c 1285 Data/Scripts/052_InfiniteFusion/Gameplay/0_Utilities/FusionUtils.rb
 72781be97970f848d2d0caddc324935d232b62e4 2563 Data/Scripts/052_InfiniteFusion/Gameplay/0_Utilities/GraphicsUtils.rb
 278d0c1e71c6af677e98e73958b266e25c16b915 3212 Data/Scripts/052_InfiniteFusion/Gameplay/0_Utilities/ItemUtils.rb
-44140f33d81ccb1ece049d6ea6fb4df407984477 13214 Data/Scripts/052_InfiniteFusion/Gameplay/0_Utilities/MenuUtils.rb
+309e7ecfeb51b9153329965a89dcc649eb6e0a77 13448 Data/Scripts/052_InfiniteFusion/Gameplay/0_Utilities/MenuUtils.rb
 91233db5c7562e6fd5d97e6d9d026c657865ae6d 8563 Data/Scripts/052_InfiniteFusion/Gameplay/0_Utilities/OutfitUtils.rb
 0b3cc5925d2bc94a5b9d64fb86b0e16ff2ebcab7 12193 Data/Scripts/052_InfiniteFusion/Gameplay/0_Utilities/PokemonUtils.rb
 808c3020d74a1d49f8030c9b32e5d0525278db23 8594 Data/Scripts/052_InfiniteFusion/Gameplay/0_Utilities/RepairUtils.rb
@@ -4617,7 +4617,7 @@ cfca2dfdf494270a372b525c00de378a0f88830d 18798 Data/Scripts/052_InfiniteFusion/G
 b3bbb9f994c1f96a3dfed2fe5c73d50b51bf0bde 2914 Data/Scripts/052_InfiniteFusion/Gameplay/Quests/QuestRewards.rb
 1ce949fdc8cb2d993d919c7276fb7a984bc44bd3 2590 Data/Scripts/052_InfiniteFusion/Gameplay/Quests/QuestUtils.rb
 f94252cac35ce1087e937bed9bb3cc06ba3d828b 33884 Data/Scripts/052_InfiniteFusion/Gameplay/Quests/Quests.rb
-4b0b5be82eac40c48be57b6ff22c56aa6441d569 26054 Data/Scripts/052_InfiniteFusion/Gameplay/Quests/QuestsLogUI.rb
+e3eb3b66bb43adc979d30e23160e68bbde963bbb 26086 Data/Scripts/052_InfiniteFusion/Gameplay/Quests/QuestsLogUI.rb
 8c2bec3a075197daf743ddc69a54e01382386c72 3050 Data/Scripts/052_InfiniteFusion/Gameplay/Quests/RegiPuzzles/RegiPuzzles.rb
 2b4acee5d9ace64546350f6fcff4e32812becae5 15776 Data/Scripts/052_InfiniteFusion/Gameplay/Quests/TRQuests.rb
 8f278de739d601422f9f350a1b6fdfff7d8903bd 13790 Data/Scripts/052_InfiniteFusion/Gameplay/WonderTrade/WonderTrade_names.rb
@@ -4871,7 +4871,7 @@ d314ccc283a8ec5cb4b38b5166069f5c54fc2f97 24028 Data/Scripts/990_KIF/000_Core/017
 b39d0a496ed3588fde4bc6f1a2512945696215ea 4673 Data/Scripts/990_KIF/000_Core/019_KIF_AbilityText.rb
 7829070c260e9bade50bcface71ea2d852f5cead 4741 Data/Scripts/990_KIF/000_CrashLog.rb
 08d1a85457b2de28c02225d981e68d513e339585 5883 Data/Scripts/990_KIF/000_Paths.rb
-d4f1ff0c5f71f67a68635be291ac33320c48cee4 1641 Data/Scripts/990_KIF/000_README.rb
+fe00b0dba9cb7695a9c860ee3f6d71d4c9452ba1 1641 Data/Scripts/990_KIF/000_README.rb
 d00182ed882a1c5dd20537ac010a065b2f09a9ca 5328 Data/Scripts/990_KIF/F-BATTLE-01_BattleFormat/BattleFormat.rb
 0d98c2eefb4553d71c6f79ae75fa0322d53a95c7 5359 Data/Scripts/990_KIF/F-BATTLE-02_AutoBattle/AutoBattle.rb
 20746c28ac5125f920561939f885d1f5e10b23ee 13689 Data/Scripts/990_KIF/F-BATTLE-02_AutoBattle/AutoBattleChoices.rb
@@ -5026,7 +5026,7 @@ db4e262663cf0db8f63d54251e4bf3c31463f79a 1225 Data/Scripts/990_KIF/SCOPE-02_PIFF
 6072554b88d375a8ac0a7ec894868129f7e0f724 1901 Data/Scripts/990_KIF/SCOPE-02_PIFFixes/OptionScreens.rb
 1e5819470b277d29dc6fd7b173e0dec1e14d8a54 2009 Data/Scripts/990_KIF/SCOPE-02_PIFFixes/OverworldOneLiners.rb
 db4a6b371772d463ba01d9aba21ebdfcafff4fd6 1422 Data/Scripts/990_KIF/SCOPE-02_PIFFixes/PCBoxSlotLeak.rb
-cc8d22e7dc18309b1c75273ca8c138578b061a66 4759 Data/Scripts/990_KIF/SCOPE-02_PIFFixes/PCDexFixes.rb
+19834261835de32138396fa3b00e137b593af388 4957 Data/Scripts/990_KIF/SCOPE-02_PIFFixes/PCDexFixes.rb
 f0a0ad031dd50a9b3448ab14d006507b1414d932 677 Data/Scripts/990_KIF/SCOPE-02_PIFFixes/PathCase.rb
 f9dba6b59e5f3a8fff0a95116983efa449f2bcff 2346 Data/Scripts/990_KIF/SCOPE-02_PIFFixes/PayDay.rb
 d6ddad032986b57c683050fcf603e2cb7ca56b8d 3770 Data/Scripts/990_KIF/SCOPE-02_PIFFixes/PokedexRows.rb
@@ -5062,7 +5062,7 @@ a48d5808cecafc5da8fa46af7749ac4e3abf3ea9 949 Data/Scripts/990_KIF/SCOPE-02_PIFFi
 69bfe58a73474a6c988a2d30470c5284d2e5c5aa 1398 Data/Scripts/990_KIF/ZZ_Extras/C-AP-01_Archipelago/Traps_PPDrain.rb
 d0a532f36f7a828481e51532e8475204120adbbe 9724 Data/Scripts/990_KIF/ZZ_Extras/C-AP-01_Archipelago/Traps_PartyLock.rb
 b7fc6fb1d9407747d12a793a0c485d6c9f523b95 3306 Data/Scripts/990_KIF/ZZ_Extras/C-AP-01_Archipelago/Traps_Warp.rb
-24df793a9c7ccf134fe98e4bb5a6c4f51ab7cb87 17719 Data/Scripts/990_KIF/ZZ_Extras/C-BATTLE-01_Effectiveness/Effectiveness.rb
+84ec1f5bfbb48e3c6902db9a6642184f5de26873 17739 Data/Scripts/990_KIF/ZZ_Extras/C-BATTLE-01_Effectiveness/Effectiveness.rb
 79753dcf89890d8010f7ac113260eb7f88a978bc 4184 Data/Scripts/990_KIF/ZZ_Extras/C-BATTLE-02_TrainerRolls/TrainerRolls.rb
 2d3d0ae58c5da8c0b5926c8ea390224097951a4b 45811 Data/Scripts/990_KIF/ZZ_Extras/C-BATTLE-03_BattleInfo/BattleInfo.rb
 6fb38fc5f53040d304c478a6a8c13ff0953a4851 8149 Data/Scripts/990_KIF/ZZ_Extras/C-BATTLE-03_BattleInfo/BattleLog.rb
@@ -5121,7 +5121,7 @@ b08878500ea8258defac7118077f3691308b1a7f 11898 Data/Scripts/990_KIF/ZZ_Extras/C-
 1a704d48e51353a1b4b763c2b4e6b3a850e8c174 32162 Data/System.rxdata
 57538e4e549df4eb8e9369a6883fece2ecff805c 410124 Data/Tilesets.rxdata
 94c39352b0edb225fa90de0ca64fe19c8a5fdae3 345 Data/Troops.rxdata
-6f59f7674371ca437780af9045e74b0d9db86870 6 Data/VERSION
+8fe1046e01fc8e40519bb5ca5b5fb1118167071a 6 Data/VERSION
 d9bd3526099d335d192e97c503f107f02c8aa2ea 245 Data/Weapons.rxdata
 88cb261de46afa991fb60f0251319dcc0a4b73f5 21823 Data/abilities.dat
 6db551d2203ffcddbf4b6d82646a77b13e790887 11962 Data/berry_data.dat

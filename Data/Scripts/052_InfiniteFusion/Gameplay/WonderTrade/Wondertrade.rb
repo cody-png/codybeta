@@ -78,6 +78,7 @@ def pbWonderTrade(lvl, except = [], except2 = [], premiumWonderTrade = true)
     luck = rand(5) + 1
     rarecap = (rand(155 + poke.level) / (1 + rand(5))) / luck
     bonus = 0
+    tries = 0
     while (species == 0) # Loop Start
       bonus += 5 #+ de chance de pogner un bon poke a chaque loop (permet d'eviter infinite loop)
 
@@ -87,6 +88,9 @@ def pbWonderTrade(lvl, except = [], except2 = [], premiumWonderTrade = true)
       #species=0 if lvl < pbGetMinimumLevel(species)# && pbGetPreviousForm(species) != species # && pbGetPreviousForm(species)!=species
       # Redo the loop if the species is an exception.
       species = 0 if checkifBlacklisted(species, except2) && !ignoreExcept #except2.include?(species)
+      # KIF: never a Pokémon on the Unobtainable list (after 5000 tries the trade refuses it instead of looping on)
+      tries += 1
+      species = 0 if species > 0 && tries < 5000 && defined?(KIF::Unobtainable) && KIF::Unobtainable.blocked?(species)
       #Redo loop if above BST
       bstLimit = chosenBST + bonus# + $game_variables[120]
       if !premiumWonderTrade
@@ -123,7 +127,7 @@ def pbWonderTrade(lvl, except = [], except2 = [], premiumWonderTrade = true)
     echoln newpoke
 
     #lower level by 1 to prevent abuse
-    if poke.level > 25
+    if newpoke && poke.level > 25   # KIF: nil when the trade was refused
       newpoke.level = poke.level - 1
     end
   else

@@ -11,10 +11,15 @@
 #   * gift and traded Pokémon of one are refused
 # Fusions: unobtainable when either part is (any of a triple fusion's three).
 # Fusing two obtainable Pokémon always gives an obtainable one.
+# Only the player's party is held back from evolving: trainers' Pokémon
+# (rematch teams) still evolve into listed ones.
 # Not covered: the player's first Pokémon (the starter) is never refused, so
 # the story can start; Day-Care Eggs are still given (they don't hatch);
-# Pokémon added without a message (Mystery Gift, the PC Porygon, unfusing and
-# Day-Care withdrawals), PC imports and multiplayer trades.
+# Pokémon added without a message (Mystery Gift, the PC Porygon, Day-Care
+# withdrawals), PC imports and multiplayer trades; the Bug-Catching Contest
+# throws the ball (the catch is refused when the contest ends). Unfusing never
+# refuses a half. A refused gift shows PIF's "obtained" line first, and the
+# event still counts it as given (Nuzlocke's area, the Pokédex "seen").
 #
 # Always on (no module): an empty list changes nothing. The list is in the
 # save ($PokemonGlobal.kif_unobtainable). Settings > Challenges >
@@ -111,7 +116,7 @@ module KIF
     # Gifts and trades: the first Pokémon is never refused (the story needs it)
     def self.refuse?(pkmn)
       return false unless active? && $Trainer
-      return false if $Trainer.party.empty?
+      return false if $Trainer.party.empty? || @unfusing
       return blocked?(pkmn)
     end
 
@@ -127,6 +132,15 @@ module KIF
         t.eachAlly { |b| t = b; break }
       end
       return (t && !t.fainted?) ? t : nil
+    rescue => e   # a battle-like object (co-op mirror) without these
+      KIF.log("Unobtainable ball target unknown: #{e.class}: #{e.message}")
+      return nil
+    end
+
+    # only the player's party is held back: trainers' Pokémon (rematch teams) still evolve
+    def self.filters?(pkmn)
+      return false if raw || !active? || !$Trainer
+      return $Trainer.party.any? { |p| p.equal?(pkmn) }
     end
 
     def self.catch_refusal(pkmn)
@@ -318,7 +332,7 @@ class Pokemon
 
   # an unobtainable target is skipped, so a branched line keeps its others
   def check_evolution_internal(*args, &block)
-    return kif_unob_check_evolution_internal(*args, &block) if !block || KIF::Unobtainable.raw || !KIF::Unobtainable.active?
+    return kif_unob_check_evolution_internal(*args, &block) if !block || !KIF::Unobtainable.filters?(self)
     return kif_unob_check_evolution_internal(*args) { |*a|
       r = block.call(*a)
       (r && KIF::Unobtainable.blocked?(r)) ? nil : r
@@ -331,7 +345,7 @@ alias kif_unob_getEvolvedSpecies getEvolvedSpecies unless defined?(kif_unob_getE
 
 def getEvolvedSpecies(pokemon, *args)
   ret = kif_unob_getEvolvedSpecies(pokemon, *args)
-  return ret if KIF::Unobtainable.raw || !KIF::Unobtainable.active? || !ret.is_a?(Array)
+  return ret if !KIF::Unobtainable.filters?(pokemon) || !ret.is_a?(Array)
   return ret.reject { |e| KIF::Unobtainable.blocked?(e.is_a?(Array) ? e[0] : e) }
 end
 
@@ -416,6 +430,19 @@ class PokeBattle_Scene
       return cmd unless msg
       pbDisplayMessage(msg)
     end
+  end
+end
+
+# Unfusing on Pinkan Island adds a half with pbAddPokemon: the player's own, never refused
+alias kif_unob_pbUnfuse pbUnfuse unless defined?(kif_unob_pbUnfuse)
+
+def pbUnfuse(pokemon, scene, *args)
+  was = KIF::Unobtainable.instance_variable_get(:@unfusing)
+  KIF::Unobtainable.instance_variable_set(:@unfusing, true)
+  begin
+    return kif_unob_pbUnfuse(pokemon, scene, *args)
+  ensure
+    KIF::Unobtainable.instance_variable_set(:@unfusing, was)
   end
 end
 

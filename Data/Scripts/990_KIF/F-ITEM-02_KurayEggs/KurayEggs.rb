@@ -180,8 +180,11 @@ module KIF
     def self.pick(list)
       return nil if list.nil? || list.empty?
       if defined?(KIF::Unobtainable) && KIF::Unobtainable.active?   # F-POKE-09: never an unobtainable one
-        ok = list.reject { |e| KIF::Unobtainable.blocked?(e[0]) }
-        list = ok unless ok.empty?
+        list = list.reject { |e| KIF::Unobtainable.blocked?(e[0]) }
+        if list.empty?   # every one is unobtainable: use fails, the egg is kept
+          pbMessage(_INTL("Every Pokémon this egg could hold is on the Unobtainable list."))
+          raise ArgumentError, "every K-Egg pick is unobtainable"
+        end
       end
       return list[rand(list.size)][0] if $PokemonSystem.kurayeggs_rarity.to_i == 1
       total = list.inject(0) { |sum, e| sum + e[1] }

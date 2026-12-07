@@ -23,6 +23,10 @@ class FusionMovesOptionsScene < PokemonOption_Scene
 
     @counterBaseColor = pbColor(:LIGHT_TEXT_MAIN_COLOR)
     @counterShadowColor = pbColor(:LIGHT_TEXT_SHADOW_COLOR)
+    unless darkModeArt?("Graphics/Pictures/Fusion/movesOverlay")
+      @counterBaseColor = MessageConfig::PANEL_TEXT_MAIN_COLOR
+      @counterShadowColor = MessageConfig::PANEL_TEXT_SHADOW_COLOR
+    end
     @counterFullBaseColor = pbColor(:GREEN)
     @counterFullShadowColor = pbColor(:DARKGREEN)
 
@@ -137,6 +141,10 @@ class FusionMovesOptionsScene < PokemonOption_Scene
 
     value_base_color = Color.new(248, 248, 248)
     value_shadow_color = Color.new(104, 104, 104)
+    unless darkModeArt?("Graphics/Pictures/Fusion/movesOverlay")
+      value_base_color = MessageConfig::PANEL_TEXT_MAIN_COLOR
+      value_shadow_color = MessageConfig::PANEL_TEXT_SHADOW_COLOR
+    end
 
     @sprites["title"].text = _INTL("{1}", move.name)
 
@@ -186,6 +194,10 @@ class FusionMovesOptionsScene < PokemonOption_Scene
 
     value_base_color = Color.new(248, 248, 248)
     value_shadow_color = Color.new(104, 104, 104)
+    unless darkModeArt?("Graphics/Pictures/Fusion/statsOverlay")
+      value_base_color = MessageConfig::PANEL_TEXT_MAIN_COLOR
+      value_shadow_color = MessageConfig::PANEL_TEXT_SHADOW_COLOR
+    end
 
     @sprites["title"].text = ""
 
@@ -194,13 +206,13 @@ class FusionMovesOptionsScene < PokemonOption_Scene
 
     textpos = [
       [_INTL("HP"), 20, start_y, 0, label_base_color, label_shadow_color],
-      [_INTL("{1}", @fused_pokemon.totalhp), 158, start_y, 0, label_base_color, label_shadow_color],
+      [_INTL("{1}", @fused_pokemon.totalhp), 158, start_y, 0, value_base_color, value_shadow_color],
 
       [_INTL("Attack"), 20, start_y + (gap_height * 1), 0, label_base_color, label_shadow_color],
-      [_INTL("{1}", @fused_pokemon.attack), 158, start_y + (gap_height * 1), 0, label_base_color, label_shadow_color],
+      [_INTL("{1}", @fused_pokemon.attack), 158, start_y + (gap_height * 1), 0, value_base_color, value_shadow_color],
 
       [_INTL("Defense"), 20, start_y + (gap_height * 2), 0, label_base_color, label_shadow_color],
-      [_INTL("{1}", @fused_pokemon.defense), 158, start_y + (gap_height * 2), 0, label_base_color, label_shadow_color],
+      [_INTL("{1}", @fused_pokemon.defense), 158, start_y + (gap_height * 2), 0, value_base_color, value_shadow_color],
 
       [_INTL("Sp. Attack"), 20, start_y + (gap_height * 3), 0, label_base_color, label_shadow_color],
       [_INTL("{1}", @fused_pokemon.spatk), 158, start_y + (gap_height * 3), 0, value_base_color, value_shadow_color],

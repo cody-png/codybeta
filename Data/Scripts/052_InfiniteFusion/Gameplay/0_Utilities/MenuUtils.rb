@@ -420,3 +420,9 @@ end
 def isDarkMode
   return $Trainer&.pokenav&.darkMode
 end
+
+# Light text only where this install ships the screen's dark picture: most
+# screens have no "_dark" art, so their panels stay light in Dark Mode.
+def darkModeArt?(path)
+  return !!(isDarkMode && pbResolveBitmap(path + "_dark"))
+end

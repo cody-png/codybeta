@@ -1,3 +1,12 @@
+KIF 2.0.23
+OVERVIEW
+- Text on light panels is dark again with Dark Mode on: Summary, Bag, Mart, Kuray Shop, outfit shops, PC, item storage, naming screen and the battle Fight menu.
+- Fixed white text on light backgrounds in the Pokedex sprite credit, fusion moves and stats, and the Quest Log.
+FULL NOTES
+- Text on light panels is dark again with Dark Mode on: Summary, Bag, Mart, Kuray Shop, outfit shops, PC, item storage, naming screen and the battle Fight menu.
+- Fixed white text on light backgrounds in the Pokedex sprite credit, fusion moves and stats, and the Quest Log.
+- Dark Mode only uses light text on screens that have their own dark background picture.
+
 KIF 2.0.22
 OVERVIEW
 - New: Unobtainable Pokemon list (Options > Challenges > Unobtainable Pokemon, also on the Randomizer Exclusions page): listed Pokemon can not be caught, hatched, received or evolved into.

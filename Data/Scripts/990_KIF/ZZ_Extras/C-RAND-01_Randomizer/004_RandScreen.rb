@@ -307,7 +307,7 @@ module KIF
                         _INTL("{1}: ban / unban   {2}/{3}: page   {4}: clear all", KIF::Keys.name(Input::USE), KIF::Keys.name(Input::JUMPUP), KIF::Keys.name(Input::JUMPDOWN), KIF::Keys.name(Input::ACTION)))
         end + [DynButton.new(proc { _INTL("Unobtainable Pokémon ({1})", KIF::Unobtainable.list.length) },
                              proc { KIF::Unobtainable.menu },
-                             _INTL("Still in the shuffle, but you can't catch, hatch, receive or evolve into them. Fill by base stat total, save or load lists."))]
+                             _INTL("Still in the shuffle, but you can't catch, hatch, get or evolve into them."))]
       }
     end
 

@@ -212,6 +212,9 @@ module KIF
       rows = proc { entries.map { |id, name| list.include?(id) ? "#{name}  [#{tag}]" : name } }
       vp = Viewport.new(0, 0, Graphics.width, Graphics.height)
       vp.z = 999999
+      bg = Sprite.new(vp)   # an opaque backdrop: the windows let the page behind show through
+      bg.bitmap = Bitmap.new(Graphics.width, Graphics.height)
+      bg.bitmap.fill_rect(0, 0, Graphics.width, Graphics.height, Color.new(0, 0, 0))
       head = Window_UnformattedTextPokemon.newWithSize(label, 0, 0, Settings::SCREEN_WIDTH, 64, vp)
       win = Window_CommandPokemon.newWithSize(rows.call, 0, 64, Settings::SCREEN_WIDTH, Graphics.height - 64, vp)
       win.index = 0
@@ -242,6 +245,8 @@ module KIF
       end
       win.dispose
       head.dispose
+      bg.bitmap.dispose
+      bg.dispose
       vp.dispose
       # the screen behind reads the same frame's Back press otherwise
       Graphics.update
@@ -249,8 +254,8 @@ module KIF
     end
 
     def self.edit_list
-      picker(_INTL("Unobtainable Pokémon. {1}: add / remove  {2}/{3}: page  {4}: clear all",
-                   KIF::Keys.name(Input::USE), KIF::Keys.name(Input::JUMPUP), KIF::Keys.name(Input::JUMPDOWN), KIF::Keys.name(Input::ACTION)),
+      picker(_INTL("Unobtainable: {1} add/remove, {2}/{3} page",
+                   KIF::Keys.name(Input::USE), KIF::Keys.name(Input::JUMPUP), KIF::Keys.name(Input::JUMPDOWN)),
              species_entries, list, _INTL("unobtainable"))
     end
 
@@ -277,7 +282,7 @@ module KIF
     def self.menu
       loop do
         cmds = [_INTL("Edit list"), _INTL("Fill by base stat total"), _INTL("Save lists"), _INTL("Load lists"), _INTL("Done")]
-        i = pbMessage(_INTL("Unobtainable Pokémon: {1}. They still appear in the wild and on trainers, but can't be caught, hatched, received or evolved into.", list.length),
+        i = pbMessage(_INTL("Unobtainable: {1} Pokémon. No catching, hatching, getting or evolving into them.", list.length),
                       cmds, cmds.length)
         case i
         when 0 then edit_list

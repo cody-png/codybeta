@@ -51,7 +51,7 @@ module KIF
                     "Import Sprite on Import"]],
         ["Export", ["Delete on Export", "Export Sprite on Export"]]]],
       [:challenges, "Challenges", [160, 80, 180], [
-        ["Rules", ["Level caps", "No reviving", "No heals (battles)", "No heals (overworld)"]],
+        ["Rules", ["Level caps", "No reviving", "No heals (battles)", "No heals (overworld)", "Unobtainable Pokémon"]],
         ["KIF challenges", ["Metronome Madness", "Letdown", "Letdown Player Only", "Berserker"]],
         ["Nuzlocke", ["Nuzlocke", "Fainted Pokémon", "Nuzlocke whiteout", "Dupes clause", "Shiny clause", "Gift Pokémon", "Kuray Shop", "Safari Zone", "Nuzlocke Graveyard"]],
         ["Soul Link", ["Soul Link", "Link mode", "Soul Link type rule", "Soul Link party rule"]]]],

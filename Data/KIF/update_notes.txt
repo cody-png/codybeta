@@ -1,3 +1,7 @@
+KIF 2.0.22
+- New: Unobtainable Pokemon list (Options > Challenges > Unobtainable Pokemon, also on the Randomizer Exclusions page): listed Pokemon can not be caught, hatched, received or evolved into.
+- The list can be filled by base stat total (580+, 501+ or any number) and saved to or loaded from a file shared by all saves.
+
 KIF 2.0.21
 - New: the Battle Info log shows the damage of every hit (HP and percent), including hits that knock out.
 - With Big Icons on, EBDX's double-battle target buttons show the full sprite, the same as the PC.

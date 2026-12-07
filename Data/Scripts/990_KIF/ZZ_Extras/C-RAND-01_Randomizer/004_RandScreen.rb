@@ -300,12 +300,14 @@ module KIF
     end
 
     def self.page_exclusions
-      open_page(_INTL("Randomizer: Exclusions"), _INTL("Pokémon, moves and abilities the randomizer never picks."), nil) {
+      open_page(_INTL("Randomizer: Exclusions"), _INTL("Pokémon, moves and abilities the randomizer never picks, and Pokémon you can't get."), nil) {
         [[:pokemon, _INTL("Banned Pokémon")], [:moves, _INTL("Banned moves")], [:abilities, _INTL("Banned abilities")]].map do |kind, label|
           DynButton.new(proc { KIF::Rand.mark(:"__ban_#{kind}", "#{label} (#{KIF::Rand.bans(kind).length})") },
                         proc { KIF::Rand.ban_picker(kind, label) },
                         _INTL("{1}: ban / unban   {2}/{3}: page   {4}: clear all", KIF::Keys.name(Input::USE), KIF::Keys.name(Input::JUMPUP), KIF::Keys.name(Input::JUMPDOWN), KIF::Keys.name(Input::ACTION)))
-        end
+        end + [DynButton.new(proc { _INTL("Unobtainable Pokémon ({1})", KIF::Unobtainable.list.length) },
+                             proc { KIF::Unobtainable.menu },
+                             _INTL("Still in the shuffle, but you can't catch, hatch, get or evolve into them."))]
       }
     end
 
@@ -319,45 +321,10 @@ module KIF
       end
     end
 
-    # A: ban/unban, L/R: page, Z (Action): clear all, B: back
+    # A: ban/unban, L/R: page, Z (Action): clear all, B: back (the list screen
+    # is F-POKE-09's, which is always on)
     def self.ban_picker(kind, label)
-      entries = ban_entries(kind)
-      list = bans(kind)
-      rows = proc { entries.map { |id, name| list.include?(id) ? "#{name}  [banned]" : name } }
-      vp = Viewport.new(0, 0, Graphics.width, Graphics.height)
-      vp.z = 999999
-      head = Window_UnformattedTextPokemon.newWithSize(label, 0, 0, Settings::SCREEN_WIDTH, 64, vp)
-      win = Window_CommandPokemon.newWithSize(rows.call, 0, 64, Settings::SCREEN_WIDTH, Graphics.height - 64, vp)
-      win.index = 0
-      loop do
-        Graphics.update
-        Input.update
-        win.update
-        if Input.trigger?(Input::USE)
-          id = entries[win.index][0]
-          list.include?(id) ? list.delete(id) : list << id
-          pbPlayDecisionSE
-          i = win.index
-          win.commands = rows.call
-          win.index = i
-        elsif Input.trigger?(Input::ACTION)
-          if !list.empty? && pbConfirmMessage(_INTL("Unban everything in this list?"))
-            list.clear
-            win.commands = rows.call
-          end
-        elsif Input.repeat?(Input::JUMPUP)
-          win.index = [win.index - 10, 0].max
-        elsif Input.repeat?(Input::JUMPDOWN)
-          win.index = [win.index + 10, entries.length - 1].min
-        elsif Input.trigger?(Input::BACK)
-          pbPlayCancelSE
-          break
-        end
-      end
-      win.dispose
-      head.dispose
-      vp.dispose
-      eat_input
+      KIF::Unobtainable.picker(label, ban_entries(kind), bans(kind), _INTL("banned"))
     end
 
     # The page behind checks the same frame's Back press; one more input update

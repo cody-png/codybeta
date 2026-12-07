@@ -227,6 +227,7 @@ Self-Battles use copies: nothing gains Exp, no money changes hands, and your tea
 
 All options in this menu are per-save.
 
+- **Unobtainable Pokémon** - a list of Pokémon you can never get on this save, randomized or not (also on the Randomizer's Exclusions page). Listed Pokémon can't be caught (the ball is refused and kept), hatched, received as gifts or in-game trades, or evolved into (the evolution stops with a message and the item is kept; other branches still work). A fusion counts as listed if any part is. *Fill by base stat total* lists everything at 580+, 501+ or a number you pick; *Save lists* / *Load lists* write `KIF_exclusion_lists.txt` in the save folder (with the randomizer's three banned lists) so other saves can load it. Your starter is never refused.
 - **Metronome Madness** - Off / Normal / Hard *(Off)*. Normal: every Pokémon can only use Metronome. Hard: only yours.
 - **Letdown** - Off / 1% / 5% / 10% / 25% / 50% *(Off)*. The chance that a Pokémon uses Splash instead of its chosen move.
 - **Letdown Player Only** - Off / On *(Off)*. Letdown only affects your Pokémon.

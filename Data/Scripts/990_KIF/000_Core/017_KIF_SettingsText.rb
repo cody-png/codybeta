@@ -359,6 +359,8 @@ module KIF
         "Opponents' stats rise by 1 every 2 turns.",
         "Opponents' stats rise by 1 every turn.",
         "Opponents' stats rise by 2 every turn."],
+      "Unobtainable Pokémon" =>
+        "Pokémon you can't catch, hatch, receive or evolve into. They still appear in the wild and on trainers. Fill by base stat total for tier runs.",
       # Game
       "Speed-up type" => [
         "Hold {X} to play at full speed (set below).",

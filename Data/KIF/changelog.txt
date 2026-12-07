@@ -1,3 +1,13 @@
+KIF 2.0.22
+OVERVIEW
+- New: Unobtainable Pokemon list (Options > Challenges > Unobtainable Pokemon, also on the Randomizer Exclusions page): listed Pokemon can not be caught, hatched, received or evolved into.
+- The list can be filled by base stat total (580+, 501+ or any number) and saved to or loaded from a file shared by all saves.
+FULL NOTES
+- New: Unobtainable Pokemon list (Options > Challenges > Unobtainable Pokemon, also on the Randomizer Exclusions page): listed Pokemon can not be caught, hatched, received or evolved into.
+- The list can be filled by base stat total (580+, 501+ or any number) and saved to or loaded from a file shared by all saves.
+- A fusion counts as listed if any of its parts is. Thrown balls are kept, evolution items are kept, and Wonder Trade picks again instead of giving a listed Pokemon.
+- Not covered: the starter, Mystery Gift and a few gifts given without a message; Day-Care Eggs of a listed Pokemon are given but do not hatch.
+
 KIF 2.0.21
 OVERVIEW
 - New: the Battle Info log shows the damage of every hit (HP and percent), including hits that knock out.

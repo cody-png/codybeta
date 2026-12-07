@@ -830,7 +830,7 @@ class Questlog
     pbDrawOutlineText(@main, 188, 54, 512, 384, quest.name,
                       Color.new(255, 172, 115), Color.new(0, 0, 0))
     drawTextExMulti(@main, 188, 84, 318, 8, quest.desc.gsub(/\\n/, "\n"),
-                    Color.new(255, 255, 255), Color.new(0, 0, 0))
+                    MessageConfig::PANEL_TEXT_MAIN_COLOR, MessageConfig::PANEL_TEXT_SHADOW_COLOR)
     location_y = 330
     current_language = getCurrentLanguage
     if current_language == :CHINESE

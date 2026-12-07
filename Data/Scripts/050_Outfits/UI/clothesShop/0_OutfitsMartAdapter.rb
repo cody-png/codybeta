@@ -26,7 +26,7 @@ class OutfitsMartAdapter < PokemonMartAdapter
     @CITY_EXCLUSIVE_BASE_COLOR =   Color.new(61 , 125, 70) #Color.new(72 , 104, 83)
     @CITY_EXCLUSIVE_SHADOW_COLOR =   Color.new(165, 189, 178)
 
-    if isDarkMode
+    if darkModeArt?("Graphics/Pictures/Outfits/martScreenOutfit")
       @REGIONAL_SET_BASE_COLOR, @REGIONAL_SET_SHADOW_COLOR = @REGIONAL_SET_SHADOW_COLOR, @REGIONAL_SET_BASE_COLOR
       @CITY_EXCLUSIVE_BASE_COLOR, @CITY_EXCLUSIVE_SHADOW_COLOR = @CITY_EXCLUSIVE_SHADOW_COLOR, @CITY_EXCLUSIVE_BASE_COLOR
     end

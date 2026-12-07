@@ -88,6 +88,10 @@ class PokemonPokedexInfo_Scene
     x = Settings::SCREEN_WIDTH / 2
     label_base_color = Color.new(248, 248, 248)
     label_shadow_color = Color.new(104, 104, 104)
+    unless darkModeArt?("Graphics/Pictures/Pokedex/bg_forms")
+      label_base_color = MessageConfig::PANEL_TEXT_MAIN_COLOR
+      label_shadow_color = MessageConfig::PANEL_TEXT_SHADOW_COLOR
+    end
     split_name = splitSpriteCredits(author_name, @creditsOverlay, Settings::SCREEN_WIDTH - 20)
     line_height = @creditsOverlay.text_size(author_name).height
     textpos = split_name.each_with_index.map { |name, index|

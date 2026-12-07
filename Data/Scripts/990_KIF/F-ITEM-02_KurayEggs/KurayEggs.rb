@@ -179,6 +179,10 @@ module KIF
     # KIF kurayeggs_arraychooser
     def self.pick(list)
       return nil if list.nil? || list.empty?
+      if defined?(KIF::Unobtainable) && KIF::Unobtainable.active?   # F-POKE-09: never an unobtainable one
+        ok = list.reject { |e| KIF::Unobtainable.blocked?(e[0]) }
+        list = ok unless ok.empty?
+      end
       return list[rand(list.size)][0] if $PokemonSystem.kurayeggs_rarity.to_i == 1
       total = list.inject(0) { |sum, e| sum + e[1] }
       r = rand([total, 1].max)

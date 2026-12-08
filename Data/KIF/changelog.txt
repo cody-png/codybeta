@@ -1,3 +1,10 @@
+KIF 2.0.24
+OVERVIEW
+- Fixed: with the randomizer set to Custom sprites only for gyms, the Champion battle no longer crashes after Blue speaks.
+FULL NOTES
+- Fixed: with the randomizer set to Custom sprites only for gyms, the Champion battle no longer crashes after Blue speaks.
+- The Champion team pick now fills in the settings PIF left out, the same defaults the regular pick uses.
+
 KIF 2.0.23
 OVERVIEW
 - Text on light panels is dark again with Dark Mode on: Summary, Bag, Mart, Kuray Shop, outfit shops, PC, item storage, naming screen and the battle Fight menu.

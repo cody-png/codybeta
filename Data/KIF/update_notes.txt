@@ -1,3 +1,6 @@
+KIF 2.0.24
+- Fixed: with the randomizer set to Custom sprites only for gyms, the Champion battle no longer crashes after Blue speaks.
+
 KIF 2.0.23
 - Text on light panels is dark again with Dark Mode on: Summary, Bag, Mart, Kuray Shop, outfit shops, PC, item storage, naming screen and the battle Fight menu.
 - Fixed white text on light backgrounds in the Pokedex sprite credit, fusion moves and stats, and the Quest Log.

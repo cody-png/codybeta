@@ -1,3 +1,12 @@
+KIF 2.0.25
+OVERVIEW
+- New: a fused Pokemon's types can be changed at any time: Summary, open the menu, Types. Head and body stay the same.
+- Same screen as when fusing; it is free and leaves IVs, EVs, moves and the ability alone.
+FULL NOTES
+- New: a fused Pokemon's types can be changed at any time: Summary, open the menu, Types. Head and body stay the same.
+- Same screen as when fusing; it is free and leaves IVs, EVs, moves and the ability alone.
+- Not offered in battle, for eggs, or for unfused Pokemon.
+
 KIF 2.0.24
 OVERVIEW
 - Fixed: with the randomizer set to Custom sprites only for gyms, the Champion battle no longer crashes after Blue speaks.

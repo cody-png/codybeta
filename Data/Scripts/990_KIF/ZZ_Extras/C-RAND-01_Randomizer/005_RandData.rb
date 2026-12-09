@@ -43,6 +43,8 @@ module KIF
       [:tms_follow, :enum, 2],
       [:abilities, :enum, 4],    # Same / Random / Type-flavoured / Type-bound
       [:no_selfharm, :enum, 2],
+      [:abil_keep, :enum, 2],    # None / Half: half of each Pokemon's abilities stay its own
+      [:abil_tiers, :enum, 3],   # Off / Near (within 1 tier) / Same tier
       [:stats, :enum, 4],        # Same / Shuffle / Total / Chaos
       [:chaos_safety, :enum, 3], # Off / Total / Each stat
       [:evolutions, :enum, 2],   # Same / Random
@@ -471,6 +473,37 @@ module KIF
       return pool.sort_by { |a| GameData::Ability.get(a).id_number }
     end
 
+    # PROTOTYPE draft tier list (0 = weakest .. 4 = strongest); unlisted = 2.
+    # Not a community list: a starting point to react to.
+    ABILITY_TIER = {}
+    { 4 => %i[HUGEPOWER PUREPOWER WONDERGUARD SPEEDBOOST DRIZZLE DROUGHT SANDSTREAM SNOWWARNING
+              PROTEAN LIBERO MAGICGUARD SHADOWTAG ARENATRAP MOODY IMPOSTER SIMPLE CONTRARY
+              ADAPTABILITY PARENTALBOND REGENERATOR MULTISCALE SHEERFORCE TECHNICIAN
+              INTIMIDATE PRANKSTER MAGICBOUNCE LEVITATE],
+      3 => %i[GUTS SWIFTSWIM CHLOROPHYLL SANDRUSH SLUSHRUSH UNAWARE THICKFAT IRONFIST
+              TOUGHCLAWS STRONGJAW SKILLLINK SERENEGRACE MOXIE BEASTBOOST POISONHEAL
+              FLASHFIRE WATERABSORB VOLTABSORB STORMDRAIN LIGHTNINGROD SAPSIPPER
+              MOTORDRIVE DRYSKIN FILTER SOLIDROCK STURDY TINTEDLENS NATURALCURE
+              AERILATE PIXILATE REFRIGERATE GALVANIZE GALEWINGS COMPETITIVE DEFIANT],
+      1 => %i[RUNAWAY HONEYGATHER ILLUMINATE PICKUP BALLFETCH STENCH KEENEYE BIGPECKS
+              TANGLEDFEET FRIENDGUARD HEALER TELEPATHY MINUS PLUS FOREWARN ANTICIPATION
+              FRISK INFILTRATE OBLIVIOUS OWNTEMPO SUCTIONCUPS STICKYHOLD NORMALIZE
+              LEAFGUARD HYDRATION RIVALRY CUTECHARM],
+      0 => %i[TRUANT SLOWSTART DEFEATIST KLUTZ STALL] }.each { |t, l| l.each { |a| ABILITY_TIER[a] = t } }
+
+    def self.ability_tier(a); return ABILITY_TIER.fetch(a, 2); end
+
+    # Ability Tiers: only abilities within reach of the one this slot had
+    def self.tier_pick(pool, original, used)
+      d = [nil, 1, 0][dget(:abil_tiers)]
+      list = pool - used
+      if d && original
+        near = list.select { |a| (ability_tier(a) - ability_tier(original)).abs <= d }
+        list = near unless near.empty?
+      end
+      return list.sample || pool.sample
+    end
+
     def self.roll_abilities(types)
       out = {}
       return out if dget(:abilities) == 0
@@ -481,11 +514,24 @@ module KIF
         members.each do |s|
           my = new_types_of(s, types).compact.uniq
           key = my.sort
+          oa = orig(s, :@abilities) || []
+          oh = orig(s, :@hidden_abilities) || []
           unless rolled[key]
             pool = ability_pool(my)
-            n = [orig(s, :@abilities).length, 1].max
-            abs = pool.sample(n)
-            hid = (orig(s, :@hidden_abilities) || []).map { (pool - abs).sample || pool.sample }
+            abs = []
+            [oa.length, 1].max.times { |i| abs << tier_pick(pool, oa[i], abs) }
+            hid = oh.map { |o| tier_pick(pool, o, abs) }
+            # Keep originals: Half. The same slots for the whole family.
+            if dget(:abil_keep) == 1
+              slots = (0...(abs.length + hid.length)).to_a.shuffle
+              slots.first(((abs.length + hid.length) + 1) / 2).each do |i|
+                if i < abs.length
+                  abs[i] = oa[i] if oa[i]
+                else
+                  hid[i - abs.length] = oh[i - abs.length] if oh[i - abs.length]
+                end
+              end
+            end
             rolled[key] = [abs, hid]
           end
           out[s] = { :@abilities => rolled[key][0], :@hidden_abilities => rolled[key][1] }

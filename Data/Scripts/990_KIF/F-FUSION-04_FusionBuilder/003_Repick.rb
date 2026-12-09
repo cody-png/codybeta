@@ -1,29 +1,21 @@
 #===============================================================================
-# F-FUSION-04 – Pick a fusion's types again after it evolves (2026-12-08)
+# F-FUSION-04 – Change a fusion's types at any time (2026-12-08)
 #
-# When a fused Pokémon evolves (or is turned back) and the types its head and
-# body offer change, the game asks "Pick its types again?". Yes opens the
-# Types screen for that fusion: head and body stay as they are, Type 1 and
-# Type 2 start at its current typing. C keeps the new pick, X keeps the old.
-# Nothing else changes (IVs, EVs, moves, ability).
+# Summary > menu > "Types" (the player's fused Pokémon, outside battle) opens
+# the Types screen for that fusion: head and body stay as they are, Type 1
+# and Type 2 start at its current typing. C keeps the new pick, X the old.
+# Free, any number of times. Nothing else changes (IVs, EVs, moves, ability).
 #===============================================================================
 module KIF
   module FusionBuilder
-    # Every type the halves of a fused species offer, or nil when unfused
-    def self.half_types(species)
-      sd = GameData::Species.get(species) rescue nil
-      return nil unless sd.is_a?(GameData::FusedSpecies) && sd.head_pokemon && sd.body_pokemon
-      return [sd.head_pokemon, sd.body_pokemon].flat_map { |h| [h.type1, h.type2] }.compact.uniq.sort
-    end
-
-    def self.repick_offer?(pkmn, old_species)
+    # A fusion of two regular Pokémon, outside battle
+    def self.repick_ok?(pkmn)
       return false unless pkmn.is_a?(Pokemon) && !pkmn.egg?
+      return false if $game_temp && $game_temp.in_battle   # battlers keep the types they entered with
       return false if defined?(KIF::Modules) && !KIF::Modules.active?("F-FUSION-04_FusionBuilder")
       sd = pkmn.species_data
       return false unless sd.is_a?(GameData::FusedSpecies) && sd.head_pokemon && sd.body_pokemon
-      return false unless sd.head_pokemon.id_number <= NB_POKEMON && sd.body_pokemon.id_number <= NB_POKEMON
-      now = half_types(pkmn.species)
-      return now && now != half_types(old_species)
+      return sd.head_pokemon.id_number <= NB_POKEMON && sd.body_pokemon.id_number <= NB_POKEMON
     end
 
     # The Types screen for a Pokémon that is already fused
@@ -106,33 +98,40 @@ module KIF
       pkmn.kif_fusion_types = (t && !t[2] && [t[0], t[1]] == pif) ? nil : refs
       return pkmn.kif_fusion_types != old
     end
-
-    module RepickAfterEvolution
-      def pbStartScreen(pokemon, newspecies, *args)
-        @kif_fb_old_species = pokemon.species rescue nil
-        return super
-      end
-
-      def pbEndScreen(*args)
-        ret = super
-        pk = @pokemon
-        old = @kif_fb_old_species
-        @kif_fb_old_species = nil
-        begin
-          if old && pk && pk.species != old && KIF::FusionBuilder.repick_offer?(pk, old) &&
-             pbConfirmMessage(_INTL("{1} can have other types now. Pick its types again?", pk.name))
-            KIF::FusionBuilder.repick(pk)
-          end
-        rescue StandardError => e
-          KIF.log("Fusion builder: type pick after evolution failed: #{e.class}: #{e.message}")
-        end
-        return ret
-      end
-    end
   end
 end
 
-[(defined?(PokemonEvolutionScene) && PokemonEvolutionScene),
- (defined?(PokemonEvolutionSceneEBDX) && PokemonEvolutionSceneEBDX)].each do |c|
-  c.prepend(KIF::FusionBuilder::RepickAfterEvolution) if c && !(c < KIF::FusionBuilder::RepickAfterEvolution)
+#-------------------------------------------------------------------------------
+# Summary: "Types" in the menu (before "Mark"). PIF's pbOptions builds its list
+# inline, so the entry is slotted into the pbShowCommands call it makes.
+#-------------------------------------------------------------------------------
+class PokemonSummary_Scene
+  alias kif_fb_rp_pbOptions pbOptions unless method_defined?(:kif_fb_rp_pbOptions)
+  alias kif_fb_rp_pbShowCommands pbShowCommands unless method_defined?(:kif_fb_rp_pbShowCommands)
+
+  def pbOptions(*args)
+    @kif_fb_rp = :menu
+    ret = kif_fb_rp_pbOptions(*args)
+    changed = (@kif_fb_rp == :changed)
+    @kif_fb_rp = nil
+    return ret || changed
+  end
+
+  def pbShowCommands(commands, *args)
+    menu = (@kif_fb_rp == :menu)
+    @kif_fb_rp = nil
+    return kif_fb_rp_pbShowCommands(commands, *args) unless menu && commands.length >= 2 &&
+                                                            KIF::FusionBuilder.repick_ok?(@pokemon)
+    at = commands.length - 2   # before Mark (Cancel is last)
+    list = commands.dup.insert(at, _INTL("Types"))
+    cmd = kif_fb_rp_pbShowCommands(list, *args)
+    return cmd if cmd.nil? || cmd < at
+    return cmd - 1 if cmd > at
+    begin
+      @kif_fb_rp = :changed if KIF::FusionBuilder.repick(@pokemon)
+    rescue StandardError => e
+      KIF.log("Fusion builder: Types from the Summary failed: #{e.class}: #{e.message}")
+    end
+    return -1   # PIF's menu does nothing more
+  end
 end

@@ -429,9 +429,10 @@ class PokemonLoad_Scene
         next unless m.over_sprite?(@sprites[k])
         return m.press!(k == "leftarrow" ? Input::LEFT : Input::RIGHT)
       end
-      # no save (continue -1): the keys can't reach the globe either, and -1 would load an empty save
-      if @show_language_option && (@kif_mouse_continue || -1) >= 0 && m.over_sprite?(lang)
-        kif_mouse_select(cw, @kif_mouse_continue) if cw.index != @kif_mouse_continue
+      # no save (continue -1): UP on the top row picks it (KIF::LoadGlobe); -1 would load an empty save
+      if @show_language_option && m.over_sprite?(lang)
+        top = [(@kif_mouse_continue || -1), 0].max
+        kif_mouse_select(cw, top) if cw.index != top
         return m.press!(Input::UP)   # MultiSaves: UP on Continue picks the globe
       end
     end

@@ -57,3 +57,30 @@ end
 KIF::Links.load_menu.each do |label, url|
   Settings::MAIN_MENU_LINKS[label] = url unless Settings::MAIN_MENU_LINKS.value?(url)
 end if defined?(Settings::MAIN_MENU_LINKS) && Settings::MAIN_MENU_LINKS.is_a?(Hash) && !Settings::MAIN_MENU_LINKS.frozen?
+
+# With no save there is no Continue row, and PIF only opened the language globe
+# with UP on Continue: a player who picked the wrong language on the first
+# start could not change it. Here UP on the top row opens it instead.
+module KIF
+  module LoadGlobe
+    def pbChoose(commands, continue_idx = -1, *rest)
+      @kif_globe_top = continue_idx.to_i < 0
+      return super
+    end
+
+    def pbUpdate(*args)
+      if @kif_globe_top && @show_language_option && !@language_option_selected &&
+         (@sprites["cmdwindow"].index rescue nil) == 0 && Input.trigger?(Input::UP)
+        pbPlayCursorSE
+        return pbEnterLanguageOption(0)
+      end
+      return super
+    end
+
+    # DOWN from the globe goes back to the top row, not to the missing Continue
+    def pbUpdateLanguageOption(continue_idx, commands)
+      return super((@kif_globe_top && continue_idx.to_i < 0) ? 0 : continue_idx, commands)
+    end
+  end
+end
+PokemonLoad_Scene.prepend(KIF::LoadGlobe) unless PokemonLoad_Scene.ancestors.include?(KIF::LoadGlobe)

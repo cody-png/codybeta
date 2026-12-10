@@ -63,7 +63,7 @@ module KIF
 
     # The custom sprite list of the 6.8.2 builds, as getCustomSpeciesList returned it (species numbers in file order)
     def self.legacy_list
-      return @legacy_list if @legacy_list
+      return @legacy_list unless @legacy_list.nil?   # false: it failed, not tried again
       @legacy_list = begin
         raw = Zlib::Inflate.inflate(File.binread(LEGACY_LIST_FILE))
         raw.unpack("w*")

@@ -44,8 +44,19 @@ module KIF
       return [s, 0, 0, s, s + 2, :engine]
     end
 
+    # curly quotes and dashes have no glyphs of their own: the straight ones are drawn
+    STRAIGHT = { "\u2018" => "'", "\u2019" => "'", "\u201C" => "\"", "\u201D" => "\"", "\u2013" => "-", "\u2014" => "-" }.freeze
+
+    # utf8 text with the ellipsis written as three dots (it has no glyph either)
+    def text(str)
+      s = utf8(str)
+      return s.include?("\u2026") ? s.gsub("\u2026", "...") : s
+    end
+
     def glyph(f, ch)
       g = f[:glyphs][ch.ord]
+      return g if g
+      g = STRAIGHT[ch] && f[:glyphs][STRAIGHT[ch].ord]
       return g if g
       return engine_glyph(f) if cjk?(ch)
       return f[:glyphs][63]   # unknown: "?"
@@ -53,7 +64,7 @@ module KIF
 
     def width(font, str)
       f = data(font)
-      return utf8(str).each_char.sum { |c| (glyph(f, c) || [0])[0] }
+      return text(str).each_char.sum { |c| (glyph(f, c) || [0])[0] }
     end
 
     def height(font)
@@ -61,7 +72,7 @@ module KIF
     end
 
     def glyph_bitmap(font, code, g, color)
-      key = [font, code, color.red.to_i, color.green.to_i, color.blue.to_i, color.alpha.to_i]
+      key = [font, code, (color.red.to_i << 24) | (color.green.to_i << 16) | (color.blue.to_i << 8) | color.alpha.to_i]
       bmp = @cache[key]
       return bmp if bmp && !bmp.disposed?
       w = g[3]
@@ -97,7 +108,7 @@ module KIF
     # top-left of the text at (x, y)
     def draw(bitmap, x, y, str, font, color)
       f = data(font)
-      utf8(str).each_char do |c|
+      text(str).each_char do |c|
         g = glyph(f, c)
         next unless g
         if g[3] > 0

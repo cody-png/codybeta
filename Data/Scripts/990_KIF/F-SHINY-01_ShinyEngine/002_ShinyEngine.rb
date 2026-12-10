@@ -60,9 +60,7 @@ KIF::Options.add(:shinies, :global) {
 KIF::Options.add(:shinies, :global) {
   EnumOption.new(_INTL("Shiny Icons"), [_INTL("Off"), _INTL("On")],
                  proc { $PokemonSystem.shiny_icons_kuray },
-                 proc { |value| $PokemonSystem.shiny_icons_kuray = value },
-                 [_INTL("Shiny icons use PIF's shiny icons only"),
-                  _INTL("Shiny icons also get KIF colours (reduces performances!)")])
+                 proc { |value| $PokemonSystem.shiny_icons_kuray = value })
 }
 KIF::Options.add(:shinies, :global) {
   EnumOption.new(_INTL("Shiny Cache"), [_INTL("Permanent"), _INTL("Per Session"), _INTL("Off")],
@@ -83,10 +81,7 @@ KIF::Options.add(:shinies, :global) {
 KIF::Options.add(:shinies, :save) {
   EnumOption.new(_INTL("Shiny Colors"), [_INTL("Simple"), _INTL("Normal"), _INTL("Advanced")],
                  proc { $PokemonSystem.shinyadvanced },
-                 proc { |value| $PokemonSystem.shinyadvanced = value },
-                 [_INTL("Shinies only have hue shifting (best performances)"),
-                  _INTL("Shinies have hue and channels shifting (mid performances)"),
-                  _INTL("Most powerful shiny system (low performances)")])
+                 proc { |value| $PokemonSystem.shinyadvanced = value })
 }
 KIF::Options.add(:shinies, :save) {
   EnumOption.new(_INTL("PIF's Improved Shinies"), [_INTL("Hybrid"), _INTL("Split"), _INTL("Vanilla"), _INTL("Off")],

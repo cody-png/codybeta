@@ -342,7 +342,7 @@ module KIF
       rec = mods[id]
       return @pcache[id] = :all if rec && rec["allow_all"]
       e = entry_for(id)
-      return @pcache[id] = :all if e.nil?
+      return @pcache[id] = Array(rec && rec["granted"]).uniq if e.nil?   # no entry: only what the player granted
       base = e.respond_to?(:permissions) ? e.permissions : nil
       base ||= (report_for(id) ? report_for(id).inferred : [])
       return @pcache[id] = (base + Array(rec && rec["granted"])).uniq
@@ -546,7 +546,7 @@ module KIF
       reviewed = {}
       got = false
       asked = 0     # requests to GitHub
-      missing = 0   # of them answered 404: the catalog has no such list (Cody, 2026-12-02: counts as checked)
+      missing = 0   # of them answered 404: the catalog has no such list (decided 2026-12-02: counts as checked)
       KIF::ModCatalog.catalogs.each do |cat|
         next unless list_source?(cat)
         { "revoked.json" => :revoked, "reviewed.json" => :reviewed }.each do |name, kind|

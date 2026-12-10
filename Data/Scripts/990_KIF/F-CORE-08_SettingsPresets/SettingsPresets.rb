@@ -50,6 +50,7 @@ module KIF
     def write(d)
       tmp = path + ".tmp"
       File.open(tmp, "wb") { |f| Marshal.dump(d, f) }   # whole file or nothing
+      KIF.fsync(tmp)
       File.rename(tmp, path)
       return true
     rescue StandardError => e
@@ -76,6 +77,8 @@ module KIF
       n = 0
       known = keys
       vals.each do |k, v|
+        n_k = KIF::Options.renamed[k]   # a preset saved before a setting was renamed
+        k = n_k if n_k && !vals.has_key?(n_k)
         next unless known.include?(k)
         $PokemonSystem.send(:"#{k}=", Marshal.load(Marshal.dump(v)))
         n += 1

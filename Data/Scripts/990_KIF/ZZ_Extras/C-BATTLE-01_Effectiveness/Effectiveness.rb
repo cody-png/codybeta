@@ -23,12 +23,12 @@
 # the ability is suppressed. Air Balloon, Magnet Rise and Telekinesis (all
 # announced in battle) make Ground moves show "No effect" too.
 #===============================================================================
-KIF::Options.define(:cody_effectiveness, 1, :global)
+KIF::Options.define(:kif_effectiveness, 1, :global, was: :cody_effectiveness)
 
-KIF::Options.add(:cody_battles, :global) {
+KIF::Options.add(:kif_battles, :global) {
   EnumOption.new(_INTL("Move Effectiveness"), [_INTL("Off"), _INTL("On")],
-                 proc { $PokemonSystem.cody_effectiveness },
-                 proc { |value| $PokemonSystem.cody_effectiveness = value },
+                 proc { $PokemonSystem.kif_effectiveness },
+                 proc { |value| $PokemonSystem.kif_effectiveness = value },
                  [_INTL("The Fight menu doesn't show how effective moves are"),
                   _INTL("The Fight menu shows how effective each move is against the foe")])
 }
@@ -48,7 +48,7 @@ module KIF
     RANK = { :none => 0, :resist => 1, :normal => 2, :super => 3 }
 
     def self.on?
-      return $PokemonSystem && $PokemonSystem.cody_effectiveness.to_i == 1
+      return $PokemonSystem && $PokemonSystem.kif_effectiveness.to_i == 1
     end
 
     def self.foes(battler)
@@ -87,7 +87,7 @@ module KIF
       if KIF::BattleInfo.show_all?
         return target.ability_id == ability && target.hasActiveAbility?(ability)
       end
-      known = battle.instance_variable_get(:@cody_known_abilities)
+      known = battle.instance_variable_get(:@kif_known_abilities)
       return false unless known && target.pokemon
       return known[target.pokemon.object_id] == ability && target.hasActiveAbility?(ability)
     end
@@ -160,15 +160,15 @@ module KIF
 end
 
 class FightMenuDisplay
-  alias cody_eff_refreshButtonNames refreshButtonNames unless method_defined?(:cody_eff_refreshButtonNames)
-  alias cody_eff_refreshMoveData refreshMoveData unless method_defined?(:cody_eff_refreshMoveData)
+  alias kif_eff_refreshButtonNames refreshButtonNames unless method_defined?(:kif_eff_refreshButtonNames)
+  alias kif_eff_refreshMoveData refreshMoveData unless method_defined?(:kif_eff_refreshMoveData)
 
   def refreshButtonNames
-    cody_eff_refreshButtonNames   # PIF's errors stay PIF's
-    cody_eff_markers
+    kif_eff_refreshButtonNames   # PIF's errors stay PIF's
+    kif_eff_markers
   end
 
-  def cody_eff_markers
+  def kif_eff_markers
     return unless USE_GRAPHICS && KIF::MoveEffect.on? && @battler && @buttons
     foes = KIF::MoveEffect.foes(@battler)
     return if foes.empty?
@@ -188,12 +188,12 @@ class FightMenuDisplay
 
   def refreshMoveData(move)
     @typeIcon.y = self.y + 20 if USE_GRAPHICS && @typeIcon
-    cody_eff_refreshMoveData(move)   # PIF's errors stay PIF's
-    @cody_lines = nil
-    cody_eff_move_info(move)
+    kif_eff_refreshMoveData(move)   # PIF's errors stay PIF's
+    @kif_lines = nil
+    kif_eff_move_info(move)
   end
 
-  def cody_eff_move_info(move)
+  def kif_eff_move_info(move)
     # the three-foe layout hid the icon directly; PIF only sets @visibility when a move is shown
     @typeIcon.visible = true if @typeIcon && !@typeIcon.disposed? && @visible && @visibility && @visibility["typeIcon"]
     return unless USE_GRAPHICS && move && KIF::MoveEffect.on? && @battler
@@ -211,16 +211,16 @@ class FightMenuDisplay
       # Several foes: PP and type icon move up, one line per foe. Names too
       # long for the box scroll like a car radio display.
       @typeIcon.y = self.y + 6
-      @cody_pp = nil
+      @kif_pp = nil
       if move.total_pp > 0
         # PIF's low-PP colours, as with one foe (yellow / orange / red)
         f = [(4.0 * move.pp / move.total_pp).ceil, 3].min
         base, shadow = FightMenuDisplay::PP_COLORS[f * 2], FightMenuDisplay::PP_COLORS[f * 2 + 1]
         base, shadow = shadow, base if darkModeArt?("Graphics/Pictures/Battle/overlay_fight")
-        @cody_pp = [_INTL("PP: {1}/{2}", move.pp, move.total_pp), 448, 26, 2, base, shadow]
+        @kif_pp = [_INTL("PP: {1}/{2}", move.pp, move.total_pp), 448, 26, 2, base, shadow]
       end
       pbSetSmallFont(bmp)
-      @cody_lines = []
+      @kif_lines = []
       # one line per foe; foes with the same name and result share a line
       # (three Ekans used to show three overlapping "Ekans x1/2" lines)
       entries = []
@@ -237,7 +237,7 @@ class FightMenuDisplay
         # already the button's colour, so the icon makes room
         @typeIcon.visible = false
         @visibility["typeIcon"] = false if @visibility
-        @cody_pp[2] = 6 if @cody_pp
+        @kif_pp[2] = 6 if @kif_pp
         y = 23
         step = 17
       else
@@ -251,29 +251,29 @@ class FightMenuDisplay
         shadow = st ? st[4] : FightMenuDisplay::TEXT_SHADOW_COLOR
         fit = name.length
         fit -= 1 while fit > 1 && bmp.text_size("#{name[0, fit]} #{mult}").width > KIF::MoveEffect::LINE_WIDTH
-        @cody_lines << { :name => name, :fit => fit, :mult => mult, :y => y, :base => base, :shadow => shadow }
+        @kif_lines << { :name => name, :fit => fit, :mult => mult, :y => y, :base => base, :shadow => shadow }
         y += step
       end
       pbSetNarrowFont(bmp)
-      @cody_marquee_t0 = KIF::MoveEffect.now
-      @cody_marquee_key = nil
-      cody_eff_draw_lines(true)
+      @kif_marquee_t0 = KIF::MoveEffect.now
+      @kif_marquee_key = nil
+      kif_eff_draw_lines(true)
     end
   rescue => e
     KIF.log("Effectiveness text failed: #{e.message}")
   end
 
-  def cody_eff_draw_lines(force = false)
-    return unless @cody_lines && @infoOverlay && !@infoOverlay.disposed?
-    t = KIF::MoveEffect.now - (@cody_marquee_t0 || 0)
-    offs = @cody_lines.map { |l| KIF::MoveEffect.scroll_offset(l[:name].length - l[:fit], t) }
-    return if !force && offs == @cody_marquee_key
-    @cody_marquee_key = offs
+  def kif_eff_draw_lines(force = false)
+    return unless @kif_lines && @infoOverlay && !@infoOverlay.disposed?
+    t = KIF::MoveEffect.now - (@kif_marquee_t0 || 0)
+    offs = @kif_lines.map { |l| KIF::MoveEffect.scroll_offset(l[:name].length - l[:fit], t) }
+    return if !force && offs == @kif_marquee_key
+    @kif_marquee_key = offs
     bmp = @infoOverlay.bitmap
     bmp.clear
     lines = []
-    lines << @cody_pp if @cody_pp
-    @cody_lines.each_with_index do |l, i|
+    lines << @kif_pp if @kif_pp
+    @kif_lines.each_with_index do |l, i|
       lines << ["#{l[:name][offs[i], l[:fit]]} #{l[:mult]}", 448, l[:y], 2, l[:base], l[:shadow]]
     end
     pbSetSmallFont(bmp)
@@ -281,23 +281,23 @@ class FightMenuDisplay
     pbSetNarrowFont(bmp)
   end
 
-  alias cody_eff_update update unless method_defined?(:cody_eff_update)
+  alias kif_eff_update update unless method_defined?(:kif_eff_update)
 
   def update
-    cody_eff_update
+    kif_eff_update
     begin
-      return unless @cody_lines && @cody_lines.any? { |l| l[:fit] < l[:name].length }
-      cody_eff_draw_lines
+      return unless @kif_lines && @kif_lines.any? { |l| l[:fit] < l[:name].length }
+      kif_eff_draw_lines
     rescue => e
       KIF.log("Effectiveness scroll failed: #{e.message}")
-      @cody_lines = nil
+      @kif_lines = nil
     end
   end
 end
 
 #-------------------------------------------------------------------------------
 # EBDX's fight menu (FightWindowEBDX: its own move buttons and no info box;
-# PirateLady 2026-10-25: nothing showed). The same markers at the right end of
+# reported 2026-10-25: nothing showed). The same markers at the right end of
 # each button's name (both its halves: highlighted and not), and the text in
 # EBDX's own hint strip above the highlighted button (EBDX's type hint, off in
 # KIF): "Super eff." etc. with one foe, one "Name xN" line per foe with
@@ -306,22 +306,22 @@ end
 #-------------------------------------------------------------------------------
 if defined?(::FightWindowEBDX)
   class ::FightWindowEBDX
-    alias cody_eff_ebdx_generateButtons generateButtons unless method_defined?(:cody_eff_ebdx_generateButtons) || private_method_defined?(:cody_eff_ebdx_generateButtons)
-    alias cody_eff_ebdx_update update unless method_defined?(:cody_eff_ebdx_update) || private_method_defined?(:cody_eff_ebdx_update)
+    alias kif_eff_ebdx_generateButtons generateButtons unless method_defined?(:kif_eff_ebdx_generateButtons) || private_method_defined?(:kif_eff_ebdx_generateButtons)
+    alias kif_eff_ebdx_update update unless method_defined?(:kif_eff_ebdx_update) || private_method_defined?(:kif_eff_ebdx_update)
 
     EFF_MARK_X  = 170   # marker's left edge in each 198 px half (the name sits at 99)
     EFF_MARK_CY = 19    # the name's centre line in both halves
     EFF_BACK    = Color.new(0, 0, 0, 150)   # 660/007's fight bar colour
 
     def generateButtons
-      cody_eff_ebdx_generateButtons
-      @cody_eff_key = nil
+      kif_eff_ebdx_generateButtons
+      @kif_eff_key = nil
       return unless KIF::MoveEffect.on? && @battler
       @showTypeAdvantage = false   # KIF's hint replaces EBDX's (singles only, move.type)
-      cody_eff_ebdx_markers
+      kif_eff_ebdx_markers
     end
 
-    def cody_eff_ebdx_markers
+    def kif_eff_ebdx_markers
       foes = KIF::MoveEffect.foes(@battler)
       return if foes.empty? || !@button
       @nummoves.times do |i|
@@ -339,7 +339,7 @@ if defined?(::FightWindowEBDX)
     end
 
     # [[text, colour], ...] for the highlighted move, as PIF's info box words it
-    def cody_eff_ebdx_lines(move)
+    def kif_eff_ebdx_lines(move)
       return [] if !move || move.statusMove?
       foes = KIF::MoveEffect.foes(@battler)
       return [] if foes.empty?
@@ -359,17 +359,17 @@ if defined?(::FightWindowEBDX)
     end
 
     def update
-      cody_eff_ebdx_update
-      cody_eff_ebdx_hint
+      kif_eff_ebdx_update
+      kif_eff_ebdx_hint
     end
 
-    def cody_eff_ebdx_hint
+    def kif_eff_ebdx_hint
       return unless KIF::MoveEffect.on? && @battler && @typeInd && !@typeInd.disposed?
       btn = @button && @button["#{@index}"]
       return unless btn
-      if @cody_eff_key != @index
-        @cody_eff_key = @index
-        lines = cody_eff_ebdx_lines(@battler.moves[@index])
+      if @kif_eff_key != @index
+        @kif_eff_key = @index
+        lines = kif_eff_ebdx_lines(@battler.moves[@index])
         bmp = @typeInd.bitmap
         bmp.clear
         pbSetSmallFont(bmp)
@@ -383,9 +383,9 @@ if defined?(::FightWindowEBDX)
         n = [lines.length, 1].max
         @typeInd.src_rect.set(0, 0, 192, 24 * n)
         @typeInd.oy = 16 + 24 * (n - 1)   # the last line where EBDX's own hint sits
-        @cody_eff_count = lines.length
+        @kif_eff_count = lines.length
       end
-      @typeInd.visible = @cody_eff_count.to_i > 0
+      @typeInd.visible = @kif_eff_count.to_i > 0
       @typeInd.x = btn.x
       # a lower-row move: above its column's top button (EBDX's spot, the
       # raised button's top edge, would cover that button's name)
@@ -393,8 +393,8 @@ if defined?(::FightWindowEBDX)
       @typeInd.y = top ? [btn.y, top].min : btn.y
     rescue => e
       KIF.log("Effectiveness hint (EBDX) failed: #{e.message}")
-      @cody_eff_key = @index
-      @cody_eff_count = 0
+      @kif_eff_key = @index
+      @kif_eff_count = 0
     end
   end
 end

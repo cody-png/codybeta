@@ -37,11 +37,6 @@ KIF::Options.add(:others, :save) {
 
 module KIF
   module TutorNet
-    USE_TUTOR_MOVE_ALIASES = false
-    TUTOR_MOVE_ALIASES = []
-    BIGGER_FRAME_STYLE = true
-    BLUE_PARTY_BACKGROUND = false
-
     # Machine moves currently in the Bag, with quantities
     def self.bag_machines
       ret = Hash.new(0)
@@ -398,31 +393,10 @@ class PokemonTutorNet_Scene
     @party      = party
     @sprites = {}
     @sprites["background"] = IconSprite.new(0, 0, @viewport)
-    if KIF::TutorNet::BLUE_PARTY_BACKGROUND 
-      if KIF::TutorNet::BIGGER_FRAME_STYLE 
-        @sprites["background"].setBitmap("Graphics/Pictures/KIF/Tutor.net/tutornetbg_bigger_frame_blue")
-        @sprites["commands"] = Window_TutorNet.newWithSize(
-          @commands, 22, -12, 424, 424, @viewport
-        )
-      else  
-        @sprites["background"].setBitmap("Graphics/Pictures/KIF/Tutor.net/tutornetbg_default_blue")
-        @sprites["commands"] = Window_TutorNet.newWithSize(
-          @commands, -8, -12, 424, 424, @viewport
-        )
-      end  
-    else
-      if KIF::TutorNet::BIGGER_FRAME_STYLE 
-        @sprites["background"].setBitmap("Graphics/Pictures/KIF/Tutor.net/tutornetbg_bigger_frame")
-        @sprites["commands"] = Window_TutorNet.newWithSize(
-          @commands, 22, -12, 424, 424, @viewport
-        )
-      else  
-        @sprites["background"].setBitmap("Graphics/Pictures/KIF/Tutor.net/tutornetbg_default")
-        @sprites["commands"] = Window_TutorNet.newWithSize(
-          @commands, -8, -12, 424, 424, @viewport
-        )
-      end  
-    end  
+    @sprites["background"].setBitmap("Graphics/Pictures/KIF/Tutor.net/tutornetbg_bigger_frame")
+    @sprites["commands"] = Window_TutorNet.newWithSize(
+      @commands, 22, -12, 424, 424, @viewport
+    )
     for i in 0...Settings::MAX_PARTY_SIZE
       if @party[i]
         @sprites["pokemon#{i}"] = TutorNetPartyPanel.new(@party[i], i, @viewport)
@@ -761,12 +735,6 @@ def tutor_net_build_list(commands,moveDefault,movelist,monspecificlist=nil)
         currencyname=GameData::Item.get(i[2]).name_plural
       else
         currencyname=GameData::Item.get(i[2]).name
-      end
-      if KIF::TutorNet::USE_TUTOR_MOVE_ALIASES
-        aliaslist=KIF::TutorNet::TUTOR_MOVE_ALIASES
-        for j in aliaslist
-          currencyname = j[1] if j[0] == i[2]
-        end
       end
     end     
     if movelist.length>0

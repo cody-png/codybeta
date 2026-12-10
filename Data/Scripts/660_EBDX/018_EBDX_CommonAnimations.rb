@@ -541,7 +541,7 @@ EliteBattle.defineCommonAnimation(:EXPLOSION) do
     x = cx - r + x
     y = cy - r + y
     fp["#{j}"].x = cx
-    fp["#{j}"].y = cx
+    fp["#{j}"].y = cy
     fp["#{j}"].z = @userSprite.z
     fp["#{j}"].visible = false
     fp["#{j}"].angle = rand(360)
@@ -602,7 +602,7 @@ EliteBattle.defineCommonAnimation(:EXPLOSION_SELF) do
     x = cx - r + x
     y = cy - r + y
     fp["#{j}"].x = cx
-    fp["#{j}"].y = cx
+    fp["#{j}"].y = cy
     fp["#{j}"].z = @userSprite.z
     fp["#{j}"].visible = false
     fp["#{j}"].angle = rand(360)
@@ -1919,7 +1919,7 @@ EliteBattle.defineCommonAnimation(:SPARKLE_YELLOW) do
     x = cx - r + x
     y = cy - r + y
     fp["#{j}"].x = cx
-    fp["#{j}"].y = cx
+    fp["#{j}"].y = cy
     fp["#{j}"].z = @targetSprite.z
     fp["#{j}"].visible = false
     fp["#{j}"].angle = rand(360)

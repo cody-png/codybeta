@@ -67,8 +67,9 @@ def updateHttpSettingsFile
   KIF::Prefetch.window { KIF::Startup.timed("PIF settings file download") { kif_su_updateHttpSettingsFile } }
 end
 
-# The load screen's version check (PIF's spot, defined in Updater.rb):
-# KIF's check, then the mod check when it's due and the network answered well
+# The load screen's version check (PIF's spot). KIF's own check runs and PIF's is
+# never asked: it would tell KIF players to use PIF's installer whenever PIF
+# releases a newer version. Then the mod check when it's due and the network answered well
 def find_newer_available_version
   KIF::Updater.after_update
   saved = KIF::Prefetch.saved

@@ -285,7 +285,8 @@ class PokeBattle_Battle
       $PokemonGlobal.pcItemStorage ||= PCItemStorage.new
       stored = $PokemonGlobal.pcItemStorage.pbStoreItem(:RARECANDY, left) rescue false
       if stored
-        pbDisplayPaused(_INTL("Your Bag is full: {1} Rare Candies were sent to your PC.", left))
+        pbDisplayPaused(left == 1 ? _INTL("Your Bag is full: 1 Rare Candy was sent to your PC.") :
+                                    _INTL("Your Bag is full: {1} Rare Candies were sent to your PC.", left))
       else
         KIF.log("Level cap: #{left} Rare Candies couldn't be stored anywhere")
       end

@@ -41,7 +41,7 @@ class Vector
 
   def update
     if ($PokemonSystem rescue nil)&.mp_ebdx_zoom_disabled == 1 && EBDXCamPatch.intro_done?
-      main = EliteBattle.get_vector(:MAIN, @battle)
+      main = (@_mp_cam_main ||= EliteBattle.get_vector(:MAIN, @battle))
       @x     = main[0].to_f
       @y     = main[1].to_f
       @angle = main[2].to_f
@@ -55,13 +55,7 @@ class Vector
       return
     end
 
-    @x     += ((@set[0] - @x    )*@inc)/self.delta
-    @y     += ((@set[1] - @y    )*@inc)/self.delta
-    @angle += ((@set[2] - @angle)*@inc)/self.delta
-    @scale += ((@set[3] - @scale)*@inc)/self.delta
-    @zoom1 += ((@set[4] - @zoom1)*@inc)/self.delta
-    @zoom2 += ((@set[5] - @zoom2)*@inc)/self.delta
-    self.calculate
+    _mp_cam_orig_update
   end
 end
 

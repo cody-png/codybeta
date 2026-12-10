@@ -63,7 +63,7 @@ Rules that keep the game healthy:
   write it so that running the file twice does nothing bad (the game can run its scripts again with F12).
 - Keep your own state in `KIF::API.data` (section 7), not in game objects the game saves.
 - Write plain text with `KIF.log("...")` when you need to say something to the log.
-- Say what you need in `mod.json` "permissions" (section 11). A mod that does more than it says is graded red.
+- Say what you need in `mod.json` "permissions" (section 11). Code that uses more than the list says is a finding in the scan: red for the internet, programs, native code and files outside the game, yellow for the rest.
 
 ## 2. mod.json
 
@@ -121,7 +121,7 @@ KIF::API.on(:move_use) { |ctx| ctx.cancel!("not allowed") if ctx[:move].id == :S
 ## 4. The events
 
 Each event says what it means, what a handler can read, what it can change and whether it can
-cancel. Names marked "runs very often" fire many times a second: keep those handlers short.
+cancel. Names marked "runs very often" (HOT in their text) fire many times a second: keep those handlers short.
 
 ### Loading
 
@@ -681,7 +681,8 @@ KIF::API::BattlerState.set(battler, "rage", 3);  KIF::API::BattlerState.get(batt
 KIF::API::Shops.add(:PEWTER, [:ETHER]);  KIF::API::Shops.add(:all, [:POTION], if: ->(ctx) { true })
 KIF::API::Shops.add_kuray(:MYITEM, 5000, 2500, false)
 KIF::API::Items.register(:MYSTONE, name: "My Stone", description: "...", price: 1000,
-                         icon: "icons/mystone.png", handlers: { use_on_pokemon: proc { } })
+                         icon: "icons/mystone.png",   # or icon: { item: :FIRESTONE } to reuse that item's icon
+                         handlers: { use_on_pokemon: proc { } })
 KIF::API::Tune.set("Pokemon::EV_LIMIT", 999);  KIF::API::Tune.revert(mod)
 KIF::API::AI.score("my_id", priority: KIF::API::LATE) { |ctx| ctx[:score] += 10 }
 KIF::API::Fusion.after("my_id") { |ctx| }
@@ -708,7 +709,7 @@ KIF::API.data(:save, mod: "other_mod")    # another mod's data: a frozen copy, r
 ```
 
 - `store.version` is the version of the stored data: 0 until you migrate. `store.migrate(to: 2) { |old| ... }` runs the block once, only when the stored version is lower than 2. The block gets a copy of the data and returns the new contents.
-- Plain data only: nil, true, false, whole numbers, finite decimals, text (UTF-8, at most 64 KB), lists and
+- Plain data only: nil, true, false, whole numbers, finite decimals, text (UTF-8, at most 65,536 bytes), lists and
   hashes (keys become text), nested at most 8 deep. A mod may hold 256 KB; all mods 2 MB in saves and 4 MB global.
   Anything else is not stored, is logged once, and raises `KIF::API::PlainDataError` in Mod Dev mode.
 - Nothing you store is run or loaded with Marshal. Saves hold plain core types only, under one key, so a
@@ -878,7 +879,7 @@ Not stopped in the attack test (it ran):
 2. Skipping a door with `Kernel.instance_method(:system).super_method.bind_call(...)`. The scan flags `super_method` (red); the guard cannot see it.
 3. Turning the guard off from inside with Ruby reflection (`ObjectSpace` to find `KIF::ModGuard`, then `instance_variable_set`). The call made in between is not undone. The guard finds the flipped switch when the next mod finishes loading or within 30 seconds, and puts it back.
 
-Stopped in the attack test: `system`, backticks, `send` with a joined or escaped name, `method(:system).call`, `eval` of built, base64 or packed text, a thread, `open("|cmd")`, `IO.popen`
+Stopped in the attack test: `system`, backticks, `send` with a joined or escaped name, `method(:system).call`, `eval` of built, base64 or packed text, starting a thread (`Thread.new`), `open("|cmd")`, `IO.popen`
 reached with `const_get`, `TCPSocket` reached with a built name, `Open3`, `FileUtils.cp` through `send`, `require` of a file outside, `Process.method(:spawn)`.
 
 Not seen by design:

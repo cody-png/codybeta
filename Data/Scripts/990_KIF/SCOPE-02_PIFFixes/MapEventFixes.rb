@@ -92,12 +92,14 @@ class KIFDexDataStandIn
   def close; end
 end
 
-def pbOpenDexData(*_args)
-  return KIFDexDataStandIn.new
-end
+unless defined?(pbOpenDexData)   # if PIF brings the real ones back, theirs are used
+  def pbOpenDexData(*_args)
+    return KIFDexDataStandIn.new
+  end
 
-def pbDexDataOffset(dexdata, species, offset)
-  dexdata.seek_species(species, offset) if dexdata.respond_to?(:seek_species)
+  def pbDexDataOffset(dexdata, species, offset)
+    dexdata.seek_species(species, offset) if dexdata.respond_to?(:seek_species)
+  end
 end
 
 # 8. Prices in event texts: PIF wrote them "$200 000" (a comma would split a

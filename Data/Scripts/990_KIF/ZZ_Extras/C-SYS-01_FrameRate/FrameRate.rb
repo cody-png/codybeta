@@ -11,7 +11,7 @@
 #   If the computer can't keep up, the rate steps down on its own and comes
 #   back up once things run smoothly again.
 #===============================================================================
-KIF::Options.define(:cody_framerate, 0, :global)   # index into KIF::FrameRate::CHOICES
+KIF::Options.define(:kif_framerate, 0, :global, was: :cody_framerate)   # index into KIF::FrameRate::CHOICES
 
 module KIF
   module FrameRate
@@ -72,7 +72,7 @@ module KIF
     # The setting
     #---------------------------------------------------------------------------
     def self.choice
-      v = ($PokemonSystem.cody_framerate rescue 0).to_i
+      v = ($PokemonSystem.kif_framerate rescue 0).to_i
       return CHOICES[v] || BASE
     end
 
@@ -540,11 +540,11 @@ module KIF
   end
 end
 
-KIF::Options.add(:cody_interface, :global) {
+KIF::Options.add(:kif_interface, :global) {
   KIF::FrameRate::Choice.new(_INTL("Frame rate"), KIF::FrameRate.labels,
-                             proc { [[$PokemonSystem.cody_framerate.to_i, 0].max, KIF::FrameRate.labels.length - 1].min },
+                             proc { [[$PokemonSystem.kif_framerate.to_i, 0].max, KIF::FrameRate.labels.length - 1].min },
                              proc { |value|
-                               $PokemonSystem.cody_framerate = value
+                               $PokemonSystem.kif_framerate = value
                                KIF::FrameRate.apply
                              },
                              _INTL("Frames drawn per second (experimental). The game still runs at PIF's pace; above 40 the overworld gets in-between frames."))

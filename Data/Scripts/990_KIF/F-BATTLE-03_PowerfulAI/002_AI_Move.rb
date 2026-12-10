@@ -4,6 +4,8 @@
 # Changes are marked "# KIF port" (see 000_PowerfulAI.rb).
 #===============================================================================
 class PokeBattle_AI
+	KIF_AI_STAGE_MUL = [2,2,2,2,2,2, 2, 3,4,5,6,7,8].freeze
+	KIF_AI_STAGE_DIV = [8,7,6,5,4,3, 2, 2,2,2,2,2,2].freeze
 
 	#=============================================================================
 	# Choose an action
@@ -32,8 +34,8 @@ class PokeBattle_AI
 		#       score.
 		choices     = []
 		if $DEBUG && !@battle.wildBattle?   # KIF port: console text only in debug
-			echo("\n\nDamage calculations for: "+user.name+"\n")
-			echo("------------------------------------------")
+			echo("\n\nDamage calculations for: "+user.name+"\n") if $DEBUG
+			echo("------------------------------------------") if $DEBUG
 		end
 		user.eachMoveWithIndex do |_m, i|
 			next if !@battle.pbCanChooseMove?(idxBattler, i, false)
@@ -54,11 +56,11 @@ class PokeBattle_AI
 		choices.each do |c|
 			totalScore += c[1]
 			if $DEBUG && !@battle.wildBattle?
-				echo(c[3]+": "+c[1].to_s+"\n")
+				echo(c[3]+": "+c[1].to_s+"\n") if $DEBUG
 			end
 			maxScore = c[1] if maxScore < c[1]
 		end
-		echo("\n")
+		echo("\n") if $DEBUG
 
 		item, idxTarget = pbEnemyItemToUse(idxBattler)
 		if item
@@ -71,7 +73,7 @@ class PokeBattle_AI
 				party = @battle.pbParty(idxBattler)
 				if user.pokemonIndex == 0 && party.length>1
 					item[1] *= 0.5
-					echo(item[0].name+": "+item[1].to_s+" discourage item usage on lead.\n")
+					echo(item[0].name+": "+item[1].to_s+" discourage item usage on lead.\n") if $DEBUG
 				end
 				if item[1]>maxScore
 					# Register use of item
@@ -82,7 +84,7 @@ class PokeBattle_AI
 			end
 		end
 
-		echo("\n\n")
+		echo("\n\n") if $DEBUG
 
 		# if $consoleenabled
 		# 	echo(choices)
@@ -137,7 +139,7 @@ class PokeBattle_AI
 			end
 			if badMoves && pbEnemyShouldWithdrawEx?(idxBattler, false)
 				if $INTERNAL
-					echo("\nWill switch due to terrible moves.\n")
+					echo("\nWill switch due to terrible moves.\n") if $DEBUG
 					#PBDebug.log("[AI] #{user.pbThis} (#{user.index}) will switch due to terrible moves")
 				end
 				return
@@ -345,7 +347,7 @@ class PokeBattle_AI
 		#baseDmg = pbMoveBaseDamage(move, user, target, skill)
 		realDamage = pbRoughDamage(move, user, target, skill)#, baseDmg)  # DemICE Moved the baseDmg calculation inside pbRoughDamage
 		#realDamage*=0.9 #DemICE encourage AI to use stronger moves to avoid opponent surviving from low damage roll.
-		echo("\n"+move.name+" damage on "+target.name+": "+realDamage.to_s+"\n")
+		echo("\n"+move.name+" damage on "+target.name+": "+realDamage.to_s+"\n") if $DEBUG
 		# Account for accuracy of move
 		accuracy = pbRoughAccuracy(move, user, target, skill)
 		accuracy*= 1.3 if KIF.endgame_challenge_active? # Endgame Challenge enabled # KIF port: was $game_switches[850]
@@ -392,7 +394,7 @@ class PokeBattle_AI
 			if move.function == "116" && user.index>indexopp # Sucker Punch
 				if @battle.choices[indexopp][0]!=:UseMove
 				   if pbAIRandom(100) < 50	# Try play "mind games" instead of just getting baited every time.
-						echo("\n'Predicting' that opponent will not attack and sucker will fail")
+						echo("\n'Predicting' that opponent will not attack and sucker will fail") if $DEBUG
 						score=1
 						realDamage=0
 				   end
@@ -403,7 +405,7 @@ class PokeBattle_AI
 							(priorityAI(target,@battle.choices[indexopp][2])==1 && ((aspeed<=ospeed) ^ (@battle.field.effects[PBEffects::TrickRoom]>0))) ||
 							priorityAI(target,@battle.choices[indexopp][2])>1
 							)
-							 echo("\n'Predicting' that opponent will not attack and sucker will fail")
+							 echo("\n'Predicting' that opponent will not attack and sucker will fail") if $DEBUG
 							 score=1
 							 realDamage=0
 						end
@@ -492,11 +494,7 @@ class PokeBattle_AI
 		if move.function=="121"   # Foul Play
 			atk = pbRoughStat(target,:ATTACK,skill)
 		elsif move.specialMove?(type)
-			if move.function=="121"   # Foul Play
-				atk = pbRoughStat(target,:SPECIAL_ATTACK,skill)
-			else
-				atk = pbRoughStat(user,:SPECIAL_ATTACK,skill)
-			end
+			atk = pbRoughStat(user,:SPECIAL_ATTACK,skill)
 		end
 		mold_broken=moldbroken(user,target,move.function)
 		##### Calculate target's defense stat #####
@@ -824,12 +822,10 @@ class PokeBattle_AI
 				c += user.effects[PBEffects::FocusEnergy]
 				c += 1 if user.inHyperMode? && move.type == :SHADOW
 			end
-			stageMul = [2,2,2,2,2,2, 2, 3,4,5,6,7,8]
-			stageDiv = [8,7,6,5,4,3, 2, 2,2,2,2,2,2]
 			vatk, atkStage = move.pbGetAttackStats(user,target)
 			vdef, defStage = move.pbGetDefenseStats(user,target)
-			atkmult = 1.0*stageMul[atkStage]/stageDiv[atkStage]
-			defmult = 1.0*stageMul[defStage]/stageDiv[defStage]
+			atkmult = 1.0*KIF_AI_STAGE_MUL[atkStage]/KIF_AI_STAGE_DIV[atkStage]
+			defmult = 1.0*KIF_AI_STAGE_MUL[defStage]/KIF_AI_STAGE_DIV[defStage]
 			if c==3 &&
 				!target.hasActiveAbility?(:SHELLARMOR) && !target.hasActiveAbility?(:BATTLEARMOR) &&
 				target.pbOwnSide.effects[PBEffects::LuckyChant]==0
@@ -1156,7 +1152,7 @@ class PokeBattle_AI
 							(battler.status==:POISON && !battler.hasActiveItem?(:TOXICORB))
 							)
 						)
-							echo("Will not use Full Restore because the status is beneficial.\n")
+							echo("Will not use Full Restore because the status is beneficial.\n") if $DEBUG
 							next
 
 					end
@@ -1171,110 +1167,107 @@ class PokeBattle_AI
 					heal=losthp if heal>losthp
 					heal-=battler.totalhp*0.1 if battler.hasActiveItem?(:LIFEORB)
 					halfhealth=(user.hp+heal)/2
-				echo("healing "+halfhealth.to_s+" of "+battler.totalhp.to_s+"\n")
+				echo("healing "+halfhealth.to_s+" of "+battler.totalhp.to_s+"\n") if $DEBUG
 				bestmove=bestMoveVsTarget(target,battler,skill) # [maxdam,maxmove,maxprio,physorspec]
 				maxdam=bestmove[0]
 				maxmove=bestmove[1]
 				maxdam=0 if (kif_ai_sleeping?(target) && target.statusCount>1)
 				#if maxdam>battler.hp
-				echo(maxdam.to_s+" expected dmg vs "+heal.to_s+" healing\n")
+				echo(maxdam.to_s+" expected dmg vs "+heal.to_s+" healing\n") if $DEBUG
 				if !targetSurvivesMove(maxmove,target,battler)
-					echo("user does not survive player's strongest move at current hp")
-					echo("\n")
+					echo("user does not survive player's strongest move at current hp") if $DEBUG
+					echo("\n") if $DEBUG
 					if maxdam>(battler.hp+heal)
-						echo("expected damage is higher than hp after heal")
-						echo("\n")
+						echo("expected damage is higher than hp after heal") if $DEBUG
+						echo("\n") if $DEBUG
 						hpitemscore=0
 					else
-						echo("expected damage is lower or equal than hp after heal")
-						echo("\n")
+						echo("expected damage is lower or equal than hp after heal") if $DEBUG
+						echo("\n") if $DEBUG
 						if maxdam>=halfhealth
-							echo("expected damage is higher than half of hp after heal")
-							echo("\n")
+							echo("expected damage is higher than half of hp after heal") if $DEBUG
+							echo("\n") if $DEBUG
 							if fasterhealing
-								echo("healing will be executed before the player")
-								echo("\n")
+								echo("healing will be executed before the player") if $DEBUG
+								echo("\n") if $DEBUG
 								hpitemscore*=0.2
 							else
-								echo("healing will be executed after the player")
-								echo("\n")
+								echo("healing will be executed after the player") if $DEBUG
+								echo("\n") if $DEBUG
 								hpitemscore*=0.1
 							end
 						else
-							echo("expected damage is lower than half of hp after heal. score doubles")
-							echo("\n")
+							echo("expected damage is lower than half of hp after heal. score doubles") if $DEBUG
+							echo("\n") if $DEBUG
 							hpitemscore*=2
 						end
 					end
 				else
-					echo("user survives player's strongest move at current hp")
-					echo("\n")
+					echo("user survives player's strongest move at current hp") if $DEBUG
+					echo("\n") if $DEBUG
 					if maxdam*1.5>battler.hp
-						echo("expected damage*1.5 is higher than user's current hp. score doubles")
-						echo("\n")
+						echo("expected damage*1.5 is higher than user's current hp. score doubles") if $DEBUG
+						echo("\n") if $DEBUG
 						hpitemscore*=2
 					end
 					if !fastermon
-						echo("user is slower than player's mon")
-						echo("\n")
+						echo("user is slower than player's mon") if $DEBUG
+						echo("\n") if $DEBUG
 						if maxdam*2>battler.hp
-							echo("expected damage*2 is higher than user's current hp. score doubles")
-							echo("\n")
+							echo("expected damage*2 is higher than user's current hp. score doubles") if $DEBUG
+							echo("\n") if $DEBUG
 							hpitemscore*=2
 						end
 					end
 				end
 				hpchange=(EndofTurnHPChanges(battler,target,false,false,true)) # what % of our hp will change after end of turn effects go through
 				opphpchange=(EndofTurnHPChanges(target,battler,false,false,true)) # what % of our hp will change after end of turn effects go through
-				if opphpchange<1 ## we are going to be taking more chip damage than we are going to heal
-					oppchipdamage=((target.totalhp*(1-hpchange)))
-				end
 				thisdam=maxdam#*1.1
 				hplost=(battler.totalhp-battler.hp)
 				hplost+=maxdam if !fasterhealing
 				if battler.effects[PBEffects::LeechSeed]>=0 && !fastermon && canSleepTarget(target,battler)
-					echo("user is slower and seeded. score x0.3")
-					echo("\n")
+					echo("user is slower and seeded. score x0.3") if $DEBUG
+					echo("\n") if $DEBUG
 					hpitemscore *= 0.3
 				end
 				if hpchange<1 ## we are going to be taking more chip damage than we are going to heal
-					echo("we are going to be taking more chip damage than we are going to heal")
-					echo("\n")
+					echo("we are going to be taking more chip damage than we are going to heal") if $DEBUG
+					echo("\n") if $DEBUG
 					chipdamage=((battler.totalhp*(1-hpchange)))
 					thisdam+=chipdamage
 				elsif hpchange>1 ## we are going to be healing more hp than we take chip damage for
-					echo("we are going to be healing more hp than we take chip damage for  ")
-					echo("\n")
+					echo("we are going to be healing more hp than we take chip damage for  ") if $DEBUG
+					echo("\n") if $DEBUG
 					healing=((battler.totalhp*(hpchange-1)))
 					thisdam-=healing if !(thisdam>battler.hp)
 				elsif hpchange<=0 ## we are going to a huge overstack of end of turn effects. hence we should just not heal.
-					echo("we are going to a huge overstack of end of turn effects. hence we should just not heal. ")
-					echo("\n")
+					echo("we are going to a huge overstack of end of turn effects. hence we should just not heal. ") if $DEBUG
+					echo("\n") if $DEBUG
 					hpitemscore*=0
 				end
 				if thisdam>hplost
-					echo("expected damage is bigger than missing hp. score x0.1 ")
-					echo("\n")
+					echo("expected damage is bigger than missing hp. score x0.1 ") if $DEBUG
+					echo("\n") if $DEBUG
 					hpitemscore*=0.1
 				else
-					echo("expected damage is less than missing hp ")
-					echo("\n")
+					echo("expected damage is less than missing hp ") if $DEBUG
+					echo("\n") if $DEBUG
 					if @battle.pbAbleNonActiveCount(battler.idxOwnSide) == 0 && hplost<=(halfhealth)
-						echo("this is the last pokemon and the missing hp is less than the future hp after healing. score x0.01 ")
-						echo("\n")
+						echo("this is the last pokemon and the missing hp is less than the future hp after healing. score x0.01 ") if $DEBUG
+						echo("\n") if $DEBUG
 						hpitemscore*=0.01
 					end
 					if thisdam<=(heal)
-						echo("expected damage is smaller than the healing score doubles.")
-						echo("\n")
+						echo("expected damage is smaller than the healing score doubles.") if $DEBUG
+						echo("\n") if $DEBUG
 						hpitemscore*=2
 					else
 						if fastermon
-							echo("user is faster than the player's mon")
-							echo("\n")
+							echo("user is faster than the player's mon") if $DEBUG
+							echo("\n") if $DEBUG
 							if hpchange<1 && thisdam>=heal && !(opphpchange<1)
-								echo("we are taking chip damage, expected damage is bigger than the healing, opponent does not take chip damage. score x0.3")
-								echo("\n")
+								echo("we are taking chip damage, expected damage is bigger than the healing, opponent does not take chip damage. score x0.3") if $DEBUG
+								echo("\n") if $DEBUG
 								hpitemscore*=0.3
 							end
 						end
@@ -1284,55 +1277,55 @@ class PokeBattle_AI
 					"02B","02C","027", "028","01C",
 					"02E","029","032","039","035") # Setup
 					hpitemscore*=0.7
-					echo("player has setup, score x0.7")
-					echo("\n")
+					echo("player has setup, score x0.7") if $DEBUG
+					echo("\n") if $DEBUG
 				end
 				if ((battler.hp.to_f)<=halfhealth)
-					echo("user's hp ("+battler.hp.to_s+") is less than half of hp after healing ("+halfhealth.to_s+"). score x1.5")
-					echo("\n")
+					echo("user's hp ("+battler.hp.to_s+") is less than half of hp after healing ("+halfhealth.to_s+"). score x1.5") if $DEBUG
+					echo("\n") if $DEBUG
 					hpitemscore*=1.5
 				else
-					echo("user's hp ("+battler.hp.to_s+") is more than half of hp after healing ("+halfhealth.to_s+"). score x0.3")
-					echo("\n")
+					echo("user's hp ("+battler.hp.to_s+") is more than half of hp after healing ("+halfhealth.to_s+"). score x0.3") if $DEBUG
+					echo("\n") if $DEBUG
 					hpitemscore*=0.2
 				end
 				hpitemscore/=(battler.effects[PBEffects::Toxic]) if battler.effects[PBEffects::Toxic]>0
 				if maxdam>halfhealth
-					echo("expected damage is higher than half of hp after healing")
-					echo("\n")
+					echo("expected damage is higher than half of hp after healing") if $DEBUG
+					echo("\n") if $DEBUG
 					hpitemscore*=0.2
 				end
 				if target.hasActiveItem?(:METRONOME)
-					echo("player has metronome.. score decreases accordingly")
-					echo("\n")
+					echo("player has metronome.. score decreases accordingly") if $DEBUG
+					echo("\n") if $DEBUG
 					met=(1.0+target.effects[PBEffects::Metronome]*0.2)
 					hpitemscore/=met
 				end
 				if battler.status==:PARALYSIS || battler.effects[PBEffects::Confusion]>0
-					echo("paralysis/confusion. score increases slightly")
-					echo("\n")
+					echo("paralysis/confusion. score increases slightly") if $DEBUG
+					echo("\n") if $DEBUG
 					hpitemscore*=1.1
 				end
 				if target.status==:POISON || target.status==:BURN || target.effects[PBEffects::LeechSeed]>=0 || target.effects[PBEffects::Curse] || target.effects[PBEffects::Trapping]>0
-					echo("player mon suffers from damage over time. score x1.3")
-					echo("\n")
+					echo("player mon suffers from damage over time. score x1.3") if $DEBUG
+					echo("\n") if $DEBUG
 					hpitemscore*=1.3
 					hpitemscore*=1.3 if target.effects[PBEffects::Toxic]>0
 					hpitemscore*=1.3 if battler.item == :BINDINGBAND
 				end
 				if ((battler.hp.to_f)/battler.totalhp)>0.8
-					echo("user's hp is higher than  80perc. score x0.1")
-					echo("\n")
+					echo("user's hp is higher than  80perc. score x0.1") if $DEBUG
+					echo("\n") if $DEBUG
 					hpitemscore*=0.1
 				end
 				if ((battler.hp.to_f)/battler.totalhp)>0.6
-					echo("user's hp is higher than  60perc. score x0.6")
-					echo("\n")
+					echo("user's hp is higher than  60perc. score x0.6") if $DEBUG
+					echo("\n") if $DEBUG
 					hpitemscore*=0.6
 				end
 				if ((battler.hp.to_f)/battler.totalhp)<0.25
-					echo("user's hp is lower than  25perc. score doubles")
-					echo("\n")
+					echo("user's hp is lower than  25perc. score doubles") if $DEBUG
+					echo("\n") if $DEBUG
 					hpitemscore*=2
 				end
 			end
@@ -1403,7 +1396,7 @@ class PokeBattle_AI
 						battler.status==:POISON && battler.effects[PBEffects::Toxic]<4
 						)
 
-						echo("Will not use Full Heal because it's either pointless or beneficial in this scenario.\n")
+						echo("Will not use Full Heal because it's either pointless or beneficial in this scenario.\n") if $DEBUG
 
 					else
 
@@ -1545,9 +1538,6 @@ class PokeBattle_AI
 							end
 							hpchange=(EndofTurnHPChanges(battler,target,false,false,true)) # what % of our hp will change after end of turn effects go through
 							opphpchange=(EndofTurnHPChanges(target,battler,false,false,true)) # what % of our hp will change after end of turn effects go through
-							if opphpchange<1 ## we are going to be taking more chip damage than we are going to heal
-								oppchipdamage=((target.totalhp*(1-hpchange)))
-							end
 							thisdam=maxdam#*1.1
 							hplost=(battler.totalhp-battler.hp)
 							hplost+=maxdam if !fastermon
@@ -1774,9 +1764,6 @@ class PokeBattle_AI
 							end
 							hpchange=(EndofTurnHPChanges(battler,target,false,false,true)) # what % of our hp will change after end of turn effects go through
 							opphpchange=(EndofTurnHPChanges(target,battler,false,false,true)) # what % of our hp will change after end of turn effects go through
-							if opphpchange<1 ## we are going to be taking more chip damage than we are going to heal
-								oppchipdamage=((target.totalhp*(1-hpchange)))
-							end
 							thisdam=maxdam#*1.1
 							hplost=(battler.totalhp-battler.hp)
 							hplost+=maxdam if !fastermon
@@ -2102,17 +2089,17 @@ class PokeBattle_AI
 			#return prevItem[0], idxTarget
 		end
 		xitemscore = maxscore   # KIF fix: the chosen X item's score, not the last one looked at
-		echo("\nItem scores:\n")
+		echo("\nItem scores:\n") if $DEBUG
 		if chosenhpitem
-			echo(chosenhpitem[0].name+": "+hpitemscore.to_s+"\n")
+			echo(chosenhpitem[0].name+": "+hpitemscore.to_s+"\n") if $DEBUG
 		end
 		if chosenstatusitem
-			echo(chosenstatusitem[0].name+": "+statusitemscore.to_s+"\n")
+			echo(chosenstatusitem[0].name+": "+statusitemscore.to_s+"\n") if $DEBUG
 		end
 		if chosenxitem
-			echo(chosenxitem[0].name+": "+xitemscore.to_s+"\n")
+			echo(chosenxitem[0].name+": "+xitemscore.to_s+"\n") if $DEBUG
 		end
-		echo("\n")
+		echo("\n") if $DEBUG
 		bestitem= [hpitemscore, statusitemscore, xitemscore].max #nil
 		case bestitem
 		when hpitemscore

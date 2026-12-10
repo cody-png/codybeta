@@ -323,8 +323,8 @@ EliteBattle.defineMoveAnimation(:AEROBLAST) do
     end
     if i >= 64
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     pbSEPlay("Anim/Comet Punch") if i == 64
@@ -343,7 +343,7 @@ EliteBattle.defineMoveAnimation(:AEROBLAST) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   fp["cir"].opacity = 0
   for i in 0...20
     @targetSprite.still
@@ -426,13 +426,13 @@ EliteBattle.defineMoveAnimation(:AIRSLASH) do
     end
     if i >= 8
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @scene.wait
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   pbDisposeSpriteHash(fp)
   @vector.reset if !@multiHit
 end
@@ -614,7 +614,7 @@ EliteBattle.defineMoveAnimation(:ANCIENTPOWER) do | args |
     fp["c#{j}"].bitmap = pbBitmap("Graphics/EBDX/Animations/Moves/eb504_5")
     fp["c#{j}"].center!
     fp["c#{j}"].x, fp["c#{j}"].y = @targetSprite.getCenter(true)
-    #fp["c#{j}"].y -= (@targetSprite.bitmap.height*0.5)*@userSprite.zoom_y
+    #fp["c#{j}"].y -= (@targetSprite.height*0.5)*@userSprite.zoom_y
     r = (48 + rand(32))*@targetSprite.zoom_x
     fp["c#{j}"].end_x = fp["c#{j}"].x - r + rand(r*2)
     fp["c#{j}"].end_y = fp["c#{j}"].y - r + rand(r*2)#(52 - rand(64))*@targetSprite.zoom_y
@@ -728,8 +728,7 @@ EliteBattle.defineMoveAnimation(:AQUAJET) do | args |
 	@userSprite.opacity += 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
-  #frame.dispose
+  @userSprite.ox = @userSprite.width/2
   pbDisposeSpriteHash(fp)
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
@@ -866,7 +865,7 @@ EliteBattle.defineMoveAnimation(:AQUARING) do
     fp["water"].opacity -= 16
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   @sprites["battlebg"].focus
   pbDisposeSpriteHash(fp)
@@ -1164,8 +1163,8 @@ EliteBattle.defineMoveAnimation(:ATTRACT) do | args |
     if i >= 96
       @targetSprite.tone.all += 1.4*2 if @targetSprite.tone.all < 48*2
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -1215,15 +1214,15 @@ EliteBattle.defineMoveAnimation(:ATTRACT) do | args |
   20.times do
     @targetSprite.tone.all -= 1.6*2
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @targetSprite.tone.all = 0
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -1356,8 +1355,8 @@ EliteBattle.defineMoveAnimation(:AURASPHERE) do
     fp["bg"].color.alpha += 16
     fp["bg"].update
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 4
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 4
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 4
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 4
     @targetSprite.still
     cx, cy = @targetSprite.getCenter(true)
     if !@targetIsPlayer
@@ -1367,7 +1366,7 @@ EliteBattle.defineMoveAnimation(:AURASPHERE) do
     end
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   16.times do
     fp["bg"].update
     @targetSprite.still
@@ -1460,7 +1459,7 @@ EliteBattle.defineMoveAnimation(:AURORABEAM) do
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @targetSprite.tone = Tone.new(0,0,0,0)
   @vector.reset if !@multiHit
   @vector.inc = 0.2
@@ -1553,7 +1552,7 @@ EliteBattle.defineMoveAnimation(:AUTOTOMIZE) do
     @scene.wait(1,true)
   end
   @userSprite.oy = oy
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -1602,7 +1601,7 @@ EliteBattle.defineMoveAnimation(:AVALANCHE) do
       fp["r#{m}#{j}"].z = @targetSprite.z + 1
       da.push(rand(2)==0 ? 1 : -1)
     end
-    width = @targetSprite.bitmap.width/2 - 16
+    width = @targetSprite.width/2 - 16
     max = 16# + (width/16)
     for j in 0...max
       fp["d#{m}#{j}"] = Sprite.new(@viewport)
@@ -1722,8 +1721,8 @@ EliteBattle.defineMoveAnimation(:BABYDOLLEYES) do
     @userSprite.still
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -6 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 6 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -6 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 6 if @userSprite.ox < @userSprite.width/2 - 2
     end
 	if i.between?(2,10)
 		fp["l"].opacity += 20
@@ -1769,7 +1768,7 @@ EliteBattle.defineMoveAnimation(:BABYDOLLEYES) do
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -2223,14 +2222,14 @@ EliteBattle.defineMoveAnimation(:BITE) do
     if i >= 40
       fp["bg"].opacity -= 10 if i >= 56
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -2474,8 +2473,8 @@ for i in 0...30
       #@targetSprite.x += 64*(@targetIsPlayer ? -1 : 1)
     elsif i >= 52
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(vector) if i == 16
@@ -2560,14 +2559,14 @@ EliteBattle.defineMoveAnimation(:BLOCK) do
     if i >= 40
       fp["bg"].opacity -= 10 if i >= 56
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -2902,8 +2901,8 @@ EliteBattle.defineMoveAnimation(:BOOMBURST) do
     end
     if i >= 64
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     pbSEPlay("Anim/Comet Punch") if i == 64
@@ -2922,7 +2921,7 @@ EliteBattle.defineMoveAnimation(:BOOMBURST) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   fp["cir"].opacity = 0
   for i in 0...20
     @targetSprite.still
@@ -3189,8 +3188,8 @@ EliteBattle.defineMoveAnimation(:BRAVEBIRD) do
     fp["bg"].color.alpha += 16
     fp["bg"].update
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 4
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 4
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 4
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 4
     @targetSprite.still
     cx, cy = @targetSprite.getCenter(true)
     if !@targetIsPlayer
@@ -3200,7 +3199,7 @@ EliteBattle.defineMoveAnimation(:BRAVEBIRD) do
     end
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   16.times do
     fp["bg"].update
     fp["bg"].opacity -= 16
@@ -3443,8 +3442,8 @@ EliteBattle.defineMoveAnimation(:BUBBLE) do
 	pbSEPlay("Anim/Bubble2",100) if i==10 || i == 50 || i == 80
     if i >= 96
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -3458,14 +3457,14 @@ EliteBattle.defineMoveAnimation(:BUBBLE) do
     # @targetSprite.tone.green += 1.2*2
     # @targetSprite.tone.blue += 2.4*2
     @targetSprite.ox += shake
-    shake = -1 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 1 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -1 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 1 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     #fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -3546,8 +3545,8 @@ EliteBattle.defineMoveAnimation(:BUBBLEBEAM) do
 	pbSEPlay("Anim/Bubble2",100) if i%10==0
     if i >= 96
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -3561,14 +3560,14 @@ EliteBattle.defineMoveAnimation(:BUBBLEBEAM) do
     # @targetSprite.tone.green += 1.2*2
     # @targetSprite.tone.blue += 2.4*2
     @targetSprite.ox += shake
-    shake = -3 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 3 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -3 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 3 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -3743,7 +3742,7 @@ EliteBattle.defineMoveAnimation(:BULKUP) do
     @scene.wait(1,true)
   end
   @userSprite.oy = oy
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -3831,8 +3830,7 @@ EliteBattle.defineMoveAnimation(:BULLETPUNCH) do | args |
 	@userSprite.opacity += 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
-  #frame.dispose
+  @userSprite.ox = @userSprite.width/2
   pbDisposeSpriteHash(fp)
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
@@ -3937,8 +3935,8 @@ EliteBattle.defineMoveAnimation(:BULLETSEED) do
     end
     if i >= 30
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     pbSEPlay("Anim/Comet Punch") if i == 10
@@ -3960,7 +3958,7 @@ EliteBattle.defineMoveAnimation(:BULLETSEED) do
   fp["172"].dispose
   fp["182"].dispose
   fp["192"].dispose
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   fp["cir"].opacity = 0
   for i in 0...20
     @targetSprite.still
@@ -4074,8 +4072,8 @@ EliteBattle.defineMoveAnimation(:CALMMIND) do
       #@targetSprite.zoom_y += 0.04*factor
     elsif i >= 40
       @targetSprite.ox += shake
-      shake = -8 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 4
-      shake = 8 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 4
+      shake = -8 if @targetSprite.ox > @targetSprite.width/2 + 4
+      shake = 8 if @targetSprite.ox < @targetSprite.width/2 - 4
       @targetSprite.still
     end
     zoom *= -1 if i%2 == 0
@@ -4132,7 +4130,7 @@ EliteBattle.defineMoveAnimation(:CALMMIND) do
 	@scene.wait(1,true)
   end
   @userSprite.oy = oy
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -4366,8 +4364,8 @@ EliteBattle.defineMoveAnimation(:CHARGEBEAM) do
       @targetSprite.tone.green += 6.4 if @targetSprite.tone.green < 128
       @targetSprite.tone.blue += 6.4 if @targetSprite.tone.blue < 128
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(@scene.getRealVector(@targetIndex, @targetIsPlayer)) if i == 24
@@ -4381,14 +4379,14 @@ EliteBattle.defineMoveAnimation(:CHARGEBEAM) do
     @targetSprite.tone.green -= 6.4
     @targetSprite.tone.blue -= 6.4
     @targetSprite.ox += shake
-    shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @targetSprite.tone = Tone.new(0,0,0)
   @vector.reset if !@multiHit
   @vector.inc = 0.2
@@ -4473,8 +4471,8 @@ EliteBattle.defineMoveAnimation(:CHARM) do | args |
     if i >= 96
       @targetSprite.tone.all += 1.4*2 if @targetSprite.tone.all < 48*2
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -4524,15 +4522,15 @@ EliteBattle.defineMoveAnimation(:CHARM) do | args |
   20.times do
     @targetSprite.tone.all -= 1.6*2
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @targetSprite.tone.all = 0
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -4589,8 +4587,8 @@ EliteBattle.defineMoveAnimation(:CHATTER) do
 	 GameData::Species.play_cry_from_species(@battlers[@userIndex].species, 0,100) if i == 4
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -6 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 6 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -6 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 6 if @userSprite.ox < @userSprite.width/2 - 2
     end
     @scene.wait(1,true)
   end
@@ -4705,14 +4703,14 @@ EliteBattle.defineMoveAnimation(:CLAMP) do
     if i >= 40
       fp["bg"].opacity -= 10 if i >= 56
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -4938,14 +4936,14 @@ EliteBattle.defineMoveAnimation(:COIL) do
     if i >= 40
       fp["bg"].opacity -= 10 if i >= 56
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -5080,7 +5078,7 @@ EliteBattle.defineMoveAnimation(:CONFUSERAY) do
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @targetSprite.tone = Tone.new(0,0,0,0)
   @vector.reset if !@multiHit
   @vector.inc = 0.2
@@ -5702,14 +5700,14 @@ EliteBattle.defineMoveAnimation(:CRUNCH) do
         @targetSprite.tone.blue += 3*2 if @targetSprite.tone.blue < 48*2
       end
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -5762,12 +5760,12 @@ EliteBattle.defineMoveAnimation(:CRUSHCLAW) do
     fp["claw2"].visible = false if i == 32
     if i.between?(4,12) || i.between?(20,28)
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
     end
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -5843,14 +5841,14 @@ EliteBattle.defineMoveAnimation(:CRUSHGRIP) do
     if i >= 40
       fp["bg"].opacity -= 10 if i >= 56
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -6058,8 +6056,8 @@ EliteBattle.defineMoveAnimation(:DARKPULSE) do
     fp["bg"].color.alpha += 16
     fp["bg"].update
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 4
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 4
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 4
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 4
     @targetSprite.still
     cx, cy = @targetSprite.getCenter(true)
     if !@targetIsPlayer
@@ -6069,7 +6067,7 @@ EliteBattle.defineMoveAnimation(:DARKPULSE) do
     end
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   16.times do
     fp["bg"].update
     @targetSprite.still
@@ -6187,8 +6185,8 @@ EliteBattle.defineMoveAnimation(:DARKVOID) do
     end
     if i >= 64
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     pbSEPlay("Anim/Nightshade") if i == 64
@@ -6207,7 +6205,7 @@ EliteBattle.defineMoveAnimation(:DARKVOID) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   fp["cir"].opacity = 0
   for i in 0...20
     @targetSprite.still
@@ -6381,8 +6379,8 @@ EliteBattle.defineMoveAnimation(:DAZZLINGGLEAM) do
     fp["r2#{j}"] = Sprite.new(@viewport)
     fp["r2#{j}"].bitmap = pbBitmap("Graphics/EBDX/Animations/Moves/eb519_10")
     fp["r2#{j}"].center!
-    fp["r2#{j}"].x = @targetSprite.x - @targetSprite.ox + rand(@targetSprite.bitmap.width)
-    fp["r2#{j}"].y = @targetSprite.y - @targetSprite.oy + rand(@targetSprite.bitmap.height)
+    fp["r2#{j}"].x = @targetSprite.x - @targetSprite.ox + rand(@targetSprite.width)
+    fp["r2#{j}"].y = @targetSprite.y - @targetSprite.oy + rand(@targetSprite.height)
     fp["r2#{j}"].z = @targetSprite.z + 1 + rand(2)
     fp["r2#{j}"].visible = false
   end
@@ -6953,8 +6951,8 @@ EliteBattle.defineMoveAnimation(:DISARMINGVOICE) do
     pbSEPlay("Anim/DisarmingVoice",80) if i==0 
     if i >= 96
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -6966,14 +6964,14 @@ EliteBattle.defineMoveAnimation(:DISARMINGVOICE) do
     # @targetSprite.tone.green += 1.2*2
     # @targetSprite.tone.blue += 2.4*2
     @targetSprite.ox += shake
-    shake = -1 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 1 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -1 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 1 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -6990,7 +6988,7 @@ EliteBattle.defineMoveAnimation(:DISCHARGE) do
   @scene.wait(5,true)
   EliteBattle.playMoveAnimation(:CHARGE, @scene, @userIndex, @targetIndex, @hitNum, @multiHit, nil, false, true)
   EliteBattle.playMoveAnimation(:THUNDERBOLT, @scene, @userIndex, @targetIndex, @hitNum, @multiHit, nil, false, true)
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -7245,7 +7243,7 @@ EliteBattle.defineMoveAnimation(:DIZZYPUNCH) do
   EliteBattle.playMoveAnimation(:WAKEUPSLAP, @scene, @userIndex, @targetIndex, @hitNum, @multiHit, nil, false, true)
   EliteBattle.playCommonAnimation(:BIRDSPLASH, @scene, @userIndex, @targetIndex, @hitNum, @multiHit, nil, false, true)
   @multiHit = false
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -7551,7 +7549,7 @@ EliteBattle.defineMoveAnimation(:DOUBLETEAM) do
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -7674,8 +7672,8 @@ EliteBattle.defineMoveAnimation(:DRAGONASCENT) do
     fp["bg"].color.alpha += 16
     fp["bg"].update
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 4
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 4
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 4
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 4
     @targetSprite.still
     cx, cy = @targetSprite.getCenter(true)
     if !@targetIsPlayer
@@ -7685,7 +7683,7 @@ EliteBattle.defineMoveAnimation(:DRAGONASCENT) do
     end
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   16.times do
     fp["bg"].update
     fp["bg"].opacity -= 16
@@ -7779,15 +7777,15 @@ EliteBattle.defineMoveAnimation(:DRAGONBREATH) do
     end
     if i >= 58 && i < 74
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.color.alpha += 12
       @targetSprite.still
     end
     @targetSprite.zoom_y += 0.16 if i == 74
     if i >= 74 && i < 90
       @targetSprite.color.alpha -= 12
-      @targetSprite.ox = @targetSprite.bitmap.width/2
+      @targetSprite.ox = @targetSprite.width/2
       @targetSprite.still
       @targetSprite.zoom_y -= 0.01
     end
@@ -7796,7 +7794,7 @@ EliteBattle.defineMoveAnimation(:DRAGONBREATH) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1, !(i >= 74 && i < 90))
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -7921,12 +7919,12 @@ EliteBattle.defineMoveAnimation(:DRAGONCLAW) do
     fp["claw2"].visible = false if i == 32
     if i.between?(4,12) || i.between?(20,28)
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
     end
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -8017,7 +8015,7 @@ EliteBattle.defineMoveAnimation(:DRAGONDANCE) do
     @scene.wait(1,true)
   end
   @userSprite.oy = oy
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -8212,15 +8210,15 @@ EliteBattle.defineMoveAnimation(:DRAGONPULSE) do
     end
     if i >= 58 && i < 74
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.color.alpha += 12
       @targetSprite.still
     end
     @targetSprite.zoom_y += 0.16 if i == 74
     if i >= 74 && i < 90
       @targetSprite.color.alpha -= 12
-      @targetSprite.ox = @targetSprite.bitmap.width/2
+      @targetSprite.ox = @targetSprite.width/2
       @targetSprite.still
       @targetSprite.zoom_y -= 0.01
     end
@@ -8229,7 +8227,7 @@ EliteBattle.defineMoveAnimation(:DRAGONPULSE) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1, !(i >= 74 && i < 90))
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -8318,15 +8316,15 @@ EliteBattle.defineMoveAnimation(:DRAGONRAGE) do
     end
     if i >= 58 && i < 74
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.color.alpha += 12
       @targetSprite.still
     end
     @targetSprite.zoom_y += 0.16 if i == 74
     if i >= 74 && i < 90
       @targetSprite.color.alpha -= 12
-      @targetSprite.ox = @targetSprite.bitmap.width/2
+      @targetSprite.ox = @targetSprite.width/2
       @targetSprite.still
       @targetSprite.zoom_y -= 0.01
     end
@@ -8335,7 +8333,7 @@ EliteBattle.defineMoveAnimation(:DRAGONRAGE) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1, !(i >= 74 && i < 90))
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -8467,7 +8465,7 @@ EliteBattle.defineMoveAnimation(:DRAINPUNCH) do
   @scene.wait(5,true)
   EliteBattle.playMoveAnimation(:WAKEUPSLAP, @scene, @userIndex, @targetIndex, @hitNum, @multiHit, nil, false, true)
   EliteBattle.playMoveAnimation(:ABSORB, @scene, @userIndex, @targetIndex, @hitNum, @multiHit, nil, false, true)
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -8774,12 +8772,12 @@ EliteBattle.defineMoveAnimation(:DUALCHOP) do
       end
       fp["slash"].opacity -= 32
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
       @scene.wait
     end
-    @targetSprite.ox = @targetSprite.bitmap.width/2
+    @targetSprite.ox = @targetSprite.width/2
     dx.clear
     dy.clear
     fp["slash"].mirror = true
@@ -8822,7 +8820,7 @@ EliteBattle.defineMoveAnimation(:DYNAMICPUNCH) do
   EliteBattle.playMoveAnimation(:BRICKBREAK, @scene, @userIndex, @targetIndex, @hitNum, @multiHit, nil, false, true)
   EliteBattle.playCommonAnimation(:EXPLOSION, @scene, @userIndex, @targetIndex, @hitNum, @multiHit, nil, false, true)
   @multiHit = false
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -9110,8 +9108,8 @@ EliteBattle.defineMoveAnimation(:ECHOEDVOICE) do
     end
     if i >= 64
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
 	GameData::Species.play_cry_from_species(@battlers[@userIndex].species, 0,100) if i == 5
@@ -9131,7 +9129,7 @@ EliteBattle.defineMoveAnimation(:ECHOEDVOICE) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   fp["cir"].opacity = 0
   for i in 0...20
     @targetSprite.still
@@ -9758,8 +9756,8 @@ EliteBattle.defineMoveAnimation(:EMBER) do
       @targetSprite.tone.green -= 1.2*2 if @targetSprite.tone.green > -24*2
       @targetSprite.tone.blue -= 2.4*2 if @targetSprite.tone.blue > -48*2
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -9771,14 +9769,14 @@ EliteBattle.defineMoveAnimation(:EMBER) do
     @targetSprite.tone.green += 1.2*2
     @targetSprite.tone.blue += 2.4*2
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     #fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -9811,8 +9809,8 @@ EliteBattle.defineMoveAnimation(:ENCORE) do
 	GameData::Species.play_cry_from_species(@battlers[@userIndex].species, 0,85) if i == 4
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -6 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 6 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -6 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 6 if @userSprite.ox < @userSprite.width/2 - 2
     end
     @scene.wait(1,true)
   end
@@ -9862,7 +9860,7 @@ EliteBattle.defineMoveAnimation(:ENCORE) do
     fp["bg"].opacity -=12
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -9958,7 +9956,7 @@ EliteBattle.defineMoveAnimation(:ENDURE) do
     @scene.wait(1,true)
   end
   @userSprite.oy = oy
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -10404,8 +10402,8 @@ EliteBattle.defineMoveAnimation(:FAIRYWIND) do
       #@targetSprite.x += 64*(@targetIsPlayer ? -1 : 1)
     elsif i >= 52
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(vector) if i == 16
@@ -10487,13 +10485,13 @@ EliteBattle.defineMoveAnimation(:FALSESWIPE) do
     end
     if i >= 8
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @scene.wait
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   pbDisposeSpriteHash(fp)
   @vector.reset if !@multiHit
 end
@@ -10632,8 +10630,7 @@ EliteBattle.defineMoveAnimation(:FEINTATTACK) do | args |
 	@userSprite.opacity += 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
-  #frame.dispose
+  @userSprite.ox = @userSprite.width/2
   pbDisposeSpriteHash(fp)
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
@@ -11018,14 +11015,14 @@ EliteBattle.defineMoveAnimation(:FIREFANG) do
         @targetSprite.tone.blue -= 3*2 if @targetSprite.tone.blue > -48*2
       end
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -11230,14 +11227,14 @@ EliteBattle.defineMoveAnimation(:FIREPUNCH) do | args |
         @targetSprite.tone.blue -= 3*2 if @targetSprite.tone.blue > -48*2
       end
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -11299,23 +11296,23 @@ EliteBattle.defineMoveAnimation(:FIRESPIN) do
     end
     if i >= 30
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
 	end
     @scene.wait(1,true)
   end
   20.times do
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   #-----------------------------------------------------------------------------
   #  dispose sprites
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
   #-----------------------------------------------------------------------------
@@ -11388,8 +11385,8 @@ EliteBattle.defineMoveAnimation(:FLAMEBURST) do
       @targetSprite.tone.green -= 1.2*2 if @targetSprite.tone.green > -24*2
       @targetSprite.tone.blue -= 2.4*2 if @targetSprite.tone.blue > -48*2
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -11401,14 +11398,14 @@ EliteBattle.defineMoveAnimation(:FLAMEBURST) do
     @targetSprite.tone.green += 1.2*2
     @targetSprite.tone.blue += 2.4*2
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     #fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -11480,8 +11477,7 @@ EliteBattle.defineMoveAnimation(:FLAMECHARGE) do | args |
 	@userSprite.opacity += 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
-  #frame.dispose
+  @userSprite.ox = @userSprite.width/2
   pbDisposeSpriteHash(fp)
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
@@ -11554,8 +11550,8 @@ EliteBattle.defineMoveAnimation(:FLAMETHROWER) do
       @targetSprite.tone.green -= 1.2*2 if @targetSprite.tone.green > -24*2
       @targetSprite.tone.blue -= 2.4*2 if @targetSprite.tone.blue > -48*2
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -11567,14 +11563,14 @@ EliteBattle.defineMoveAnimation(:FLAMETHROWER) do
     @targetSprite.tone.green += 1.2*2
     @targetSprite.tone.blue += 2.4*2
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -11853,8 +11849,8 @@ EliteBattle.defineMoveAnimation(:FLASHCANNON) do
     fp["r2#{j}"] = Sprite.new(@viewport)
     fp["r2#{j}"].bitmap = pbBitmap("Graphics/EBDX/Animations/Moves/eb519_10")
     fp["r2#{j}"].center!
-    fp["r2#{j}"].x = @targetSprite.x - @targetSprite.ox + rand(@targetSprite.bitmap.width)
-    fp["r2#{j}"].y = @targetSprite.y - @targetSprite.oy + rand(@targetSprite.bitmap.height)
+    fp["r2#{j}"].x = @targetSprite.x - @targetSprite.ox + rand(@targetSprite.width)
+    fp["r2#{j}"].y = @targetSprite.y - @targetSprite.oy + rand(@targetSprite.height)
     fp["r2#{j}"].z = @targetSprite.z + 1 + rand(2)
     fp["r2#{j}"].visible = false
   end
@@ -12507,8 +12503,8 @@ EliteBattle.defineMoveAnimation(:FOCUSBLAST) do
     fp["r2#{j}"] = Sprite.new(@viewport)
     fp["r2#{j}"].bitmap = pbBitmap("Graphics/EBDX/Animations/Moves/eb633_10")
     fp["r2#{j}"].center!
-    fp["r2#{j}"].x = @targetSprite.x - @targetSprite.ox + rand(@targetSprite.bitmap.width)
-    fp["r2#{j}"].y = @targetSprite.y - @targetSprite.oy + rand(@targetSprite.bitmap.height)
+    fp["r2#{j}"].x = @targetSprite.x - @targetSprite.ox + rand(@targetSprite.width)
+    fp["r2#{j}"].y = @targetSprite.y - @targetSprite.oy + rand(@targetSprite.height)
     fp["r2#{j}"].z = @targetSprite.z + 1 + rand(2)
     fp["r2#{j}"].visible = false
   end
@@ -12661,7 +12657,7 @@ EliteBattle.defineMoveAnimation(:FOCUSENERGY) do
     @scene.wait(1,true)
   end
   @userSprite.oy = oy
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -12804,8 +12800,8 @@ EliteBattle.defineMoveAnimation(:FORCEPALM) do
     fp["bg"].color.alpha += 16
     fp["bg"].update
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 4
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 4
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 4
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 4
     @targetSprite.still
     cx, cy = @targetSprite.getCenter(true)
     if !@targetIsPlayer
@@ -12815,7 +12811,7 @@ EliteBattle.defineMoveAnimation(:FORCEPALM) do
     end
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   16.times do
     fp["bg"].update
     @targetSprite.still
@@ -12894,8 +12890,8 @@ EliteBattle.defineMoveAnimation(:FORESIGHT) do
 	pbSEPlay("Anim/Leer",80) if i == 5
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -6 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 6 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -6 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 6 if @userSprite.ox < @userSprite.width/2 - 2
     end
 	if i.between?(2,10)
 		fp["l"].opacity += 20
@@ -12941,7 +12937,7 @@ EliteBattle.defineMoveAnimation(:FORESIGHT) do
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -13477,8 +13473,8 @@ EliteBattle.defineMoveAnimation(:GLARE) do
 	pbSEPlay("Anim/ScaryFace",80) if i == 5
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -6 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 6 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -6 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 6 if @userSprite.ox < @userSprite.width/2 - 2
     end
 	if i.between?(2,10)
 		fp["l"].opacity += 20
@@ -13524,7 +13520,7 @@ EliteBattle.defineMoveAnimation(:GLARE) do
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -13553,7 +13549,7 @@ EliteBattle.defineMoveAnimation(:GRASSKNOT) do
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -13628,8 +13624,8 @@ EliteBattle.defineMoveAnimation(:GRASSWHISTLE) do
     pbSEPlay("Anim/GrassWhistle",80) if i==0 
     if i >= 96
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -13641,14 +13637,14 @@ EliteBattle.defineMoveAnimation(:GRASSWHISTLE) do
     # @targetSprite.tone.green += 1.2*2
     # @targetSprite.tone.blue += 2.4*2
     @targetSprite.ox += shake
-    shake = -1 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 1 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -1 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 1 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -13892,8 +13888,8 @@ EliteBattle.defineMoveAnimation(:GROWL) do
 	GameData::Species.play_cry_from_species(@battlers[@userIndex].species, 0,85) if i == 4
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -6 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 6 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -6 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 6 if @userSprite.ox < @userSprite.width/2 - 2
     end
     @scene.wait(1,true)
   end
@@ -13901,7 +13897,7 @@ EliteBattle.defineMoveAnimation(:GROWL) do
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -14004,7 +14000,7 @@ EliteBattle.defineMoveAnimation(:GROWTH) do
     @scene.wait(1,true)
   end
   @userSprite.oy = oy
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -14400,8 +14396,8 @@ EliteBattle.defineMoveAnimation(:GUST) do
     pbSEPlay("Anim/Wind8",80) if i%24==0 && i <= 60
     if i >= 50
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -14410,13 +14406,13 @@ EliteBattle.defineMoveAnimation(:GUST) do
   end
   20.times do
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -14487,7 +14483,7 @@ EliteBattle.defineMoveAnimation(:GYROBALL) do
     @scene.wait(1,true)
   end
   EliteBattle.playMoveAnimation(:IRONHEAD, @scene, @userIndex, @targetIndex, @hitNum, @multiHit, nil, false, true)
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -14744,14 +14740,14 @@ EliteBattle.defineMoveAnimation(:HARDEN) do
     if i >= 40
       fp["bg"].opacity -= 10 if i >= 56
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -15049,8 +15045,8 @@ EliteBattle.defineMoveAnimation(:HEALBELL) do
     pbSEPlay("Anim/HealBell",80) if i==0 
     if i >= 96
       # @targetSprite.ox += shake
-      # shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      # shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      # shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      # shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       #@targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -15062,14 +15058,14 @@ EliteBattle.defineMoveAnimation(:HEALBELL) do
     # @targetSprite.tone.green += 1.2*2
     # @targetSprite.tone.blue += 2.4*2
     # @targetSprite.ox += shake
-    # shake = -1 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    # shake = 1 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    # shake = -1 if @targetSprite.ox > @targetSprite.width/2 + 2
+    # shake = 1 if @targetSprite.ox < @targetSprite.width/2 - 2
     # @targetSprite.still
     fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -15412,8 +15408,8 @@ EliteBattle.defineMoveAnimation(:HEALPULSE) do
     end
     if i >= 64
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
 	pbSEPlay("Anim/Comet Punch") if i == 64
@@ -15432,7 +15428,7 @@ EliteBattle.defineMoveAnimation(:HEALPULSE) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   fp["cir"].opacity = 0
   for i in 0...20
     @targetSprite.still
@@ -15488,8 +15484,8 @@ EliteBattle.defineMoveAnimation(:HEATWAVE) do
       @sprites["pokemon_#{i}"].tone.all += 3 if j.between?(16,48)
       if j >= 32
         @sprites["pokemon_#{i}"].ox += shake[i]
-        shake[i] = -4 if @sprites["pokemon_#{i}"].ox > @sprites["pokemon_#{i}"].bitmap.width/2 + 2
-        shake[i] = 4 if @sprites["pokemon_#{i}"].ox < @sprites["pokemon_#{i}"].bitmap.width/2 - 2
+        shake[i] = -4 if @sprites["pokemon_#{i}"].ox > @sprites["pokemon_#{i}"].width/2 + 2
+        shake[i] = 4 if @sprites["pokemon_#{i}"].ox < @sprites["pokemon_#{i}"].width/2 - 2
       end
     end
     @sprites["pokemon_#{@userIndex}"].tone.all += 3 if j < 32
@@ -15499,7 +15495,7 @@ EliteBattle.defineMoveAnimation(:HEATWAVE) do
   for i in 0...4
     next if !(@targetIsPlayer ? [0,2] : [1,3]).include?(i)
     next if !(@sprites["pokemon_#{i}"] && @sprites["pokemon_#{i}"].visible) || @sprites["pokemon_#{i}"].disposed?
-    @sprites["pokemon_#{i}"].ox = @sprites["pokemon_#{i}"].bitmap.width/2
+    @sprites["pokemon_#{i}"].ox = @sprites["pokemon_#{i}"].width/2
   end
   for j in 0...64
     fp["wave"].ox += 48
@@ -15627,8 +15623,8 @@ EliteBattle.defineMoveAnimation(:HIDDENPOWER) do
     end
     if i >= 64
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     pbSEPlay("Anim/Comet Punch") if i == 64
@@ -15647,7 +15643,7 @@ EliteBattle.defineMoveAnimation(:HIDDENPOWER) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   fp["cir"].opacity = 0
   for i in 0...20
     @targetSprite.still
@@ -16402,8 +16398,8 @@ EliteBattle.defineMoveAnimation(:HOWL) do
 	 GameData::Species.play_cry_from_species(@battlers[@userIndex].species, 0,100) if i == 4
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -6 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 6 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -6 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 6 if @userSprite.ox < @userSprite.width/2 - 2
     end
     @scene.wait(1,true)
   end
@@ -16411,7 +16407,7 @@ EliteBattle.defineMoveAnimation(:HOWL) do
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -16464,8 +16460,8 @@ EliteBattle.defineMoveAnimation(:HURRICANE) do
       @sprites["pokemon_#{i}"].tone.all += 3 if j.between?(16,48)
       if j >= 32
         @sprites["pokemon_#{i}"].ox += shake[i]
-        shake[i] = -4 if @sprites["pokemon_#{i}"].ox > @sprites["pokemon_#{i}"].bitmap.width/2 + 2
-        shake[i] = 4 if @sprites["pokemon_#{i}"].ox < @sprites["pokemon_#{i}"].bitmap.width/2 - 2
+        shake[i] = -4 if @sprites["pokemon_#{i}"].ox > @sprites["pokemon_#{i}"].width/2 + 2
+        shake[i] = 4 if @sprites["pokemon_#{i}"].ox < @sprites["pokemon_#{i}"].width/2 - 2
       end
     end
 	ax, ay = @userSprite.getAnchor
@@ -16505,7 +16501,7 @@ EliteBattle.defineMoveAnimation(:HURRICANE) do
   for i in 0...4
     next if !(@targetIsPlayer ? [0,2] : [1,3]).include?(i)
     next if !(@sprites["pokemon_#{i}"] && @sprites["pokemon_#{i}"].visible) || @sprites["pokemon_#{i}"].disposed?
-    @sprites["pokemon_#{i}"].ox = @sprites["pokemon_#{i}"].bitmap.width/2
+    @sprites["pokemon_#{i}"].ox = @sprites["pokemon_#{i}"].width/2
   end
   for j in 0...64
     fp["wave"].ox += 48
@@ -16785,8 +16781,8 @@ EliteBattle.defineMoveAnimation(:HYPERBEAM) do
     end
     if i >= 64
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     pbSEPlay("Anim/Comet Punch") if i == 64
@@ -16805,7 +16801,7 @@ EliteBattle.defineMoveAnimation(:HYPERBEAM) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   fp["cir"].opacity = 0
   for i in 0...20
     @targetSprite.still
@@ -16944,8 +16940,8 @@ EliteBattle.defineMoveAnimation(:HYPERVOICE) do
     end
     if i >= 64
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
 	GameData::Species.play_cry_from_species(@battlers[@userIndex].species, 0,100) if i == 5
@@ -16965,7 +16961,7 @@ EliteBattle.defineMoveAnimation(:HYPERVOICE) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   fp["cir"].opacity = 0
   for i in 0...20
     @targetSprite.still
@@ -17070,8 +17066,8 @@ EliteBattle.defineMoveAnimation(:HYPNOSIS) do
       #@targetSprite.zoom_y += 0.04*factor
     elsif i >= 40
       @targetSprite.ox += shake
-      shake = -8 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 4
-      shake = 8 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 4
+      shake = -8 if @targetSprite.ox > @targetSprite.width/2 + 4
+      shake = 8 if @targetSprite.ox < @targetSprite.width/2 - 4
       @targetSprite.still
     end
     zoom *= -1 if i%2 == 0
@@ -17109,8 +17105,8 @@ EliteBattle.defineMoveAnimation(:HYPNOSIS) do
     end
     # if i >= 64
       # @targetSprite.ox += shake
-      # shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      # shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      # shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      # shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       # @targetSprite.still
     # end
     fp["cir"].x, fp["cir"].y = ax, ay
@@ -17127,7 +17123,7 @@ EliteBattle.defineMoveAnimation(:HYPNOSIS) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   fp["cir"].opacity = 0
     5.times do
     @targetSprite.tone.red -= 18
@@ -17345,7 +17341,7 @@ EliteBattle.defineMoveAnimation(:ICEBEAM) do
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @targetSprite.tone = Tone.new(0,0,0)
   @vector.reset if !@multiHit
   @vector.inc = 0.2
@@ -17454,12 +17450,12 @@ EliteBattle.defineMoveAnimation(:ICEFANG) do
         @targetSprite.tone.blue += 8
       end
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     if i == 72
-      @targetSprite.ox = @targetSprite.bitmap.width/2
+      @targetSprite.ox = @targetSprite.width/2
       @vector.reset if !@multiHit
     end
     @scene.wait(1,true)
@@ -17555,13 +17551,13 @@ EliteBattle.defineMoveAnimation(:ICEPUNCH) do
         @targetSprite.tone.blue += 8
       end
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @sprites["battlebg"].focus
   20.times do
@@ -17636,8 +17632,7 @@ EliteBattle.defineMoveAnimation(:ICESHARD) do | args |
 	@userSprite.opacity += 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
-  #frame.dispose
+  @userSprite.ox = @userSprite.width/2
   pbDisposeSpriteHash(fp)
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
@@ -17785,7 +17780,7 @@ EliteBattle.defineMoveAnimation(:ICICLESPEAR) do | args |
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @scene.wait(1,true)
   pbDisposeSpriteHash(fp)
   @vector.reset if !@multiHit
@@ -17896,8 +17891,8 @@ EliteBattle.defineMoveAnimation(:ICYWIND) do
           @targetSprite.tone.blue += 4.8 if @targetSprite.tone.blue < 96
         end
         @targetSprite.ox += shake[m]
-        shake[m] = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-        shake[m] = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+        shake[m] = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+        shake[m] = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
         @targetSprite.still
         for k in 0...8
           if fp["i#{m}#{k}"].opacity == 0 && fp["i#{m}#{k}"].src_rect.x == 0
@@ -17927,7 +17922,7 @@ EliteBattle.defineMoveAnimation(:ICYWIND) do
   for m in 0...indexes.length
     @targetSprite = @sprites["pokemon_#{indexes[m]}"]
     next if !@targetSprite || @targetSprite.disposed? || @targetSprite.fainted || !@targetSprite.visible
-    @targetSprite.ox = @targetSprite.bitmap.width/2
+    @targetSprite.ox = @targetSprite.width/2
     @targetSprite.tone = Tone.new(0,0,0,0)
   end
   @vector.reset if !@multiHit
@@ -18002,8 +17997,8 @@ EliteBattle.defineMoveAnimation(:INCINERATE) do
       @targetSprite.tone.green -= 1.2*2 if @targetSprite.tone.green > -24*2
       @targetSprite.tone.blue -= 2.4*2 if @targetSprite.tone.blue > -48*2
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -18015,14 +18010,14 @@ EliteBattle.defineMoveAnimation(:INCINERATE) do
     @targetSprite.tone.green += 1.2*2
     @targetSprite.tone.blue += 2.4*2
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     #fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -18096,8 +18091,8 @@ EliteBattle.defineMoveAnimation(:INFERNO) do
       @targetSprite.tone.green -= 1.2*2 if @targetSprite.tone.green > -24*2
       @targetSprite.tone.blue -= 2.4*2 if @targetSprite.tone.blue > -48*2
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -18109,14 +18104,14 @@ EliteBattle.defineMoveAnimation(:INFERNO) do
     @targetSprite.tone.green += 1.2*2
     @targetSprite.tone.blue += 2.4*2
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -18257,7 +18252,7 @@ EliteBattle.defineMoveAnimation(:INGRAIN) do
 	end
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -18759,8 +18754,8 @@ EliteBattle.defineMoveAnimation(:JUDGMENT) do
     fp["r2#{j}"] = Sprite.new(@viewport)
     fp["r2#{j}"].bitmap = pbBitmap("Graphics/EBDX/Animations/Moves/eb519_10")
     fp["r2#{j}"].center!
-    fp["r2#{j}"].x = @targetSprite.x - @targetSprite.ox + rand(@targetSprite.bitmap.width)
-    fp["r2#{j}"].y = @targetSprite.y - @targetSprite.oy + rand(@targetSprite.bitmap.height)
+    fp["r2#{j}"].x = @targetSprite.x - @targetSprite.ox + rand(@targetSprite.width)
+    fp["r2#{j}"].y = @targetSprite.y - @targetSprite.oy + rand(@targetSprite.height)
     fp["r2#{j}"].z = @targetSprite.z + 1 + rand(2)
     fp["r2#{j}"].visible = false
   end
@@ -18995,8 +18990,8 @@ EliteBattle.defineMoveAnimation(:LASERFOCUS) do
 	pbSEPlay("Anim/LockOn",80) if i == 5
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -6 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 6 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -6 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 6 if @userSprite.ox < @userSprite.width/2 - 2
     end
 	if i.between?(2,10)
 		fp["l"].opacity += 20
@@ -19042,7 +19037,7 @@ EliteBattle.defineMoveAnimation(:LASERFOCUS) do
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -19440,8 +19435,8 @@ EliteBattle.defineMoveAnimation(:LEAFSTORM) do
     fp["cir"].tone = [Tone.new(0,0,0),Tone.new(155,155,155)][k]
     if i >= 64
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     for m in 0...8
@@ -19456,7 +19451,7 @@ EliteBattle.defineMoveAnimation(:LEAFSTORM) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   for i in 0...20
     @targetSprite.still
     if i < 10
@@ -19521,8 +19516,8 @@ EliteBattle.defineMoveAnimation(:LEAFTORNADO) do
       @sprites["pokemon_#{i}"].tone.all += 3 if j.between?(16,48)
       if j >= 32
         @sprites["pokemon_#{i}"].ox += shake[i]
-        shake[i] = -4 if @sprites["pokemon_#{i}"].ox > @sprites["pokemon_#{i}"].bitmap.width/2 + 2
-        shake[i] = 4 if @sprites["pokemon_#{i}"].ox < @sprites["pokemon_#{i}"].bitmap.width/2 - 2
+        shake[i] = -4 if @sprites["pokemon_#{i}"].ox > @sprites["pokemon_#{i}"].width/2 + 2
+        shake[i] = 4 if @sprites["pokemon_#{i}"].ox < @sprites["pokemon_#{i}"].width/2 - 2
       end
     end
 	ax, ay = @userSprite.getAnchor
@@ -19562,7 +19557,7 @@ EliteBattle.defineMoveAnimation(:LEAFTORNADO) do
   for i in 0...4
     next if !(@targetIsPlayer ? [0,2] : [1,3]).include?(i)
     next if !(@sprites["pokemon_#{i}"] && @sprites["pokemon_#{i}"].visible) || @sprites["pokemon_#{i}"].disposed?
-    @sprites["pokemon_#{i}"].ox = @sprites["pokemon_#{i}"].bitmap.width/2
+    @sprites["pokemon_#{i}"].ox = @sprites["pokemon_#{i}"].width/2
   end
   for j in 0...64
     fp["wave"].ox += 48
@@ -19644,14 +19639,14 @@ EliteBattle.defineMoveAnimation(:LEECHLIFE) do
     if i >= 40
      #fp["bg"].opacity -= 10 if i >= 56
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   EliteBattle.playMoveAnimation(:ABSORB, @scene, @userIndex, @targetIndex, @hitNum, @multiHit, nil, false, true)
   pbDisposeSpriteHash(fp)
@@ -19778,8 +19773,8 @@ EliteBattle.defineMoveAnimation(:LEER) do
     @userSprite.still
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -6 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 6 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -6 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 6 if @userSprite.ox < @userSprite.width/2 - 2
     end
 	if i.between?(2,10)
 		fp["l"].opacity += 20
@@ -19825,7 +19820,7 @@ EliteBattle.defineMoveAnimation(:LEER) do
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -20128,8 +20123,8 @@ EliteBattle.defineMoveAnimation(:LOCKON) do
 	pbSEPlay("Anim/LockOn",80) if i == 5
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -6 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 6 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -6 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 6 if @userSprite.ox < @userSprite.width/2 - 2
     end
 	if i.between?(2,10)
 		fp["l"].opacity += 20
@@ -20175,7 +20170,7 @@ EliteBattle.defineMoveAnimation(:LOCKON) do
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -20498,8 +20493,7 @@ EliteBattle.defineMoveAnimation(:MACHPUNCH) do | args |
 	@userSprite.opacity += 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
-  #frame.dispose
+  @userSprite.ox = @userSprite.width/2
   pbDisposeSpriteHash(fp)
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
@@ -20619,8 +20613,8 @@ EliteBattle.defineMoveAnimation(:MAGICALLEAF) do
     fp["cir"].tone = [Tone.new(0,0,0),Tone.new(155,155,155)][k]
     if i >= 64 
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     for m in 0...8
@@ -20635,7 +20629,7 @@ EliteBattle.defineMoveAnimation(:MAGICALLEAF) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @sprites["battlebg"].focus
   @vector.reset if !@multiHit
   @vector.inc = 0.2
@@ -20901,7 +20895,7 @@ EliteBattle.defineMoveAnimation(:MAGNETRISE) do
     @scene.wait(1,true)
   end
   @userSprite.oy = oy
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -20970,8 +20964,8 @@ EliteBattle.defineMoveAnimation(:MEANLOOK) do
 	pbSEPlay("Anim/ScaryFace",80) if i == 5
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -6 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 6 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -6 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 6 if @userSprite.ox < @userSprite.width/2 - 2
     end
 	if i.between?(2,10)
 		fp["l"].opacity += 20
@@ -21017,7 +21011,7 @@ EliteBattle.defineMoveAnimation(:MEANLOOK) do
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -21114,7 +21108,7 @@ EliteBattle.defineMoveAnimation(:MEDITATE) do
     @scene.wait(1,true)
   end
   @userSprite.oy = oy
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -21702,12 +21696,12 @@ EliteBattle.defineMoveAnimation(:METALCLAW) do
     fp["claw2"].visible = false if i == 32
     if i.between?(4,12) || i.between?(20,28)
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
     end
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -21827,8 +21821,8 @@ EliteBattle.defineMoveAnimation(:METALSOUND) do
     end
     if i >= 64
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     pbSEPlay("Anim/Comet Punch") if i == 64
@@ -21847,7 +21841,7 @@ EliteBattle.defineMoveAnimation(:METALSOUND) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   fp["cir"].opacity = 0
   for i in 0...20
     @targetSprite.still
@@ -22650,8 +22644,8 @@ EliteBattle.defineMoveAnimation(:MOONBLAST) do
     fp["r2#{j}"] = Sprite.new(@viewport)
     fp["r2#{j}"].bitmap = pbBitmap("Graphics/EBDX/Animations/Moves/eb519_10")
     fp["r2#{j}"].center!
-    fp["r2#{j}"].x = @targetSprite.x - @targetSprite.ox + rand(@targetSprite.bitmap.width)
-    fp["r2#{j}"].y = @targetSprite.y - @targetSprite.oy + rand(@targetSprite.bitmap.height)
+    fp["r2#{j}"].x = @targetSprite.x - @targetSprite.ox + rand(@targetSprite.width)
+    fp["r2#{j}"].y = @targetSprite.y - @targetSprite.oy + rand(@targetSprite.height)
     fp["r2#{j}"].z = @targetSprite.z + 1 + rand(2)
     fp["r2#{j}"].visible = false
   end
@@ -22940,7 +22934,7 @@ EliteBattle.defineMoveAnimation(:MUDBOMB) do | args |
     fp["c#{j}"].bitmap = pbBitmap("Graphics/EBDX/Animations/Moves/eb429_3_2")
     fp["c#{j}"].center!
     fp["c#{j}"].x, fp["c#{j}"].y = @targetSprite.getCenter(true)
-    fp["c#{j}"].y -= (@targetSprite.bitmap.height*0.5)*@userSprite.zoom_y
+    fp["c#{j}"].y -= (@targetSprite.height*0.5)*@userSprite.zoom_y
     r = (48 + rand(32))*@targetSprite.zoom_x
     fp["c#{j}"].end_x = fp["c#{j}"].x - r + rand(r*2)
     fp["c#{j}"].end_y = fp["c#{j}"].y - (52 - rand(64))*@targetSprite.zoom_y
@@ -23060,8 +23054,8 @@ EliteBattle.defineMoveAnimation(:MUDDYWATER) do
 		  fp["p#{j}"].color.alpha -= 8
 	  end
       @targetSprite.ox += shake
-      shake = -8 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 8 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -8 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 8 if @targetSprite.ox < @targetSprite.width/2 - 2
 	  if i < 55
 		@userSprite.color.alpha += 10
 	  else
@@ -23072,7 +23066,7 @@ EliteBattle.defineMoveAnimation(:MUDDYWATER) do
     end
 	@scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -23240,7 +23234,7 @@ EliteBattle.defineMoveAnimation(:MUDSLAP) do | args |
     fp["c#{j}"].bitmap = pbBitmap("Graphics/EBDX/Animations/Moves/eb429_3_2")
     fp["c#{j}"].center!
     fp["c#{j}"].x, fp["c#{j}"].y = @targetSprite.getCenter(true)
-    fp["c#{j}"].y -= (@targetSprite.bitmap.height*0.5)*@userSprite.zoom_y
+    fp["c#{j}"].y -= (@targetSprite.height*0.5)*@userSprite.zoom_y
     r = (48 + rand(32))*@targetSprite.zoom_x
     fp["c#{j}"].end_x = fp["c#{j}"].x - r + rand(r*2)
     fp["c#{j}"].end_y = fp["c#{j}"].y - (52 - rand(64))*@targetSprite.zoom_y
@@ -23347,7 +23341,7 @@ EliteBattle.defineMoveAnimation(:MUDSPORT) do
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -23419,8 +23413,8 @@ EliteBattle.defineMoveAnimation(:MYSTICALFIRE) do
       @targetSprite.tone.green -= 1.2*2 if @targetSprite.tone.green > -24*2
       @targetSprite.tone.blue -= 2.4*2 if @targetSprite.tone.blue > -48*2
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -23432,14 +23426,14 @@ EliteBattle.defineMoveAnimation(:MYSTICALFIRE) do
     @targetSprite.tone.green += 1.2*2
     @targetSprite.tone.blue += 2.4*2
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -23549,7 +23543,7 @@ EliteBattle.defineMoveAnimation(:NASTYPLOT) do
     @scene.wait(1,true)
   end
   @userSprite.oy = oy
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -23752,14 +23746,14 @@ EliteBattle.defineMoveAnimation(:NEEDLEARM) do | args |
         # @targetSprite.tone.blue -= 3*2 if @targetSprite.tone.blue > -48*2
       # end
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -23799,8 +23793,8 @@ EliteBattle.defineMoveAnimation(:NIGHTSHADE) do
   for i in 0...24
     if i < 24
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @targetSprite.tone.red -= 16 if i < 16
@@ -23829,7 +23823,7 @@ EliteBattle.defineMoveAnimation(:NIGHTSHADE) do
     @scene.wait
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -23916,12 +23910,12 @@ EliteBattle.defineMoveAnimation(:NIGHTSLASH) do
       end
       fp["slash"].opacity -= 32
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
       @scene.wait
     end
-    @targetSprite.ox = @targetSprite.bitmap.width/2
+    @targetSprite.ox = @targetSprite.width/2
     dx.clear
     dy.clear
     fp["slash"].mirror = true
@@ -24059,8 +24053,8 @@ EliteBattle.defineMoveAnimation(:OCTAZOOKA) do
     end
     if i >= 30
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     pbSEPlay("Anim/Water5") if i%10 == 0
@@ -24082,7 +24076,7 @@ EliteBattle.defineMoveAnimation(:OCTAZOOKA) do
   fp["172"].dispose
   fp["182"].dispose
   fp["192"].dispose
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   fp["cir"].opacity = 0
   for i in 0...20
     @targetSprite.still
@@ -24135,8 +24129,8 @@ EliteBattle.defineMoveAnimation(:OMINOUSWIND) do
       @sprites["pokemon_#{i}"].tone.all += 3 if j.between?(16,48)
       if j >= 32
         @sprites["pokemon_#{i}"].ox += shake[i]
-        shake[i] = -4 if @sprites["pokemon_#{i}"].ox > @sprites["pokemon_#{i}"].bitmap.width/2 + 2
-        shake[i] = 4 if @sprites["pokemon_#{i}"].ox < @sprites["pokemon_#{i}"].bitmap.width/2 - 2
+        shake[i] = -4 if @sprites["pokemon_#{i}"].ox > @sprites["pokemon_#{i}"].width/2 + 2
+        shake[i] = 4 if @sprites["pokemon_#{i}"].ox < @sprites["pokemon_#{i}"].width/2 - 2
       end
     end
     @sprites["pokemon_#{@userIndex}"].tone.all += 3 if j < 32
@@ -24146,7 +24140,7 @@ EliteBattle.defineMoveAnimation(:OMINOUSWIND) do
   for i in 0...4
     next if !(@targetIsPlayer ? [0,2] : [1,3]).include?(i)
     next if !(@sprites["pokemon_#{i}"] && @sprites["pokemon_#{i}"].visible) || @sprites["pokemon_#{i}"].disposed?
-    @sprites["pokemon_#{i}"].ox = @sprites["pokemon_#{i}"].bitmap.width/2
+    @sprites["pokemon_#{i}"].ox = @sprites["pokemon_#{i}"].width/2
   end
   for j in 0...64
     fp["wave"].ox += 48
@@ -24327,8 +24321,8 @@ EliteBattle.defineMoveAnimation(:ORIGINPULSE) do
     fp["r2#{j}"] = Sprite.new(@viewport)
     fp["r2#{j}"].bitmap = pbBitmap("Graphics/EBDX/Animations/Moves/eb634_10")
     fp["r2#{j}"].center!
-    fp["r2#{j}"].x = @targetSprite.x - @targetSprite.ox + rand(@targetSprite.bitmap.width)
-    fp["r2#{j}"].y = @targetSprite.y - @targetSprite.oy + rand(@targetSprite.bitmap.height)
+    fp["r2#{j}"].x = @targetSprite.x - @targetSprite.ox + rand(@targetSprite.width)
+    fp["r2#{j}"].y = @targetSprite.y - @targetSprite.oy + rand(@targetSprite.height)
     fp["r2#{j}"].z = @targetSprite.z + 1 + rand(2)
     fp["r2#{j}"].visible = false
   end
@@ -24948,8 +24942,8 @@ EliteBattle.defineMoveAnimation(:PERISHSONG) do
     pbSEPlay("Anim/PerishSong",80) if i==0 
     if i >= 96
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -24961,14 +24955,14 @@ EliteBattle.defineMoveAnimation(:PERISHSONG) do
     # @targetSprite.tone.green += 1.2*2
     # @targetSprite.tone.blue += 2.4*2
     @targetSprite.ox += shake
-    shake = -1 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 1 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -1 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 1 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -25090,8 +25084,8 @@ EliteBattle.defineMoveAnimation(:PETALBLIZZARD) do
     fp["cir"].tone = [Tone.new(0,0,0),Tone.new(155,155,155)][k]
     if i >= 64
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     for m in 0...8
@@ -25108,7 +25102,7 @@ EliteBattle.defineMoveAnimation(:PETALBLIZZARD) do
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @sprites["battlebg"].focus
   @vector.reset if !@multiHit
   @vector.inc = 0.2
@@ -25373,7 +25367,7 @@ EliteBattle.defineMoveAnimation(:PINMISSILE) do | args |
       fp["bg"].opacity -= 20
       @scene.wait(1,true)
     end
-    @targetSprite.ox = @targetSprite.bitmap.width/2
+    @targetSprite.ox = @targetSprite.width/2
     @targetSprite.color.alpha = 0
     @scene.wait(1,true)
   ensure
@@ -26012,8 +26006,8 @@ EliteBattle.defineMoveAnimation(:POUND) do
 	pbSEPlay("EBDX/Anim/move1",100) if i == 4 || i == 8
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -8 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 8 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -8 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 8 if @userSprite.ox < @userSprite.width/2 - 2
     end
     @scene.wait(1,true)
   end
@@ -26024,7 +26018,7 @@ EliteBattle.defineMoveAnimation(:POUND) do
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -26350,7 +26344,7 @@ EliteBattle.defineMoveAnimation(:POWERTRIP) do
   @scene.wait(5,true)
   EliteBattle.playMoveAnimation(:NASTYPLOT, @scene, @userIndex, @targetIndex, @hitNum, @multiHit, nil, false, true)
   EliteBattle.playMoveAnimation(:BEATUP, @scene, @userIndex, @targetIndex, @hitNum, @multiHit, nil, false, true)
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -26538,7 +26532,7 @@ EliteBattle.defineMoveAnimation(:PSYBEAM) do
     @targetSprite.still
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @targetSprite.tone = Tone.new(0,0,0)
   pbDisposeSpriteHash(fp)
 end
@@ -26580,8 +26574,8 @@ EliteBattle.defineMoveAnimation(:PSYCHIC) do
       @targetSprite.zoom_y += 0.04*factor
     elsif i >= 40
       @targetSprite.ox += shake
-      shake = -8 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 4
-      shake = 8 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 4
+      shake = -8 if @targetSprite.ox > @targetSprite.width/2 + 4
+      shake = 8 if @targetSprite.ox < @targetSprite.width/2 - 4
       @targetSprite.still
     end
     zoom *= -1 if i%2 == 0
@@ -26589,7 +26583,7 @@ EliteBattle.defineMoveAnimation(:PSYCHIC) do
     fp["bg"].zoom_y += 0.04*zoom
     @scene.wait(1,(i<62))
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   10.times do
     @targetSprite.tone.red -= 18
     @targetSprite.tone.green -= 18
@@ -27490,8 +27484,8 @@ EliteBattle.defineMoveAnimation(:PSYWAVE) do
     end
     if i >= 64
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
 	pbSEPlay("Anim/Comet Punch") if i == 64
@@ -27510,7 +27504,7 @@ EliteBattle.defineMoveAnimation(:PSYWAVE) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   fp["cir"].opacity = 0
   for i in 0...20
     @targetSprite.still
@@ -27597,8 +27591,7 @@ EliteBattle.defineMoveAnimation(:QUICKATTACK) do | args |
 	@userSprite.opacity += 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
-  #frame.dispose
+  @userSprite.ox = @userSprite.width/2
   pbDisposeSpriteHash(fp)
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
@@ -27929,7 +27922,7 @@ EliteBattle.defineMoveAnimation(:RAPIDSPIN) do
     @scene.wait(1,true)
   end
   EliteBattle.playMoveAnimation(:COMETPUNCH, @scene, @userIndex, @targetIndex, @hitNum, @multiHit, nil, false, true)
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -28042,8 +28035,8 @@ EliteBattle.defineMoveAnimation(:RAZORLEAF) do
     fp["cir"].tone = [Tone.new(0,0,0),Tone.new(155,155,155)][k]
     if i >= 64
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     for m in 0...8
@@ -28056,7 +28049,7 @@ EliteBattle.defineMoveAnimation(:RAZORLEAF) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @sprites["battlebg"].focus
   @vector.reset if !@multiHit
   @vector.inc = 0.2
@@ -28229,8 +28222,8 @@ EliteBattle.defineMoveAnimation(:RAZORWIND_CHARGE) do
     pbSEPlay("Anim/Wind8",80) if i%24==0 && i <= 60
     if i >= 50
       @userSprite.ox += shake
-      shake = -2 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 2 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -2 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 2 if @userSprite.ox < @userSprite.width/2 - 2
       @userSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -28239,13 +28232,13 @@ EliteBattle.defineMoveAnimation(:RAZORWIND_CHARGE) do
   end
   20.times do
     @userSprite.ox += shake
-    shake = -2 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-    shake = 2 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+    shake = -2 if @userSprite.ox > @userSprite.width/2 + 2
+    shake = 2 if @userSprite.ox < @userSprite.width/2 - 2
     @userSprite.still
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -28620,8 +28613,8 @@ EliteBattle.defineMoveAnimation(:ROAR) do
 	 GameData::Species.play_cry_from_species(@battlers[@userIndex].species, 0,100) if i == 4
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -6 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 6 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -6 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 6 if @userSprite.ox < @userSprite.width/2 - 2
     end
     @scene.wait(1,true)
   end
@@ -28629,7 +28622,7 @@ EliteBattle.defineMoveAnimation(:ROAR) do
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -28889,8 +28882,8 @@ EliteBattle.defineMoveAnimation(:ROCKBLAST) do
     end
     if i >= 30
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     pbSEPlay("EBDX/Anim/rock2") if i%10 == 0
@@ -28912,7 +28905,7 @@ EliteBattle.defineMoveAnimation(:ROCKBLAST) do
   fp["172"].dispose
   fp["182"].dispose
   fp["192"].dispose
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   fp["cir"].opacity = 0
   for i in 0...20
     @targetSprite.still
@@ -29143,7 +29136,7 @@ EliteBattle.defineMoveAnimation(:ROCKSLIDE) do
       fp["r#{m}#{j}"].z = @targetSprite.z + 1
       da.push(rand(2)==0 ? 1 : -1)
     end
-    width = @targetSprite.bitmap.width/2 - 16
+    width = @targetSprite.width/2 - 16
     max = 16# + (width/16)
     for j in 0...max
       fp["d#{m}#{j}"] = Sprite.new(@viewport)
@@ -29212,7 +29205,7 @@ EliteBattle.defineMoveAnimation(:ROCKSMASH) do
   EliteBattle.playMoveAnimation(:WAKEUPSLAP, @scene, @userIndex, @targetIndex, @hitNum, @multiHit, nil, false, true)
   EliteBattle.playCommonAnimation(:ROCKSPLASH, @scene, @userIndex, @targetIndex, @hitNum, @multiHit, nil, false, true)
   @multiHit = false
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -29255,7 +29248,7 @@ EliteBattle.defineMoveAnimation(:ROCKTHROW) do
       fp["r#{j}"].z = @targetSprite.z + 1
       da.push(rand(2)==0 ? 1 : -1)
     end
-    width = @targetSprite.bitmap.width/2 - 16
+    width = @targetSprite.width/2 - 16
     max = 16# + (width/16)
     for j in 0...max
       fp["d#{j}"] = Sprite.new(@viewport)
@@ -29369,7 +29362,7 @@ EliteBattle.defineMoveAnimation(:ROLLOUT) do
     @scene.wait(1,true)
   end
   EliteBattle.playCommonAnimation(:ROCKSPLASH, @scene, @userIndex, @targetIndex, @hitNum, @multiHit, nil, false, true)
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -29558,8 +29551,8 @@ EliteBattle.defineMoveAnimation(:ROUND) do
     end
     if i >= 64
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     pbSEPlay("Anim/Comet Punch") if i == 64
@@ -29578,7 +29571,7 @@ EliteBattle.defineMoveAnimation(:ROUND) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   fp["cir"].opacity = 0
   for i in 0...20
     @targetSprite.still
@@ -29667,8 +29660,8 @@ EliteBattle.defineMoveAnimation(:SACREDFIRE) do
       @targetSprite.tone.green -= 1.2*2 if @targetSprite.tone.green > -24*2
       @targetSprite.tone.blue -= 2.4*2 if @targetSprite.tone.blue > -48*2
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -29680,14 +29673,14 @@ EliteBattle.defineMoveAnimation(:SACREDFIRE) do
     @targetSprite.tone.green += 1.2*2
     @targetSprite.tone.blue += 2.4*2
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -29933,7 +29926,7 @@ EliteBattle.defineMoveAnimation(:SCALD) do
   @vector.set(@scene.getRealVector(@targetIndex, @targetIsPlayer))
   @scene.wait(1,true)
   EliteBattle.playCommonAnimation(:BURN, @scene, @userIndex, @targetIndex, @hitNum, @multiHit, nil, false, true)
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -30018,8 +30011,8 @@ EliteBattle.defineMoveAnimation(:SCARYFACE) do
     @userSprite.still
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -6 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 6 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -6 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 6 if @userSprite.ox < @userSprite.width/2 - 2
     end
 	if i.between?(2,10)
 		fp["l"].opacity += 20
@@ -30065,7 +30058,7 @@ EliteBattle.defineMoveAnimation(:SCARYFACE) do
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -30240,8 +30233,8 @@ EliteBattle.defineMoveAnimation(:SCREECH) do
     end
     if i >= 64
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
 	GameData::Species.play_cry_from_species(@battlers[@userIndex].species, 0,100) if i == 5
@@ -30261,7 +30254,7 @@ EliteBattle.defineMoveAnimation(:SCREECH) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   fp["cir"].opacity = 0
   for i in 0...20
     @targetSprite.still
@@ -30657,8 +30650,7 @@ EliteBattle.defineMoveAnimation(:SHADOWFORCE_HIDE) do | args |
 	@userSprite.opacity += 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
-  #frame.dispose
+  @userSprite.ox = @userSprite.width/2
   pbDisposeSpriteHash(fp)
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
@@ -30843,14 +30835,14 @@ EliteBattle.defineMoveAnimation(:SHADOWPUNCH) do | args |
         @targetSprite.tone.blue -= 3*2 if @targetSprite.tone.blue > -48*2
       end
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -30914,8 +30906,7 @@ EliteBattle.defineMoveAnimation(:SHADOWSNEAK) do | args |
 	@userSprite.opacity += 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
-  #frame.dispose
+  @userSprite.ox = @userSprite.width/2
   pbDisposeSpriteHash(fp)
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
@@ -31005,7 +30996,7 @@ EliteBattle.defineMoveAnimation(:SIGNALBEAM) do
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @targetSprite.tone = Tone.new(0,0,0,0)
   @vector.reset if !@multiHit
   @vector.inc = 0.2
@@ -31048,8 +31039,8 @@ EliteBattle.defineMoveAnimation(:SILVERWIND) do
       @sprites["pokemon_#{i}"].tone.all += 3 if j.between?(16,48)
       if j >= 32
         @sprites["pokemon_#{i}"].ox += shake[i]
-        shake[i] = -4 if @sprites["pokemon_#{i}"].ox > @sprites["pokemon_#{i}"].bitmap.width/2 + 2
-        shake[i] = 4 if @sprites["pokemon_#{i}"].ox < @sprites["pokemon_#{i}"].bitmap.width/2 - 2
+        shake[i] = -4 if @sprites["pokemon_#{i}"].ox > @sprites["pokemon_#{i}"].width/2 + 2
+        shake[i] = 4 if @sprites["pokemon_#{i}"].ox < @sprites["pokemon_#{i}"].width/2 - 2
       end
     end
 	ax, ay = @userSprite.getAnchor
@@ -31062,7 +31053,7 @@ EliteBattle.defineMoveAnimation(:SILVERWIND) do
   for i in 0...4
     next if !(@targetIsPlayer ? [0,2] : [1,3]).include?(i)
     next if !(@sprites["pokemon_#{i}"] && @sprites["pokemon_#{i}"].visible) || @sprites["pokemon_#{i}"].disposed?
-    @sprites["pokemon_#{i}"].ox = @sprites["pokemon_#{i}"].bitmap.width/2
+    @sprites["pokemon_#{i}"].ox = @sprites["pokemon_#{i}"].width/2
   end
   for j in 0...64
     fp["wave"].ox += 48
@@ -31156,8 +31147,8 @@ EliteBattle.defineMoveAnimation(:SING) do
     pbSEPlay("Anim/Sing",80) if i==0 
     if i >= 96
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -31169,14 +31160,14 @@ EliteBattle.defineMoveAnimation(:SING) do
     # @targetSprite.tone.green += 1.2*2
     # @targetSprite.tone.blue += 2.4*2
     @targetSprite.ox += shake
-    shake = -1 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 1 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -1 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 1 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     #fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -31509,8 +31500,8 @@ EliteBattle.defineMoveAnimation(:SKYATTACK_ATK) do
     fp["bg"].color.alpha += 16
     fp["bg"].update
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 4
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 4
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 4
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 4
     @targetSprite.still
     cx, cy = @targetSprite.getCenter(true)
     if !@targetIsPlayer
@@ -31520,7 +31511,7 @@ EliteBattle.defineMoveAnimation(:SKYATTACK_ATK) do
     end
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   16.times do
     fp["bg"].update
     fp["bg"].opacity -= 16
@@ -31668,8 +31659,8 @@ EliteBattle.defineMoveAnimation(:SKYDROP_UP) do
     fp["bg"].color.alpha += 16
     fp["bg"].update
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 4
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 4
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 4
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 4
     @targetSprite.still
     cx, cy = @targetSprite.getCenter(true)
     if !@targetIsPlayer
@@ -31727,7 +31718,7 @@ EliteBattle.defineMoveAnimation(:SKYDROP_UP) do
     fp["fly"].opacity -= 25.5 if i >= 10
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
     @userSprite.visible = false
     @userSprite.hidden = true 
 	@targetSprite.visible = false
@@ -31939,8 +31930,8 @@ EliteBattle.defineMoveAnimation(:SLEEPTALK) do
 	 GameData::Species.play_cry_from_species(@battlers[@userIndex].species, 0,100) if i == 4
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -6 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 6 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -6 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 6 if @userSprite.ox < @userSprite.width/2 - 2
     end
     @scene.wait(1,true)
   end
@@ -31948,7 +31939,7 @@ EliteBattle.defineMoveAnimation(:SLEEPTALK) do
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -32008,7 +31999,7 @@ EliteBattle.defineMoveAnimation(:SLUDGEBOMB) do | args |
     fp["c#{j}"].bitmap = pbBitmap("Graphics/EBDX/Animations/Moves/eb429_3")
     fp["c#{j}"].center!
     fp["c#{j}"].x, fp["c#{j}"].y = @targetSprite.getCenter(true)
-    fp["c#{j}"].y -= (@targetSprite.bitmap.height*0.5)*@userSprite.zoom_y
+    fp["c#{j}"].y -= (@targetSprite.height*0.5)*@userSprite.zoom_y
     r = (48 + rand(32))*@targetSprite.zoom_x
     fp["c#{j}"].end_x = fp["c#{j}"].x - r + rand(r*2)
     fp["c#{j}"].end_y = fp["c#{j}"].y - (52 - rand(64))*@targetSprite.zoom_y
@@ -32408,8 +32399,8 @@ EliteBattle.defineMoveAnimation(:SNARL) do
 	 GameData::Species.play_cry_from_species(@battlers[@userIndex].species, 0,85) if i == 4
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -6 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 6 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -6 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 6 if @userSprite.ox < @userSprite.width/2 - 2
     end
     @scene.wait(1,true)
   end
@@ -32508,8 +32499,8 @@ EliteBattle.defineMoveAnimation(:SNORE) do
 	 GameData::Species.play_cry_from_species(@battlers[@userIndex].species, 0,85) if i == 4
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -6 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 6 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -6 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 6 if @userSprite.ox < @userSprite.width/2 - 2
     end
     @scene.wait(1,true)
   end
@@ -32700,8 +32691,8 @@ EliteBattle.defineMoveAnimation(:SOLARBEAM_ATK) do
       @targetSprite.tone.green += 3.4 if @targetSprite.tone.green < 122.4
       @targetSprite.tone.blue += 0.15 if @targetSprite.tone.blue < 5.4
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -32713,14 +32704,14 @@ EliteBattle.defineMoveAnimation(:SOLARBEAM_ATK) do
     @targetSprite.tone.green -= 6.1
     @targetSprite.tone.blue -= 0.27
     @targetSprite.ox += shake
-    shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @targetSprite.tone = Tone.new(0,0,0)
   @vector.reset
   @vector.inc = 0.2
@@ -33047,8 +33038,8 @@ EliteBattle.defineMoveAnimation(:SONICBOOM) do
     end
     if i >= 64
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     pbSEPlay("Anim/Comet Punch") if i == 64
@@ -33067,7 +33058,7 @@ EliteBattle.defineMoveAnimation(:SONICBOOM) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   fp["cir"].opacity = 0
   for i in 0...20
     @targetSprite.still
@@ -33721,8 +33712,8 @@ EliteBattle.defineMoveAnimation(:SPITUP) do
     end
     if i >= 64
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     pbSEPlay("Anim/Comet Punch") if i == 64
@@ -33741,7 +33732,7 @@ EliteBattle.defineMoveAnimation(:SPITUP) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   fp["cir"].opacity = 0
   for i in 0...20
     @targetSprite.still
@@ -33820,7 +33811,7 @@ EliteBattle.defineMoveAnimation(:SPLASH) do
   end
   @userSprite.ox = OX
   @userSprite.oy = OY
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -33857,8 +33848,8 @@ EliteBattle.defineMoveAnimation(:SPOTLIGHT) do
 	GameData::Species.play_cry_from_species(@battlers[@userIndex].species, 0,85) if i == 4
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -6 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 6 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -6 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 6 if @userSprite.ox < @userSprite.width/2 - 2
     end
     @scene.wait(1,true)
   end
@@ -33908,7 +33899,7 @@ EliteBattle.defineMoveAnimation(:SPOTLIGHT) do
     fp["bg"].opacity -=12
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -34062,7 +34053,7 @@ EliteBattle.defineMoveAnimation(:STEAMROLLER) do
     @scene.wait(1,true)
   end
   EliteBattle.playMoveAnimation(:COMETPUNCH, @scene, @userIndex, @targetIndex, @hitNum, @multiHit, nil, false, true)
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -34782,7 +34773,7 @@ EliteBattle.defineMoveAnimation(:SUPERPOWER) do
   @scene.wait(5,true)
   EliteBattle.playMoveAnimation(:DRAGONDANCE, @scene, @userIndex, @targetIndex, @hitNum, @multiHit, nil, false, true)
   EliteBattle.playMoveAnimation(:FINALGAMBIT, @scene, @userIndex, @targetIndex, @hitNum, @multiHit, nil, false, true)
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -34901,8 +34892,8 @@ EliteBattle.defineMoveAnimation(:SUPERSONIC) do
     end
     if i >= 64
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     pbSEPlay("Anim/Comet Punch") if i == 64
@@ -34921,7 +34912,7 @@ EliteBattle.defineMoveAnimation(:SUPERSONIC) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   fp["cir"].opacity = 0
   for i in 0...20
     @targetSprite.still
@@ -35019,8 +35010,8 @@ EliteBattle.defineMoveAnimation(:SURF) do
 		  fp["p#{j}"].color.alpha -= 8
 	  end
       @targetSprite.ox += shake
-      shake = -8 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 8 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -8 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 8 if @targetSprite.ox < @targetSprite.width/2 - 2
 	  if i < 55
 		@userSprite.color.alpha += 10
 	  else
@@ -35031,7 +35022,7 @@ EliteBattle.defineMoveAnimation(:SURF) do
     end
 	@scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -35107,8 +35098,8 @@ EliteBattle.defineMoveAnimation(:SWEETKISS) do | args |
     if i >= 96
       @targetSprite.tone.all += 1.4*2 if @targetSprite.tone.all < 48*2
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -35158,15 +35149,15 @@ EliteBattle.defineMoveAnimation(:SWEETKISS) do | args |
   20.times do
     @targetSprite.tone.all -= 1.6*2
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @targetSprite.tone.all = 0
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -35244,8 +35235,8 @@ EliteBattle.defineMoveAnimation(:SWEETSCENT) do
       #@targetSprite.x += 64*(@targetIsPlayer ? -1 : 1)
     elsif i >= 52
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(vector) if i == 16
@@ -35334,8 +35325,8 @@ EliteBattle.defineMoveAnimation(:SWIFT) do
       #@targetSprite.x += 64*(@targetIsPlayer ? -1 : 1)
     elsif i >= 52
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(vector) if i == 16
@@ -35572,7 +35563,7 @@ EliteBattle.defineMoveAnimation(:SWORDSDANCE) do
     @scene.wait(1,true)
   end
   @userSprite.oy = oy
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -35894,8 +35885,8 @@ EliteBattle.defineMoveAnimation(:TAILWHIP) do
 	pbSEPlay("EBDX/Anim/move1",100) if i%6 == 0
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -8 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 8 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -8 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 8 if @userSprite.ox < @userSprite.width/2 - 2
     end
     @scene.wait(1,true)
   end
@@ -35903,7 +35894,7 @@ EliteBattle.defineMoveAnimation(:TAILWHIP) do
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -35948,8 +35939,8 @@ EliteBattle.defineMoveAnimation(:TAILWIND) do
       @sprites["pokemon_#{i}"].tone.all += 3 if j.between?(16,48)
       if j >= 32
         @sprites["pokemon_#{i}"].ox += shake[i]
-        shake[i] = -4 if @sprites["pokemon_#{i}"].ox > @sprites["pokemon_#{i}"].bitmap.width/2 + 2
-        shake[i] = 4 if @sprites["pokemon_#{i}"].ox < @sprites["pokemon_#{i}"].bitmap.width/2 - 2
+        shake[i] = -4 if @sprites["pokemon_#{i}"].ox > @sprites["pokemon_#{i}"].width/2 + 2
+        shake[i] = 4 if @sprites["pokemon_#{i}"].ox < @sprites["pokemon_#{i}"].width/2 - 2
       end
     end
     @sprites["pokemon_#{@userIndex}"].tone.all += 3 if j < 32
@@ -35959,7 +35950,7 @@ EliteBattle.defineMoveAnimation(:TAILWIND) do
   for i in 0...4
     next if !(@targetIsPlayer ? [0,2] : [1,3]).include?(i)
     next if !(@sprites["pokemon_#{i}"] && @sprites["pokemon_#{i}"].visible) || @sprites["pokemon_#{i}"].disposed?
-    @sprites["pokemon_#{i}"].ox = @sprites["pokemon_#{i}"].bitmap.width/2
+    @sprites["pokemon_#{i}"].ox = @sprites["pokemon_#{i}"].width/2
   end
   for j in 0...64
     fp["wave"].ox += 48
@@ -36152,8 +36143,8 @@ EliteBattle.defineMoveAnimation(:TAUNT) do
 	GameData::Species.play_cry_from_species(@battlers[@userIndex].species, 0,85) if i == 4
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -6 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 6 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -6 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 6 if @userSprite.ox < @userSprite.width/2 - 2
     end
     @scene.wait(1,true)
   end
@@ -36203,7 +36194,7 @@ EliteBattle.defineMoveAnimation(:TAUNT) do
     fp["bg"].opacity -=12
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -36274,8 +36265,8 @@ EliteBattle.defineMoveAnimation(:TEARFULLOOK) do | args |
     if i >= 96
       @targetSprite.tone.all += 1.4*2 if @targetSprite.tone.all < 48*2
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -36325,15 +36316,15 @@ EliteBattle.defineMoveAnimation(:TEARFULLOOK) do | args |
   20.times do
     @targetSprite.tone.all -= 1.6*2
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @targetSprite.tone.all = 0
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -37149,8 +37140,8 @@ EliteBattle.defineMoveAnimation(:TORMENT) do
 	GameData::Species.play_cry_from_species(@battlers[@userIndex].species, 0,85) if i == 4
     if i.between?(4,12)
       @userSprite.ox += shake
-      shake = -6 if @userSprite.ox > @userSprite.bitmap.width/2 + 2
-      shake = 6 if @userSprite.ox < @userSprite.bitmap.width/2 - 2
+      shake = -6 if @userSprite.ox > @userSprite.width/2 + 2
+      shake = 6 if @userSprite.ox < @userSprite.width/2 - 2
     end
     @scene.wait(1,true)
   end
@@ -37200,7 +37191,7 @@ EliteBattle.defineMoveAnimation(:TORMENT) do
     fp["bg"].opacity -=12
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -37529,8 +37520,8 @@ EliteBattle.defineMoveAnimation(:TWISTER) do
       @sprites["pokemon_#{i}"].tone.all += 3 if j.between?(16,48)
       if j >= 32
         @sprites["pokemon_#{i}"].ox += shake[i]
-        shake[i] = -4 if @sprites["pokemon_#{i}"].ox > @sprites["pokemon_#{i}"].bitmap.width/2 + 2
-        shake[i] = 4 if @sprites["pokemon_#{i}"].ox < @sprites["pokemon_#{i}"].bitmap.width/2 - 2
+        shake[i] = -4 if @sprites["pokemon_#{i}"].ox > @sprites["pokemon_#{i}"].width/2 + 2
+        shake[i] = 4 if @sprites["pokemon_#{i}"].ox < @sprites["pokemon_#{i}"].width/2 - 2
       end
     end
 	ax, ay = @userSprite.getAnchor
@@ -37570,7 +37561,7 @@ EliteBattle.defineMoveAnimation(:TWISTER) do
   for i in 0...4
     next if !(@targetIsPlayer ? [0,2] : [1,3]).include?(i)
     next if !(@sprites["pokemon_#{i}"] && @sprites["pokemon_#{i}"].visible) || @sprites["pokemon_#{i}"].disposed?
-    @sprites["pokemon_#{i}"].ox = @sprites["pokemon_#{i}"].bitmap.width/2
+    @sprites["pokemon_#{i}"].ox = @sprites["pokemon_#{i}"].width/2
   end
   for j in 0...64
     fp["wave"].ox += 48
@@ -37710,8 +37701,8 @@ EliteBattle.defineMoveAnimation(:UPROAR) do
     end
     if i >= 64
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
 	GameData::Species.play_cry_from_species(@battlers[@userIndex].species, 0,100) if i == 5
@@ -37731,7 +37722,7 @@ EliteBattle.defineMoveAnimation(:UPROAR) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   fp["cir"].opacity = 0
   for i in 0...20
     @targetSprite.still
@@ -37818,8 +37809,7 @@ EliteBattle.defineMoveAnimation(:UTURN) do | args |
 	@userSprite.opacity += 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
-  #frame.dispose
+  @userSprite.ox = @userSprite.width/2
   pbDisposeSpriteHash(fp)
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
@@ -37952,8 +37942,8 @@ EliteBattle.defineMoveAnimation(:VACUUMWAVE) do
     fp["bg"].color.alpha += 16
     fp["bg"].update
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 4
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 4
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 4
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 4
     @targetSprite.still
     cx, cy = @targetSprite.getCenter(true)
     if !@targetIsPlayer
@@ -37963,7 +37953,7 @@ EliteBattle.defineMoveAnimation(:VACUUMWAVE) do
     end
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   16.times do
     fp["bg"].update
     @targetSprite.still
@@ -38258,8 +38248,7 @@ EliteBattle.defineMoveAnimation(:VOLTSWITCH) do | args |
 	@userSprite.opacity += 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
-  #frame.dispose
+  @userSprite.ox = @userSprite.width/2
   pbDisposeSpriteHash(fp)
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
@@ -38706,8 +38695,8 @@ EliteBattle.defineMoveAnimation(:WATERPULSE) do
     end
     if i >= 64
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     pbSEPlay("Anim/Bubble1") if i == 64
@@ -38716,7 +38705,7 @@ EliteBattle.defineMoveAnimation(:WATERPULSE) do
     @vector.inc = 0.1 if i == 32
     @scene.wait(1,true)
   end
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   16.times do
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
@@ -38790,7 +38779,7 @@ EliteBattle.defineMoveAnimation(:WATERSPORT) do
     fp["bg"].opacity -= 20
     @scene.wait(1,true)
   end
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -39075,23 +39064,23 @@ EliteBattle.defineMoveAnimation(:WHIRLPOOL) do
     end
 	if i >= 30
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
 	end
     @scene.wait(1,true)
   end
   20.times do
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   #-----------------------------------------------------------------------------
   #  dispose sprites
-  @userSprite.ox = @userSprite.bitmap.width/2
+  @userSprite.ox = @userSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
   #-----------------------------------------------------------------------------
@@ -39159,8 +39148,8 @@ EliteBattle.defineMoveAnimation(:WHIRLWIND) do
       @targetSprite.x += 64*(@targetIsPlayer ? -1 : 1)
     elsif i >= 52
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(vector) if i == 16
@@ -39169,7 +39158,7 @@ EliteBattle.defineMoveAnimation(:WHIRLWIND) do
   end
   @targetSprite.visible = false
   @targetSprite.hidden = true
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   pbDisposeSpriteHash(fp)
   @vector.reset
   @vector.inc = 0.2
@@ -39366,8 +39355,8 @@ EliteBattle.defineMoveAnimation(:WILLOWISP) do
       @targetSprite.tone.green -= 1.2*2 if @targetSprite.tone.green > -24*2
       @targetSprite.tone.blue -= 2.4*2 if @targetSprite.tone.blue > -48*2
       @targetSprite.ox += shake
-      shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @vector.set(EliteBattle.get_vector(:DUAL)) if i == 24
@@ -39379,14 +39368,14 @@ EliteBattle.defineMoveAnimation(:WILLOWISP) do
     @targetSprite.tone.green += 1.2*2
     @targetSprite.tone.blue += 2.4*2
     @targetSprite.ox += shake
-    shake = -2 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-    shake = 2 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+    shake = -2 if @targetSprite.ox > @targetSprite.width/2 + 2
+    shake = 2 if @targetSprite.ox < @targetSprite.width/2 - 2
     @targetSprite.still
     fp["bg"].opacity -= 15
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   @vector.inc = 0.2
   pbDisposeSpriteHash(fp)
@@ -39642,14 +39631,14 @@ EliteBattle.defineMoveAnimation(:WITHDRAW) do
     if i >= 40
       fp["bg"].opacity -= 10 if i >= 56
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end
@@ -39832,14 +39821,14 @@ EliteBattle.defineMoveAnimation(:WRAP) do
     if i >= 40
       fp["bg"].opacity -= 10 if i >= 56
       @targetSprite.ox += shake
-      shake = -4 if @targetSprite.ox > @targetSprite.bitmap.width/2 + 2
-      shake = 4 if @targetSprite.ox < @targetSprite.bitmap.width/2 - 2
+      shake = -4 if @targetSprite.ox > @targetSprite.width/2 + 2
+      shake = 4 if @targetSprite.ox < @targetSprite.width/2 - 2
       @targetSprite.still
     end
     @scene.wait(1,true)
   end
   @sprites["battlebg"].focus
-  @targetSprite.ox = @targetSprite.bitmap.width/2
+  @targetSprite.ox = @targetSprite.width/2
   @vector.reset if !@multiHit
   pbDisposeSpriteHash(fp)
 end

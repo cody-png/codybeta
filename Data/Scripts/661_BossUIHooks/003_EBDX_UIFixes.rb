@@ -108,7 +108,7 @@ end }
 # We temporarily hide player-side databoxes for the duration of any
 # pbDisplayConfirmMessage call and restore them afterward.
 class PokeBattle_SceneEBDX
-  alias _uifix_pbDisplayConfirmMessage pbDisplayConfirmMessage
+  alias _uifix_pbDisplayConfirmMessage pbDisplayConfirmMessage unless method_defined?(:_uifix_pbDisplayConfirmMessage)
   def pbDisplayConfirmMessage(msg)
     # Collect player-side databoxes that are currently visible
     hidden = []
@@ -147,7 +147,7 @@ if defined?(DataBoxEBDX)
       5 => "Graphics/Pictures/types_display"
     }
 
-    alias _td_setUp setUp
+    alias _td_setUp setUp unless method_defined?(:_td_setUp)
     def setUp
       # Dispose any existing type display resources before setUp clears @sprites
       ebdx_freeTypeDisplay
@@ -172,20 +172,20 @@ if defined?(DataBoxEBDX)
       @typeDisplayKey = nil
     end
 
-    alias _td_dispose dispose
+    alias _td_dispose dispose unless method_defined?(:_td_dispose)
     def dispose
       ebdx_freeTypeDisplay
       _td_dispose
     end
 
-    alias _td_refresh refresh
+    alias _td_refresh refresh unless method_defined?(:_td_refresh)
     def refresh
       _td_refresh
       return if self.disposed?
       ebdx_refreshTypeDisplay if !@playerpoke && $PokemonSystem.typedisplay.to_i > 0
     end
 
-    alias _td_update update
+    alias _td_update update unless method_defined?(:_td_update)
     def update
       _td_update
       return if self.disposed? || !@loaded

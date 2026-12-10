@@ -16,7 +16,7 @@ class PokeBattle_AI
 		battler = @battle.battlers[idxBattler]
 		if defined?(KIF::AutoBattle) && KIF::AutoBattle.on? && @battle.pbOwnedByPlayerSerious?(idxBattler) && @battle.turnCount>0   # KIF port: the player's own side only
 			if battler.turnCount == 0
-				echo("\nSwitch prevented due to the battler being on its first turn out, during auto-battling.\n")
+				echo("\nSwitch prevented due to the battler being on its first turn out, during auto-battling.\n") if $DEBUG
 				return false 
 			end
 		end
@@ -66,13 +66,13 @@ class PokeBattle_AI
 		end	
 		if maxdampercent<mindamage && !tickdamage
 			shouldSwitch=true 
-			echo("Switching because of dealing little to no direct or indirect damage.\n")
+			echo("Switching because of dealing little to no direct or indirect damage.\n") if $DEBUG
 		end	
 		# Pokémon can't do anything (must have been in battle for at least 5 rounds)
 		if !@battle.pbCanChooseAnyMove?(idxBattler) &&
 			battler.turnCount && battler.turnCount >= 5
 			shouldSwitch = true
-			echo("Switching because 5 turns of nothing.\n")
+			echo("Switching because 5 turns of nothing.\n") if $DEBUG
 		end
 		# Pokémon is Perish Songed and has Baton Pass
 		if skill >= PBTrainerAI.highSkill && battler.effects[PBEffects::PerishSong] == 1
@@ -81,7 +81,7 @@ class PokeBattle_AI
 				next if !@battle.pbCanChooseMove?(idxBattler, i, false)
 				batonPass = i
 				shouldSwitch = true
-				echo("Switching because of perish song.\n")
+				echo("Switching because of perish song.\n") if $DEBUG
 				break
 			end
 		end
@@ -97,7 +97,7 @@ class PokeBattle_AI
 				end
 				if scoreCount > 0 && scoreSum / scoreCount <= 120 #&& pbAIRandom(100) < 80 # DemICE removing randomness
 					shouldSwitch = true if battler.hp>battler.totalhp/2
-					echo("Switching because of being encored into a bad move.\n")
+					echo("Switching because of being encored into a bad move.\n") if $DEBUG
 				end
 			end
 		end
@@ -117,7 +117,7 @@ class PokeBattle_AI
 				end
 				if scoreCount > 0 && scoreSum / scoreCount <= 120 #&& pbAIRandom(100) < 80 # DemICE removing randomness
 					shouldSwitch = true if battler.hp>battler.totalhp/3
-					echo("Switching because of being choice locked into a bad move.\n")
+					echo("Switching because of being choice locked into a bad move.\n") if $DEBUG
 				end
 			end
 		end
@@ -125,16 +125,16 @@ class PokeBattle_AI
 		if @battle.rules["suddendeath"] && battler.turnCount > 0
 			if battler.hp <= battler.totalhp / 4 #&& pbAIRandom(100) < 30 # DemICE removing randomness
 				shouldSwitch = true
-				echo("The fuck's a sudden death\n")
+				echo("Sudden death rule: switching\n") if $DEBUG
 			elsif battler.hp <= battler.totalhp / 2 #&& pbAIRandom(100) < 80 # DemICE removing randomness
 				shouldSwitch = true
-				echo("The fuck's a sudden death\n")
+				echo("Sudden death rule: switching\n") if $DEBUG
 			end
 		end
 		# Pokémon is about to faint because of Perish Song
 		if battler.effects[PBEffects::PerishSong] == 1
 			shouldSwitch = true
-			echo("Switching because of perish song.\n")
+			echo("Switching because of perish song.\n") if $DEBUG
 		end
 		#incoming = [nil,0]
 		incoming = nil
@@ -151,7 +151,7 @@ class PokeBattle_AI
 				swapper=newindex
 			end
 			if swapper==battler.pokemonIndex && shouldSwitch	
-				echo("\nRegretting the switch because there is no good pokmon to hard switch in.\n")
+				echo("\nRegretting the switch because there is no good pokmon to hard switch in.\n") if $DEBUG
 				shouldSwitch=false 
 			end
 		else
@@ -199,8 +199,8 @@ class PokeBattle_AI
 			#pokmon = party[i]
 			pokmon = @battle.pbMakeFakeBattler(party[i],batonpasscheck,@battle.battlers[idxBattler]) 
 			#if $consoleenabled
-				echo("\nSwitch score for: "+pokmon.name)
-				echo("\n----------------------------------------\n")
+				echo("\nSwitch score for: "+pokmon.name) if $DEBUG
+				echo("\n----------------------------------------\n") if $DEBUG
 			#end	
 			sum  = 0
 			if PluginManager.installed?("Mid Battle Dialogue")
@@ -455,7 +455,7 @@ class PokeBattle_AI
 			end
 			sum+=maxscore+(scoresum*0.01) #if damagesum>0 || tickdamage
 			if $consoleenabled
-				echo("\nScore after factoring offense: "+sum.to_s+" (Maximum potential damage dealt: "+damagedealtPercent.to_s+" percent)")
+				echo("\nScore after factoring offense: "+sum.to_s+" (Maximum potential damage dealt: "+damagedealtPercent.to_s+" percent)") if $DEBUG
 			end	
 			if ownmaxmove
 				sum-=100 if (ownmaxmove.physicalMove? && pokmon.stages[:SPECIAL_ATTACK]>0) || (ownmaxmove.specialMove? && pokmon.stages[:ATTACK]>0)
@@ -494,7 +494,7 @@ class PokeBattle_AI
 				end	
 			end	
 			#if $consoleenabled
-				echo("\nScore after factoring defense: "+sum.to_s+" (Maximum expected damage taken: "+damagetakenPercent.to_s+" percent)")
+				echo("\nScore after factoring defense: "+sum.to_s+" (Maximum expected damage taken: "+damagetakenPercent.to_s+" percent)") if $DEBUG
 			#end	
 			ownparty = @battle.pbParty(idxBattler)   # KIF port: the side being chosen for
 			ownparty.each_with_index do |pkmn, idxParty|
@@ -618,14 +618,14 @@ class PokeBattle_AI
 				sum=2000 if sack && i!=activemon
 			end	
 			#if $consoleenabled
-				echo("\nScore after various other factors: "+sum.to_s+"\n")
+				echo("\nScore after various other factors: "+sum.to_s+"\n") if $DEBUG
 			#end	
 			if best == -1 || sum > bestSum
 				best = i
 				bestSum = sum
 			end
 		end
-		echo("\nBest score goes to : "+best.to_s+" with "+bestSum.to_s+"\n")
+		echo("\nBest score goes to : "+best.to_s+" with "+bestSum.to_s+"\n") if $DEBUG
 		return [best,bestSum] if batonpasscheck
 		return best
 	end

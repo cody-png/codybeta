@@ -48,7 +48,7 @@ module KIF
       # the contract needs the mod roots; read once, again when the Mods list changes
       def self.refresh_roots_once
         # (a second script run empties the contract's roots: read them again)
-        return if @roots_done && !KIF::ModContract.roots.empty?
+        return if @roots_done && KIF::ModContract.roots?
         @roots_done = true
         KIF::ModContract.refresh_roots
       end

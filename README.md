@@ -2,9 +2,9 @@
 
 Kuray Infinite Fusion (KIF) is a fork of Pokémon Infinite Fusion (PIF). It adds many new features, including infinite colours for shinies, mod support (load your own mods from a "Mods" folder), a stronger battle AI (thanks to DemICE), and more. Almost every feature can be turned on or off.
 
-KIF is community-based and community-focused: made by the community, for the community, so that anyone can easily create new features for Infinite Fusion and have a better experience overall.
+KIF is made by its community, so that anyone can add new features to Infinite Fusion.
 
-The original Pokémon Infinite Fusion was created by Chardub/Frogman using Pokémon Essentials. Please remember that the backbone of KIF (which is PIF) is still developed and maintained by Chardub/Frogman and the PIF team. If PIF dies, KIF is very likely to die as well.
+The original Pokémon Infinite Fusion was created by Chardub/Frogman using Pokémon Essentials. Please remember that the backbone of KIF (which is PIF) is still developed and maintained by Chardub/Frogman and the PIF team. KIF depends on PIF and follows its releases.
 
 KIF is **standalone**: you do not need Pokémon Infinite Fusion, and you should not install KIF on top of a PIF game.
 
@@ -15,7 +15,7 @@ KIF 0.20.7 was built on PIF 6.4.5, and KIF 1.x on PIF 6.8.2. **KIF 2.0** brings 
 
 - **Old KIF saves** load directly. Your settings, Pokémon and items carry over.
 - **Bug reports:** if the game crashes, send the `Logs` folder from the game folder (`KIF_errorlog.txt` in it has the crash) to the Discord, and ping a developer when you open a bug report. Do not report KIF bugs to the PIF team: they have no hand in KIF.
-- **New in KIF 1.0:** an updater that downloads only what changed, sprite pack import, Modules (turn any part of KIF off), Settings Presets, Battle Info, the Fusion Screen and more (see [KIF_Features.md](KIF_Features.md)).
+- **Added in KIF 1.0:** an updater that downloads only what changed, sprite pack import, Modules (turn any part of KIF off), Settings Presets, Battle Info, the Fusion Screen and more (see [KIF_Features.md](KIF_Features.md)).
 - **Not carried over from 0.20.7**, because PIF 6.8.2 now does these itself or they no longer work:
   - Shiny Finder.exe;
   - Individual Custom Sprites (PIF now has per-Pokémon sprites);
@@ -52,7 +52,7 @@ Highlights:
 - **Fusion:** fusion preview, custom fusion base stats, dominant types, self-fusion boosts, and legendary-head breeding.
 - **Look and feel:** big Pokémon icons, type icons and battle GUIs, fonts, and Dark Mode.
 - **Modding support:** drop a mod's `.rb` file, its folder or its `.zip` into the `Mods` folder; switch mods On/Off, and browse, install, update and uninstall mods in Options > Mods (three catalogs, modpacks and share codes). KIF scans every mod and tells you what it can do; the guide for mod makers and players is [Data/KIF/MODDING.md](Data/KIF/MODDING.md).
-- **Infinite save backups,** with named backups.
+- **Save backups:** every save you make keeps a backup (the newest 10 by default, or all of them), and a backup can have a name.
 
 # Credits
 

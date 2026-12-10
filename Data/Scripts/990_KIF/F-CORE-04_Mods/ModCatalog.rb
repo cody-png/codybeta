@@ -45,6 +45,7 @@ module KIF
     # (pokedex_voice_over's vendor/.project-root) still installs
     JUNK       = %w[.git .gitignore .gitattributes .gitkeep .keep .idea .vscode .claude .DS_Store Thumbs.db desktop.ini]
     CACHE_TIME = 600   # seconds a fetched list is reused
+    PLAN_TIME  = 30    # seconds a file plan is reused (the question and the install that follows)
     # What a catalog (internet text) may hold, well above the real ones (the
     # biggest mod: 3,251 files, 23 MB; mod.json 7 KB). A mod over a limit is
     # not installed, a catalog over one is not read.
@@ -379,13 +380,13 @@ module KIF
 
     # rel path => [sha, size] for a catalog
     def tree_for(cat, force = false)
-      return local_tree(cat.path) if cat.local?
       @trees ||= {}
       at, files = @trees[cat.key]
       if !force && at && Time.now - at < CACHE_TIME
         hit("#{cat.name} file list")
         return files
       end
+      return (@trees[cat.key] = [Time.now, local_tree(cat.path)])[1] if cat.local?
       head = get(cat.ref_url).to_s[/"object"\s*:\s*\{[^}]*?"sha"\s*:\s*"([0-9a-f]{40})"/, 1]
       # no answer (offline, rate limited): the big list wouldn't come either
       return nil unless head
@@ -607,6 +608,8 @@ module KIF
       @installed_index = {}
       @folder_of = {}
       @installed_in = {}   # mod id => the Mods folder it is in (a folder name can be in both)
+      @json_of = {}   # folder => its mod.json, read once per index
+      @plans = {}     # item => [time, files to download]
       mod_dirs.each do |dir|
         next unless File.directory?(dir)
         Dir.children(dir).sort.each do |c|
@@ -624,9 +627,10 @@ module KIF
 
     # the mod.json of the installed copy
     def installed_json(item)
-      j = File.join(folder_of(item), "mod.json")
-      return nil unless File.file?(j)
-      json = KIF::Mods.read_json(j) || {}
+      j = File.join(folder_of(item), "mod.json")   # also rebuilds the index, and with it @json_of
+      @json_of[j] = (File.file?(j) ? (KIF::Mods.read_json(j) || {}) : nil) unless @json_of.key?(j)
+      json = @json_of[j]
+      return nil unless json
       return other_mod?(json, item) ? nil : json   # another mod's folder is not this mod installed
     end
 
@@ -733,9 +737,14 @@ module KIF
 
     # files to download for item: everything (new install) or what changed
     def plan(item)
-      item.files.map { |rel, (sha, size)| [rel, sha, size] }.reject do |rel, sha, size|
+      installed_index   # a rebuilt index forgets the plans kept below
+      at, todo = @plans[item.object_id]
+      return todo if at && Time.now - at < PLAN_TIME
+      todo = item.files.map { |rel, (sha, size)| [rel, sha, size] }.reject do |rel, sha, size|
         updater.good_file?(dest_for(item, rel), sha, size)
       end
+      @plans[item.object_id] = [Time.now, todo]
+      return todo
     end
 
     # why each mod of the last install() failed: mod name => :net, :space, :write,

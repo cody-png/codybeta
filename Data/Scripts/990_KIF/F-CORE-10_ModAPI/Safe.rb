@@ -311,7 +311,14 @@ module KIF
         t = [[timeout.to_f, 1.0].max, 60.0].min
         limit = [[max_bytes.to_i, 1024].max, MAX_FILE_BIG].min
         return @http.call(verb, scheme, host, port, path, body, headers, t, limit) if @http
-        if defined?(::HTTPLite) && scheme == "https"
+        # Net::HTTP has a timeout and stops reading at the limit; HTTPLite has neither, so it is the fallback
+        begin
+          require "net/http" unless defined?(::Net::HTTP)
+        rescue LoadError
+          nil
+        end
+        if !defined?(::Net::HTTP::Get) && defined?(::HTTPLite) && scheme == "https"
+          limit = [limit, MAX_JSON].min
           url = "https://#{host}#{port == 443 ? '' : ":#{port}"}#{path}"
           res = verb == :get ? ::HTTPLite.get(url, headers) : ::HTTPLite.post(url, body.to_s, headers)
           raise Error, "no answer" unless res.is_a?(Hash)
@@ -319,7 +326,6 @@ module KIF
           raise Error, "the answer is bigger than #{limit} bytes" if b.bytesize > limit
           return { :status => res[:status].to_i, :body => b.b }
         end
-        require "net/http" unless defined?(::Net::HTTP)
         http = ::Net::HTTP.new(host, port)
         http.use_ssl = scheme == "https"
         http.open_timeout = t

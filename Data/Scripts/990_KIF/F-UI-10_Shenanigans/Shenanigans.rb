@@ -22,9 +22,7 @@ KIF::Options.define(:shenanigans, 0, :save)   # 0 On, 1 Off (KIF order)
 KIF::Options.add(:others, :save) {
   EnumOption.new(_INTL("Kuray's Shenanigans"), [_INTL("On"), _INTL("Off")],
                  proc { $PokemonSystem.shenanigans },
-                 proc { |value| $PokemonSystem.shenanigans = value },
-                 [_INTL("You're playing with Shenanigans! (Easter Eggs)"),
-                  _INTL("You're playing normally! (No Easter Eggs)")])
+                 proc { |value| $PokemonSystem.shenanigans = value })
 }
 
 module KIF

@@ -51,6 +51,14 @@ module KIF
       end
     end
 
+    # new colours on a fusion also go to its shiny parts, or unfusing brings the old ones back
+    def self.mirror_colors(pkmn)
+      c = pkmn.kif_shiny_colors
+      parts(pkmn).each do |part, side|
+        part.kif_set_shiny_colors(c) if (side == :head) ? pkmn.head_shiny : pkmn.body_shiny
+      end
+    end
+
     def self.remove_shiny(pkmn)
       pkmn.shiny = false
       pkmn.debug_shiny = false if pkmn.respond_to?(:debug_shiny=)
@@ -92,6 +100,7 @@ module KIF::PCActionMethods
       if roll == 0 || (pkmn.shiny? && roll == 1)
         if pkmn.shiny?
           pkmn.kif_reroll_shiny_colors
+          KIF::ShinyActions.mirror_colors(pkmn)
           kif_refresh(selected)
           pbDisplay(_INTL("Its shiny color changed."))
         else
@@ -130,6 +139,7 @@ module KIF::PCActionMethods
     when 2 then pkmn.shinyimprovpif = 1
     when 3 then pkmn.shinyimprovpif = 0
     end
+    KIF::ShinyActions.mirror_colors(pkmn)
     kif_refresh(selected)
     pbDisplay(_INTL("Re-rolled into {1};{2};{3};{4}!", pkmn.shinyValue, pkmn.shinyR, pkmn.shinyG, pkmn.shinyB))
   end

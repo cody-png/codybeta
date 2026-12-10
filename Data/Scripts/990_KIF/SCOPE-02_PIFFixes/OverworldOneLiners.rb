@@ -1,3 +1,4 @@
+KIF.guard_base("052_InfiniteFusion/Graphics/Overworld/Footprints.rb", 3963324441, "Footsprite#dispose")
 # A footprint that goes away removes itself from the sprite list; before, the loop skipped entries as it deleted.
 class Footsprite
   def dispose

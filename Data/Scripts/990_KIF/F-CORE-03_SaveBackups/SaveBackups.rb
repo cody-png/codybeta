@@ -90,6 +90,7 @@ module KIF
     def self.write_file(dest, data)
       tmp = dest + ".tmp"
       File.binwrite(tmp, data)
+      KIF.fsync(tmp)   # on disk before it replaces the old file
       File.rename(tmp, dest)
     ensure
       (File.delete(tmp) if tmp && File.exist?(tmp)) rescue nil

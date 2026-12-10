@@ -4,7 +4,7 @@
 # Every way the player fuses (party, PC, Bag, DNA Splicers, Super Splicers,
 # fusing a caught Pokémon) goes through selectFusion, then pbFuse ->
 # PokemonFusionScene#pbFusionScreen. The flow is now:
-#   1. Types screen (here, in place of PIF's sprite choice, Cody 2026-12-01):
+#   1. Types screen (here, in place of PIF's sprite choice, since 2026-12-01):
 #      which one is head and which body (the sprite), then Type 1 and Type 2
 #      from both parents' types. Up/Down: row, Left/Right: change it,
 #      C: next, X: cancel the fusion, Shift: next page of weaknesses.
@@ -161,7 +161,7 @@ module KIF
             end
             scene.pbDrawMoveList
           elsif ticked.empty?
-            break if scene.pbConfirm(_INTL("Keep the moves PIF would choose?"))
+            break if scene.pbConfirm(_INTL("Keep the moves the game would pick?"))
           elsif scene.pbConfirm(ticked.length == 1 ? _INTL("Keep this move?") : _INTL("Keep these {1} moves?", ticked.length))
             ret = ticked.dup
             break

@@ -33,9 +33,7 @@ end
 KIF::Options.add(:graphics, :save) {
   EnumOption.new(_INTL("Dark Mode"), [_INTL("Off"), _INTL("On")],
                  proc { KIF::DarkMode.on? ? 1 : 0 },
-                 proc { |value| KIF::DarkMode.set(value == 1) },
-                 [_INTL("Light Pokédex, Summary and PokéNav screens"),
-                  _INTL("Dark Pokédex, Summary, PokéNav and battle menus")])
+                 proc { |value| KIF::DarkMode.set(value == 1) })
 }
 
 # (the missing "_dark" image fallback is in SCOPE-02_PIFFixes/DarkImages.rb: PIF's

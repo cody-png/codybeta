@@ -132,12 +132,14 @@ class PokemonEvolutionSceneEBDX
     @sprites["poke"].z = 50
     # Evolved Pokemon sprite - handle KIF kuraycustomfile for fusion sprites
     if @pokemon.respond_to?(:kuraycustomfile=) && @pokemon.respond_to?(:oldkuraycustomfile=)
+      oldfile = @pokemon.kuraycustomfile
       begin
         @pokemon.oldkuraycustomfile = @pokemon.kuraycustomfile?
         @pokemon.kuraycustomfile = nil
         @pokemon.kuraycustomfile = kurayGetCustomSprite(GameData::Species.get(@newspecies).id_number)
       rescue
-        # kuraycustomfile not available, skip
+        # kuraycustomfile not available, skip; keep the Pokemon's own file
+        @pokemon.kuraycustomfile = oldfile rescue nil
       end
     end
     @sprites["poke2"] = PokemonSprite.new(@viewport)

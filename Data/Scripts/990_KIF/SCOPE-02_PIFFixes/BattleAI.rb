@@ -159,12 +159,8 @@ class PokeBattle_AI
     if move.function=="121"   # Foul Play
       atk = pbRoughStat(target,:ATTACK,skill)
     elsif move.specialMove?(type)
-      if move.function=="121"   # Foul Play
-        atk = pbRoughStat(target,:SPECIAL_ATTACK,skill)
-      else
-        atk = pbRoughStat(user,:SPECIAL_ATTACK,skill)
-      end
-    end
+      atk = pbRoughStat(user,:SPECIAL_ATTACK,skill)
+  end
     ##### Calculate target's defense stat #####
     defense = pbRoughStat(target,:DEFENSE,skill)
     if move.specialMove?(type) && move.function!="122"   # Psyshock

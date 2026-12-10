@@ -43,6 +43,8 @@ module KIF
       [:tms_follow, :enum, 2],
       [:abilities, :enum, 4],    # Same / Random / Type-flavoured / Type-bound
       [:no_selfharm, :enum, 2],
+      [:abil_keep, :enum, 2],    # None / Half: half of each Pokemon's abilities stay its own
+      [:abil_tiers, :enum, 2],   # Off / Near: within 1 tier of the ability it replaces
       [:stats, :enum, 4],        # Same / Shuffle / Total / Chaos
       [:chaos_safety, :enum, 3], # Off / Total / Each stat
       [:evolutions, :enum, 2],   # Same / Random
@@ -471,6 +473,36 @@ module KIF
       return pool.sort_by { |a| GameData::Ability.get(a).id_number }
     end
 
+    # Ability tiers (0 = weakest .. 4 = strongest); unlisted = 2.
+    # shortcut: a rough hand-made list, refine it when players report bad tiers
+    ABILITY_TIER = {}
+    { 4 => %i[HUGEPOWER PUREPOWER WONDERGUARD SPEEDBOOST DRIZZLE DROUGHT SANDSTREAM SNOWWARNING
+              PROTEAN LIBERO MAGICGUARD SHADOWTAG ARENATRAP MOODY IMPOSTER SIMPLE CONTRARY
+              ADAPTABILITY PARENTALBOND REGENERATOR MULTISCALE SHEERFORCE TECHNICIAN
+              INTIMIDATE PRANKSTER MAGICBOUNCE LEVITATE],
+      3 => %i[GUTS SWIFTSWIM CHLOROPHYLL SANDRUSH SLUSHRUSH UNAWARE THICKFAT IRONFIST
+              TOUGHCLAWS STRONGJAW SKILLLINK SERENEGRACE MOXIE BEASTBOOST POISONHEAL
+              FLASHFIRE WATERABSORB VOLTABSORB STORMDRAIN LIGHTNINGROD SAPSIPPER
+              MOTORDRIVE DRYSKIN FILTER SOLIDROCK STURDY TINTEDLENS NATURALCURE
+              AERILATE PIXILATE REFRIGERATE GALVANIZE GALEWINGS COMPETITIVE DEFIANT],
+      1 => %i[RUNAWAY HONEYGATHER ILLUMINATE PICKUP BALLFETCH STENCH KEENEYE BIGPECKS
+              TANGLEDFEET FRIENDGUARD HEALER TELEPATHY MINUS PLUS FOREWARN ANTICIPATION
+              FRISK INFILTRATE OBLIVIOUS OWNTEMPO SUCTIONCUPS STICKYHOLD NORMALIZE
+              LEAFGUARD HYDRATION RIVALRY CUTECHARM],
+      0 => %i[TRUANT SLOWSTART DEFEATIST KLUTZ STALL] }.each { |t, l| l.each { |a| ABILITY_TIER[a] = t } }
+
+    def self.ability_tier(a); return ABILITY_TIER.fetch(a, 2); end
+
+    # Ability Tiers: only abilities within reach of the one this slot had
+    def self.tier_pick(pool, original, used)
+      list = pool - used
+      if original
+        near = list.select { |a| (ability_tier(a) - ability_tier(original)).abs <= 1 }
+        list = near unless near.empty?
+      end
+      return list.sample || pool.sample
+    end
+
     def self.roll_abilities(types)
       out = {}
       return out if dget(:abilities) == 0
@@ -478,17 +510,43 @@ module KIF
       fams.keys.sort_by { |b| GameData::Species.get(b).id_number }.each do |base|
         members = fams[base].map(&:first).sort_by { |s| family_info[s][1] * 10000 + GameData::Species.get(s).id_number }
         rolled = {}   # types => [abilities, hidden]
+        keep = nil    # Keep originals: kept slot numbers, per family
         members.each do |s|
           my = new_types_of(s, types).compact.uniq
           key = my.sort
+          oa = orig(s, :@abilities) || []
+          oh = orig(s, :@hidden_abilities) || []
           unless rolled[key]
             pool = ability_pool(my)
-            n = [orig(s, :@abilities).length, 1].max
-            abs = pool.sample(n)
-            hid = (orig(s, :@hidden_abilities) || []).map { (pool - abs).sample || pool.sample }
+            n = [oa.length, 1].max
+            if dget(:abil_tiers) == 1
+              abs = []
+              n.times { |i| abs << tier_pick(pool, oa[i], abs) }
+              hid = oh.map { |o| tier_pick(pool, o, abs) }
+            else   # the rolls as before the tiers existed: the same seed makes the same game
+              abs = pool.sample(n)
+              hid = oh.map { (pool - abs).sample || pool.sample }
+            end
             rolled[key] = [abs, hid]
           end
-          out[s] = { :@abilities => rolled[key][0], :@hidden_abilities => rolled[key][1] }
+          abs, hid = rolled[key]   # shared within the family (saved data keeps its shape)
+          # Keep originals: Half. The same slots for the whole family, each
+          # species' own ability in them (Flygon keeps Levitate, not Trapinch's).
+          if dget(:abil_keep) == 1
+            abs, hid = abs.dup, hid.dup
+            n = abs.length + hid.length
+            keep ||= (0...n).to_a.shuffle.first((n + 1) / 2)
+            keep.each do |i|
+              if i < abs.length
+                abs[i] = oa[i] if oa[i]
+              elsif oh[i - abs.length]
+                hid[i - abs.length] = oh[i - abs.length]
+              end
+            end
+            # a species with fewer slots than the family's first keeps its own anyway
+            abs[0] = oa[0] if oa.length + oh.length == 1 && oa[0]
+          end
+          out[s] = { :@abilities => abs, :@hidden_abilities => hid }
         end
       end
       return out

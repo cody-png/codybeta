@@ -15,23 +15,23 @@
 # On randomized saves with random trainers, the Randomizer's Gyms page
 # ("Leader team size") decides instead.
 #===============================================================================
-KIF::Options.define(:cody_leader_teams, 0, :save)
-KIF::Options.define(:cody_gym_party, 0, :save)
+KIF::Options.define(:kif_leader_teams, 0, :save, was: :cody_leader_teams)
+KIF::Options.define(:kif_gym_party, 0, :save, was: :cody_gym_party)
 
-KIF::Options.add(:cody_battles, :save) {
+KIF::Options.add(:kif_battles, :save) {
   EnumOption.new(_INTL("Gym Leader teams"), [_INTL("Normal"), _INTL("+1"), _INTL("+2"), _INTL("Full")],
-                 proc { $PokemonSystem.cody_leader_teams.to_i.clamp(0, 3) },
-                 proc { |v| $PokemonSystem.cody_leader_teams = v },
+                 proc { $PokemonSystem.kif_leader_teams.to_i.clamp(0, 3) },
+                 proc { |v| $PokemonSystem.kif_leader_teams = v },
                  [_INTL("Gym Leaders bring their usual team."),
                   _INTL("Gym Leaders bring one more Pokémon (randomized saves: the Randomizer's Gyms page decides)."),
                   _INTL("Gym Leaders bring two more Pokémon (randomized saves: the Randomizer's Gyms page decides)."),
                   _INTL("Gym Leaders bring six Pokémon (randomized saves: the Randomizer's Gyms page decides).")])
 }
 
-KIF::Options.add(:cody_battles, :save) {
+KIF::Options.add(:kif_battles, :save) {
   EnumOption.new(_INTL("Your Pokémon in gyms"), [_INTL("Normal"), _INTL("+1"), _INTL("+2"), _INTL("Full")],
-                 proc { $PokemonSystem.cody_gym_party.to_i.clamp(0, 3) },
-                 proc { |v| $PokemonSystem.cody_gym_party = v },
+                 proc { $PokemonSystem.kif_gym_party.to_i.clamp(0, 3) },
+                 proc { |v| $PokemonSystem.kif_gym_party = v },
                  [_INTL("Kanto Gym Leaders limit how many Pokémon you can use, as usual."),
                   _INTL("You may use one more Pokémon against Kanto Gym Leaders."),
                   _INTL("You may use two more Pokémon against Kanto Gym Leaders."),
@@ -67,10 +67,10 @@ module KIF
       return 0
     end
 
-    def self.cody_setting
-      return 0 unless $PokemonSystem && $PokemonSystem.respond_to?(:cody_leader_teams)
+    def self.kif_setting
+      return 0 unless $PokemonSystem && $PokemonSystem.respond_to?(:kif_leader_teams)
       return 0 unless KIF::Modules.active?(:battles)   # this folder also runs for the Randomizer
-      return $PokemonSystem.cody_leader_teams.to_i
+      return $PokemonSystem.kif_leader_teams.to_i
     end
 
     # Randomized saves with random trainers use the Randomizer's own setting
@@ -79,7 +79,7 @@ module KIF
     end
 
     def self.player_max(max)
-      s = ($PokemonSystem.cody_gym_party.to_i rescue 0)
+      s = ($PokemonSystem.kif_gym_party.to_i rescue 0)
       s = 0 unless KIF::Modules.active?(:battles)
       return max if s <= 0
       return 6 if s >= 3
@@ -263,7 +263,7 @@ module KIF
       return if defined?(KIF::Teams) && KIF::Teams.skip_extras?(trainer)   # co-op bigger trainer teams already hold the extras
       party = trainer.party
       return if party.empty? || party.length >= Settings::MAX_PARTY_SIZE
-      n = extra_count(party.length, cody_setting)
+      n = extra_count(party.length, kif_setting)
       return if n <= 0
       level = (party.sum { |p| p.level }.to_f / party.length).round
       target = party.sum { |p| bst(dex(p.species)) }.to_f / party.length

@@ -19,38 +19,38 @@
 # its earliest stage). Otherwise the Egg is one part of the mother (of the
 # non-Ditto parent).
 #===============================================================================
-KIF::Options.define(:cody_legendarybreed, 0, :save)
+KIF::Options.define(:kif_legendarybreed, 0, :save, was: :cody_legendarybreed)
 
-KIF::Options.add(:cody_breeding, :save) {
+KIF::Options.add(:kif_breeding, :save) {
   EnumOption.new(_INTL("Legendary Breeding"), [_INTL("Off"), _INTL("On")],
-                 proc { $PokemonSystem.cody_legendarybreed },
-                 proc { |value| $PokemonSystem.cody_legendarybreed = value },
+                 proc { $PokemonSystem.kif_legendarybreed },
+                 proc { |value| $PokemonSystem.kif_legendarybreed = value },
                  [_INTL("Legendary Pokémon can't breed."),
                   _INTL("Legendary Pokémon can breed with any Pokémon.")])
 }
 
-KIF::Options.define(:cody_fusioneggs, 0, :save)
-KIF::Options.define(:cody_fusionegg_chance, 50, :save)
+KIF::Options.define(:kif_fusioneggs, 0, :save, was: :cody_fusioneggs)
+KIF::Options.define(:kif_fusionegg_chance, 50, :save, was: :cody_fusionegg_chance)
 
-KIF::Options.add(:cody_breeding, :save) {
+KIF::Options.add(:kif_breeding, :save) {
   EnumOption.new(_INTL("Fusion Egg Odds"), [_INTL("PIF"), _INTL("Custom")],
-                 proc { $PokemonSystem.cody_fusioneggs },
-                 proc { |value| $PokemonSystem.cody_fusioneggs = value },
+                 proc { $PokemonSystem.kif_fusioneggs },
+                 proc { |value| $PokemonSystem.kif_fusioneggs = value },
                  [_INTL("Eggs use PIF's own chance of being a fusion."),
                   _INTL("You choose the chance that an Egg is a fusion.")])
 }
 
-KIF::Options.add(:cody_breeding, :save) {
+KIF::Options.add(:kif_breeding, :save) {
   SliderOption.new(_INTL("Fusion Egg Chance"), 0, 100, 1,
-                   proc { $PokemonSystem.cody_fusionegg_chance },
-                   proc { |value| $PokemonSystem.cody_fusionegg_chance = value },
+                   proc { $PokemonSystem.kif_fusionegg_chance },
+                   proc { |value| $PokemonSystem.kif_fusionegg_chance = value },
                    _INTL("x% | Chance that an Egg is a fusion, when the parents have two different species"))
 }
 
 module KIF
   module LegendaryBreeding
     def self.on?
-      return $PokemonSystem && $PokemonSystem.cody_legendarybreed.to_i == 1
+      return $PokemonSystem && $PokemonSystem.kif_legendarybreed.to_i == 1
     end
 
     def self.legendary_species?(sp)
@@ -79,7 +79,7 @@ module KIF
     end
 
     def self.custom_odds?
-      return $PokemonSystem && $PokemonSystem.cody_fusioneggs.to_i == 1
+      return $PokemonSystem && $PokemonSystem.kif_fusioneggs.to_i == 1
     end
 
     def self.parts(pkmn)
@@ -89,7 +89,7 @@ module KIF
     end
 
     def self.custom_egg(father, mother)
-      egg = rand(100) < $PokemonSystem.cody_fusionegg_chance.to_i ? fusion_egg(father, mother) : nil
+      egg = rand(100) < $PokemonSystem.kif_fusionegg_chance.to_i ? fusion_egg(father, mother) : nil
       return egg if egg
       pool = parts(mother.species == :DITTO ? father : mother).reject { |s| s == :DITTO }
       pool = parts(father).reject { |s| s == :DITTO } if pool.empty?
@@ -119,14 +119,14 @@ module KIF
   end
 end
 
-alias cody_legend_pbDayCareGetCompat pbDayCareGetCompat unless defined?(cody_legend_pbDayCareGetCompat)
+alias kif_legend_pbDayCareGetCompat pbDayCareGetCompat unless defined?(kif_legend_pbDayCareGetCompat)
 
 def pbDayCareGetCompat
-  return cody_legend_pbDayCareGetCompat unless KIF::LegendaryBreeding.on? && pbDayCareDeposited == 2
+  return kif_legend_pbDayCareGetCompat unless KIF::LegendaryBreeding.on? && pbDayCareDeposited == 2
   pkmn1 = $PokemonGlobal.daycare[0][0]
   pkmn2 = $PokemonGlobal.daycare[1][0]
   lb = KIF::LegendaryBreeding
-  return cody_legend_pbDayCareGetCompat unless lb.legendary?(pkmn1) || lb.legendary?(pkmn2)
+  return kif_legend_pbDayCareGetCompat unless lb.legendary?(pkmn1) || lb.legendary?(pkmn2)
   return 0 unless lb.can_breed?(pkmn1) && lb.can_breed?(pkmn2)
   ret = 1
   ret += 1 if pkmn1.species == pkmn2.species
@@ -134,13 +134,13 @@ def pbDayCareGetCompat
   return ret
 end
 
-alias cody_legend_determineDayCareEggSpecies determineDayCareEggSpecies unless defined?(cody_legend_determineDayCareEggSpecies)
+alias kif_legend_determineDayCareEggSpecies determineDayCareEggSpecies unless defined?(kif_legend_determineDayCareEggSpecies)
 
 def determineDayCareEggSpecies(maleParent, femaleParent)
   lb = KIF::LegendaryBreeding
   return lb.custom_egg(maleParent, femaleParent) if lb.custom_odds?
   unless lb.on? && (lb.legendary?(maleParent) || lb.legendary?(femaleParent))
-    return cody_legend_determineDayCareEggSpecies(maleParent, femaleParent)
+    return kif_legend_determineDayCareEggSpecies(maleParent, femaleParent)
   end
   return lb.parent_species(femaleParent) if lb.ditto?(maleParent)
   return lb.parent_species(maleParent) if lb.ditto?(femaleParent)

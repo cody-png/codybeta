@@ -17,7 +17,7 @@
 #
 # Doubled typing: effectiveness against the doubled type counts twice
 # (x2 -> x4, x0.5 -> x0.25, immune stays immune) and its STAB bonus is doubled:
-# x2 instead of x1.5, and x3 instead of x2 with Adaptability (Cody, 2026-12-01).
+# x2 instead of x1.5, and x3 instead of x2 with Adaptability (decided 2026-12-01).
 # Battle damage, Stealth Rock, the AI's damage
 # guess and Battle Info's hints (they use pbCalcTypeMod) all see it. While
 # the battler's types are changed in battle (Soak, Transform, Roost...) it is

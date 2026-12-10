@@ -546,7 +546,7 @@ module KIF
       reviewed = {}
       got = false
       asked = 0     # requests to GitHub
-      missing = 0   # of them answered 404: the catalog has no such list (Cody, 2026-12-02: counts as checked)
+      missing = 0   # of them answered 404: the catalog has no such list (decided 2026-12-02: counts as checked)
       KIF::ModCatalog.catalogs.each do |cat|
         next unless list_source?(cat)
         { "revoked.json" => :revoked, "reviewed.json" => :reviewed }.each do |name, kind|

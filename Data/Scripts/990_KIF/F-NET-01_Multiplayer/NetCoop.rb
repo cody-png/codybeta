@@ -91,7 +91,7 @@ module KIF
     RULES = { "shinyodds" => [1, 65_536], "shiny_trainer_pkmn" => [0, 3], "kif_coop_hold" => [0, 1], "kif_coop_second_ball" => [0, 1],
               "damage_variance" => [0, 9], "powerfulai" => [0, 9], "modernhail" => [0, 9], "frostbite" => [0, 9],
               "drowsy" => [0, 9], "bugbuff" => [0, 9], "icebuff" => [0, 9], "critical_captures" => [0, 9],
-              "rocketballsteal" => [0, 9], "custom_bst_npc" => [0, 9], "cody_leader_teams" => [0, 9] }
+              "rocketballsteal" => [0, 9], "custom_bst_npc" => [0, 9], "kif_leader_teams" => [0, 9] }
     # difficulty: game switches, true/false
     RULE_SWITCHES = { "easy" => :SWITCH_GAME_DIFFICULTY_EASY, "hard" => :SWITCH_GAME_DIFFICULTY_HARD }
 
@@ -241,6 +241,7 @@ module KIF
       r = {}
       RULES.each_key { |k| r[k] = $PokemonSystem.send(k).to_i if $PokemonSystem.respond_to?(k) }
       RULE_SWITCHES.each { |k, c| r[k] = ($game_switches[Object.const_get(c)] ? 1 : 0) rescue nil }
+      r["cody_leader_teams"] = r["kif_leader_teams"] if r.has_key?("kif_leader_teams")   # older guests read the old name
       return r
     end
 
@@ -257,6 +258,7 @@ module KIF
     # checked settings from the host: known names, Integers in range
     def self.read_rules(h)
       out = {}
+      h = h.merge("kif_leader_teams" => h["cody_leader_teams"]) if h.has_key?("cody_leader_teams") && !h.has_key?("kif_leader_teams")   # older host
       RULES.each { |k, (lo, hi)| out[k] = h[k] if h[k].is_a?(Integer) && h[k].between?(lo, hi) }
       RULE_SWITCHES.each_key { |k| out[k] = h[k] if h[k] == 0 || h[k] == 1 }
       return out

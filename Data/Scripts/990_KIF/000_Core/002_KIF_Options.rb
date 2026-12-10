@@ -68,11 +68,18 @@ module KIF
       return info ? info[4] : menu.to_s
     end
 
-    def self.define(key, default, scope = :save)
+    # Old names of renamed settings (old => new). Saves, presets, mod locks
+    # and older co-op hosts may still use the old name.
+    @renamed = {}
+    def self.renamed; @renamed; end
+
+    def self.define(key, default, scope = :save, was: nil)
       key = key.to_sym
+      rename(was, key) if was
       @defaults[key] = default
       @scopes[key] = scope
       ivar = :"@#{key}"
+      oivar = was ? :"@#{was}" : nil
       klass = default.class
       if PokemonSystem.method_defined?(key) && !PokemonSystem.method_defined?(:"kif_defined_#{key}")
         # the getter below replaces it, so KIF's default does apply when unset
@@ -87,9 +94,25 @@ module KIF
           return lock[0] if lock
           val = instance_variable_get(ivar)
           return val if val.class == klass
+          if oivar && instance_variable_defined?(oivar)
+            val = remove_instance_variable(oivar)
+            instance_variable_set(ivar, val)
+            return val if val.class == klass
+          end
           KIF::Options.settle(self, ivar, key, val)
         end
         define_method(:"#{key}=") { |v| instance_variable_set(ivar, v) }
+      end
+    end
+
+    # A save made before the rename holds the value under the old name: the
+    # first read moves it over. The old name stays callable for mods.
+    def self.rename(old, key)
+      old = old.to_sym
+      @renamed[old] = key
+      PokemonSystem.class_eval do
+        define_method(old) { send(key) }
+        define_method(:"#{old}=") { |v| send(:"#{key}=", v) }
       end
     end
 
@@ -164,7 +187,11 @@ module KIF
 
     # Register a menu entry. The block must return an Option (built each time
     # the menu opens, so slider steps etc. are current).
+    # old menu ids that mods may still use
+    MENU_ALIASES = { :cody_battles => :kif_battles, :cody_breeding => :kif_breeding, :cody_interface => :kif_interface }
+
     def self.add(menu, scope = :save, &builder)
+      menu = MENU_ALIASES[menu] || menu
       raise ArgumentError, "Unknown KIF menu #{menu}" unless menu_info(menu)
       (@entries[menu] ||= []) << [scope, builder]
     end
@@ -195,6 +222,7 @@ module KIF
 
     def self.import_save_scope(hash)
       hash = {} unless hash.is_a?(Hash)
+      @renamed.each { |o, n| hash[n] = hash.delete(o) if hash.has_key?(o) && !hash.has_key?(n) }
       @carry = {}
       hash.each { |k, v| @carry[k] = v unless save_keys.include?(k) }
       return unless $PokemonSystem
@@ -262,6 +290,7 @@ module KIF
 
     def self.set(key, value, by: nil, owner: nil)
       key = key.to_sym
+      key = KIF::Options.renamed[key] || key
       by, owner = owner_name(by, owner)
       unless KIF::Options.defaults.has_key?(key) || wrap(key)
         KIF.log("#{by}: can't lock \"#{key}\" - no setting by that name")

@@ -27,9 +27,7 @@ KIF::Options.define(:legendarybreed, 0, :save)
 KIF::Options.add(:battles, :save) {
   EnumOption.new(_INTL("Head Legendary Breeding"), [_INTL("Off"), _INTL("On")],
                  proc { $PokemonSystem.legendarybreed },
-                 proc { |value| $PokemonSystem.legendarybreed = value },
-                 [_INTL("A fusion with a legendary head can't breed, as in PIF 6."),
-                  _INTL("A fusion with a legendary head breeds through its body, as in older PIF.")])
+                 proc { |value| $PokemonSystem.legendarybreed = value })
 }
 
 GameData::EggGroup.register({
@@ -55,7 +53,7 @@ module KIF
   end
 end
 
-KIF.guard_base("012_Overworld/007_Overworld_DayCare.rb", 1861984085, "pbDayCareGetCompat")
+KIF.guard_base("012_Overworld/007_Overworld_DayCare.rb", 1861984085, "pbDayCareGetCompat, pbIsDitto?")
 
 # Copy of 6.8.2 pbDayCareGetCompat (007_Overworld_DayCare.rb:130-156) using
 # KIF::Breeding.egg_groups.

@@ -109,11 +109,11 @@ BattleHandlers::StatusImmunityAllyAbility.add(:SWEETVEIL,
 
 # Red Card: still held up and used up against Suction Cups or Ingrain, but the
 # attacker stays in (as in the main games)
-kif_aif_redcard = BattleHandlers::TargetItemAfterMoveUse[:REDCARD]
+$kif_aif_redcard ||= BattleHandlers::TargetItemAfterMoveUse[:REDCARD]   # kept on a reload: the second read would be this handler itself
 BattleHandlers::TargetItemAfterMoveUse.add(:REDCARD,
   proc { |item, battler, user, move, switched, battle|
     anchored = user.hasActiveAbility?(:SUCTIONCUPS) || user.effects[PBEffects::Ingrain]
-    next kif_aif_redcard.call(item, battler, user, move, switched, battle) if !anchored
+    next $kif_aif_redcard.call(item, battler, user, move, switched, battle) if !anchored
     next if user.fainted? || switched.include?(user.index)
     next if !battle.pbCanChooseNonActive?(user.index)   # Ingrain makes pbCanSwitch? fail
     battle.pbCommonAnimation("UseItem", battler)

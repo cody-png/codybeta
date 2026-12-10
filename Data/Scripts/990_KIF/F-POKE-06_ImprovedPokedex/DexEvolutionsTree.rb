@@ -466,7 +466,10 @@ class PokemonPokedexInfo_Scene
 
   def pbEndScene(*args)
     kif_tree_pbEndScene(*args)
+  ensure
     KIF::DexTree.clear_bitmaps
+    KIF::DexTree.state = 0   # the next entry opens on its text
+    KIF::DexTree.page = 0
   end
 
   # The chart replaces the entry text (and its page number)

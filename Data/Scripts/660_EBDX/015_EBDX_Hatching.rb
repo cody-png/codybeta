@@ -295,12 +295,12 @@ class PokemonEggHatchSceneEBDX
     if !$Trainer.pokedex.owned?(@pokemon.species)
       $Trainer.pokedex.register(@pokemon)
       $Trainer.pokedex.set_owned(@pokemon.species)
-      pbMessageDisplay(@sprites["msgwindow"], _INTL("{1}'s data was added to the Pokédex", @pokemon.name)) { self.update }
+      pbMessageDisplay(@sprites["msgwindow"], _INTL("{1}'s data was added to the Pokédex.", @pokemon.name)) { self.update }
       pbShowPokedex(@pokemon)
     end
     if KIF.respond_to?(:unfused_dex_names)
       KIF.unfused_dex_names(@pokemon).each do |name|
-        pbMessageDisplay(@sprites["msgwindow"], _INTL("{1}'s data was added to the Pokédex", name)) { self.update }
+        pbMessageDisplay(@sprites["msgwindow"], _INTL("{1}'s data was added to the Pokédex.", name)) { self.update }
       end
     end
     pbSet(VAR_NB_EGGS_HATCHED, pbGet(VAR_NB_EGGS_HATCHED) + 1)

@@ -46,6 +46,17 @@ module KIF
   # Writes path whole or not at all: the block fills a temp file that replaces
   # the target in one rename, so a crash, a full disk or an error in the block
   # leaves the old file as it was. Errors reach the caller.
+  # a written file's data on disk before a rename replaces the old one;
+  # best effort (the rename still swaps the file whole)
+  def self.fsync(path)
+    f = File.new(path, "r+b")
+    f.fsync
+  rescue NotImplementedError, SystemCallError
+    nil
+  ensure
+    f.close if f && !f.closed?
+  end
+
   def self.atomic_write(path)
     tmp = "#{path}.#{Process.pid}.tmp"
     File.open(tmp, "wb") { |f| yield f }

@@ -87,7 +87,7 @@ module KIF
           lead = [[team ? team.length : base, base].max, 6].min
         end
       else
-        lead = [base + extra_count(base, cody_setting), 6].min
+        lead = [base + extra_count(base, kif_setting), 6].min
       end
       return [lead, base, player_max(pmax), pmax]
     rescue => e

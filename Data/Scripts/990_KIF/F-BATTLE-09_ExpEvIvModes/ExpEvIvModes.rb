@@ -257,7 +257,6 @@ class PokeBattle_Battle
     end
 
 
-    exp = 0 if $PokemonSystem.level_caps==1 && pokemonExceedsLevelCap(pkmn)
     end                                                                              # KIF
 
     expFinal = growth_rate.add_exp(pkmn.exp, exp)
@@ -292,6 +291,7 @@ class PokeBattle_Battle
     # Give Exp
     if pkmn.shadowPokemon?
       pkmn.exp += expGained
+      kif_give_cap_candies(pkmn, kif_candies) if kif_candies > 0                     # KIF
       return
     end
     tempExp1 = pkmn.exp

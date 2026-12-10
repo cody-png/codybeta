@@ -127,7 +127,7 @@ class PokemonEggHatch_Scene
   def pbMain
     ret = kif_dex_pbMain
     KIF.unfused_dex_names(@pokemon).each do |name|
-      pbMessage(_INTL("{1}'s data was added to the Pokédex", name)) { update }
+      pbMessage(_INTL("{1}'s data was added to the Pokédex.", name)) { update }
     end
     return ret
   end
@@ -143,9 +143,9 @@ class PokemonEvolutionScene
     ret = kif_dex_pbEvolutionSuccess(*args)
     KIF.unfused_dex_names(@pokemon).each do |name|
       if @sprites && @sprites["msgwindow"] && !@sprites["msgwindow"].disposed?
-        Kernel.pbMessageDisplay(@sprites["msgwindow"], _INTL("{1}'s data was added to the Pokédex", name))
+        Kernel.pbMessageDisplay(@sprites["msgwindow"], _INTL("{1}'s data was added to the Pokédex.", name))
       else
-        pbMessage(_INTL("{1}'s data was added to the Pokédex", name))
+        pbMessage(_INTL("{1}'s data was added to the Pokédex.", name))
       end
     end
     return ret

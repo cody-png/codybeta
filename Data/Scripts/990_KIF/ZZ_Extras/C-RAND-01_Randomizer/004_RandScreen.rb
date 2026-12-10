@@ -238,7 +238,7 @@ module KIF
                 _INTL("Each trainer's Pokémon hold a random item, the same every battle.")]),
           onoff(:keep_categories, _INTL("Keep categories"),
                 _INTL("Any item can become any other item."),
-                _INTL("Balls stay balls, medicine stays medicine, berries stay berries, held items stay held items...")),
+                _INTL("Balls stay balls, medicine stays medicine, berries stay berries, and so on for held items, TMs and the rest.")),
           onoff(:shop_basics, _INTL("Keep shop basics"),
                 _INTL("Poké Balls and Splicers can be randomized out of shops too."),
                 _INTL("Poké Balls and Splicers stay buyable.")),

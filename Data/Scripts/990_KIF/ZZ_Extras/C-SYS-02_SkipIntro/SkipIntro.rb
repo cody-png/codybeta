@@ -6,12 +6,12 @@
 #   (A NoIntro.krs file in the save folder still goes straight to the load
 #   screen, as in KIF.)
 #===============================================================================
-KIF::Options.define(:cody_skipintro, 1, :global)   # On: no movie unless a player turns it back on
+KIF::Options.define(:kif_skipintro, 1, :global, was: :cody_skipintro)   # On: no movie unless a player turns it back on
 
-KIF::Options.add(:cody_interface, :global) {
+KIF::Options.add(:kif_interface, :global) {
   EnumOption.new(_INTL("Skip intro"), [_INTL("Off"), _INTL("On")],
-                 proc { $PokemonSystem.cody_skipintro },
-                 proc { |value| $PokemonSystem.cody_skipintro = value },
+                 proc { $PokemonSystem.kif_skipintro },
+                 proc { |value| $PokemonSystem.kif_skipintro = value },
                  [_INTL("The opening movie plays when the game starts."),
                   _INTL("The game starts at the title screen, without the opening movie.")])
 }
@@ -19,7 +19,7 @@ KIF::Options.add(:cody_interface, :global) {
 module KIF
   module SkipIntro
     def self.on?
-      return ($PokemonSystem.cody_skipintro rescue 1).to_i == 1
+      return ($PokemonSystem.kif_skipintro rescue 1).to_i == 1
     end
   end
 end

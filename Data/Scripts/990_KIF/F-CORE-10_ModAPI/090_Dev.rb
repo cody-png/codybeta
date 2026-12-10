@@ -25,7 +25,8 @@
 # Hot reload does exactly this (the screen says the same): it removes what the
 # mod added THROUGH THE API (event handlers, hooks, timers, registry entries,
 # provided APIs, Tune changes, when_loaded blocks; its data stores stay), loads
-# its scripts again with Mods.load_file, and applies the registries again. It does
+# its scripts again with Mods.load_file, and applies the registries again. Items,
+# evolutions and encounters already added to the game stay until a restart. It does
 # NOT undo raw alias / def / class_eval / Events.on... += / BattleHandlers.add /
 # DataLoad steps / ModSettingsMenu.register the mod made, and does not run
 # GameData.load_all again. It is safe only for mods that hook through the bus: the
@@ -199,7 +200,7 @@ end
 
 # 3. A setting the player can change (Options > KIF Settings > Mods).
 if defined?(ModSettingsMenu)
-  ModSettingsMenu.register_toggle(:#{id}_enabled, "#{name}", "Turns #{name} on or off.", 1, "Quality of Life")
+  ModSettingsMenu.register_toggle(:"#{id}_enabled", "#{name}", "Turns #{name} on or off.", 1, "Quality of Life")
 end
 
 # 4. To change what a game method returns, hook it. The engine picks alias or
@@ -225,7 +226,8 @@ RUBY
 How to test
   Start the game with Mod Dev mode On (Options > Others settings). Change main.rb,
   then Options > Mod tools > Reload a mod. A mod that patches the game with alias
-  needs a restart instead (the reload message says so). Logs/KIF_log.txt shows errors.
+  needs a restart instead (the reload message says so), and so does a change to
+  items, evolutions or encounters. Logs/KIF_log.txt shows errors.
 
 How to publish
   Options > Mods > Publish a mod. KIF checks the folder first and shows what it found.

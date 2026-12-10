@@ -12,7 +12,8 @@
 # most 64 KB), Array, Hash (keys become Strings, Symbols become Strings), depth
 # at most 8. A mod may hold 256 KB in all; all mods 2 MB in saves and 4 MB
 # global. Anything else is not stored, logged once, and raised as
-# KIF::API::PlainDataError in Mod Dev mode. Nothing a mod stores is evaluated or
+# KIF::API::PlainDataError in Mod Dev mode. A write past a cap is refused and
+# logged; saving never removes data a mod has stored. Nothing a mod stores is evaluated or
 # loaded with Marshal. Values you get back are the live objects: change a nested
 # Array or Hash and the change is saved too, but anything that is not plain is
 # dropped when the game saves.
@@ -25,7 +26,7 @@
 # :global is a JSON file (KIF_ModData/<mod>/data.json in the save folder), written
 # whole or not at all (temporary file, then rename) when the game saves, every
 # 30 seconds while something changed, and when a mod is unloaded. A file that
-# can not be read is kept aside (.bad) and the store starts empty.
+# can not be read or parsed is kept aside (.bad) and the store starts empty.
 #===============================================================================
 module KIF
   module API
@@ -85,37 +86,13 @@ module KIF
         end
       end
 
-      # compact JSON of plain data (KIF::Mods::MiniJSON reads it back)
-      def self.dump(v)
-        case v
-        when nil then return "null"
-        when true then return "true"
-        when false then return "false"
-        when Integer, Float then return v.to_s
-        when String then return dump_str(v)
-        when Array then return "[" + v.map { |x| dump(x) }.join(",") + "]"
-        when Hash then return "{" + v.map { |k, x| dump_str(k.to_s) + ":" + dump(x) }.join(",") + "}"
-        end
-        return "null"
-      end
+      # JSON dump and parse are KIF::Safe's, so one set of limits applies
+      def self.bytes_of(key, value); return KIF::Safe.dump(value).bytesize + key.to_s.bytesize + 6; end
 
-      def self.dump_str(s)
-        return '"' + s.gsub(/["\\\x00-\x1f]/) do |c|
-          case c
-          when '"' then '\\"'
-          when "\\" then "\\\\"
-          when "\n" then "\\n"
-          when "\r" then "\\r"
-          when "\t" then "\\t"
-          else format("\\u%04x", c.ord)
-          end
-        end + '"'
-      end
-
-      def self.bytes_of(key, value); return dump(value).bytesize + key.to_s.bytesize + 6; end
-
+      # a Hash, or nil when the text is not JSON or not an object
       def self.json_parse(text)
-        h = KIF::Mods::MiniJSON.parse(text)
+        text = text.b.sub("\xEF\xBB\xBF".b, "").force_encoding(Encoding::UTF_8) if text.is_a?(String) && text.b.start_with?("\xEF\xBB\xBF".b)   # a BOM from a text editor
+        h = (KIF::Safe.json_parse(text) rescue nil)
         return h.is_a?(Hash) ? h : nil
       end
 
@@ -283,8 +260,10 @@ module KIF
       #-------------------------------------------------------------------------
       # The save (one key, :kif_mod_data)
       #-------------------------------------------------------------------------
-      # sanitised copy of a whole { mod => { key => value } }; what does not fit is dropped and logged
-      def self.clean_all(raw, scope, what)
+      # sanitised copy of a whole { mod => { key => value } }; what is not plain data is dropped and
+      # logged. caps: false skips the size caps (saving keeps what is stored; a write already checked them).
+      # aside: a Hash that gets what the caps take out
+      def self.clean_all(raw, scope, what, caps = true, aside = nil)
         out = {}
         sizes = {}
         return [out, sizes] unless raw.is_a?(Hash)
@@ -304,8 +283,9 @@ module KIF
             msz[ks] = bytes_of(ks, c)
             mine[ks] = c
           end
-          if msz.values.inject(0, :+) > MAX_MOD
+          if caps && msz.values.inject(0, :+) > MAX_MOD
             KIF.log("Mod data (#{what}): #{mod} is over #{MAX_MOD / 1024} KB and was dropped")
+            aside[mod] = mine if aside
             next
           end
           out[mod] = mine
@@ -313,39 +293,60 @@ module KIF
         end
         cap = scope == :global ? MAX_GLOBAL : MAX_SAVE
         sum = lambda { sizes.values.inject(0) { |s, m| s + m.values.inject(0, :+) } }
-        if sum.call > cap
+        if caps && sum.call > cap
           installed = (API.mods.map(&:key) rescue [])
           # data of mods that are not installed goes first, oldest (first in the hash) first
           out.keys.reject { |m| installed.include?(m) }.each do |m|
             break if sum.call <= cap
             KIF.log("Mod data (#{what}): #{m} (not installed) dropped to fit #{cap / (1024 * 1024)} MB")
+            aside[m] = out[m] if aside
             out.delete(m); sizes.delete(m)
           end
           while sum.call > cap && !out.empty?
             m = sizes.max_by { |_, mm| mm.values.inject(0, :+) }[0]
             KIF.log("Mod data (#{what}): #{m} dropped to fit #{cap / (1024 * 1024)} MB")
+            aside[m] = out[m] if aside
             out.delete(m); sizes.delete(m)
           end
         end
         return [out, sizes]
       end
 
-      # what the save file holds: a deep copy, plain core types only. What does
-      # not fit is dropped from the live data too (objects a mod holds stay live).
+      # what the save file holds: a deep copy, plain core types only. What is not
+      # plain is dropped from the live data too (objects a mod holds stay live).
+      # Nothing is dropped for size.
       def self.export_save
-        out, sizes = clean_all(@save, :save, "saving")
+        out, sizes = clean_all(@save, :save, "saving", false)
         @save.keys.each { |m| @save.delete(m) unless out.key?(m) }
         @save.each { |m, h| h.keys.each { |k| h.delete(k) unless k.start_with?("__kif") || out[m].key?(k) } }
         @sizes[:save] = sizes
         return out.reject { |_, h| h.empty? }
       end
 
-      # a save without the key, a non-Hash, or hostile content: sanitised, never raises
+      # a save without the key, a non-Hash, or hostile content: sanitised, never raises.
+      # Data over a cap (a mod that grew a returned Array past it) is kept in
+      # a file next to the saves instead of being lost.
       def self.import_save(value)
-        out, sizes = clean_all(value, :save, "loading")
+        aside = {}
+        out, sizes = clean_all(value, :save, "loading", true, aside)
+        keep_aside(aside)
         @save = out
         @sizes[:save] = sizes
         return true
+      end
+
+      def self.keep_aside(aside)
+        return if aside.empty?
+        dir = File.join(SaveData::SAVE_DIR.to_s, "mod_data_kept")
+        Dir.mkdir(dir) unless Dir.exist?(dir)
+        stamp = Time.now.strftime("%Y%m%d-%H%M%S")
+        aside.each do |m, h|
+          f = File.join(dir, "#{m.to_s.gsub(/[^\w\-]/, '_')[0, 60]}-#{stamp}.json")
+          File.binwrite(f, KIF::Safe.dump(h))
+          KIF.log("Mod data: #{m} kept in #{File.basename(f)} (mod_data_kept next to the saves)")
+        end
+      rescue StandardError => e
+        KIF.log("Mod data: could not keep the dropped data (#{e.class}: #{e.message})")
       end
 
       #-------------------------------------------------------------------------
@@ -383,11 +384,13 @@ module KIF
           KIF.set_aside(p, "Mod data of #{Attribution.display(mod)}") if File.file?(p)
           return
         end
-        out, sizes = clean_all({ mod => h }, :global, "reading")
+        out, sizes = clean_all({ mod => h }, :global, "reading", false)
         @global[mod] = out[mod] || {}
         @sizes[:global][mod] = sizes[mod] || {}
       rescue StandardError => e
         KIF.log("Mod data of #{mod}: could not be read (#{e.class}: #{e.message[0, 100]})")
+        p = (path_for(mod) rescue nil)
+        KIF.set_aside(p, "Mod data of #{Attribution.display(mod)}") if p && File.file?(p)   # else the next flush would overwrite it
         @global[mod] = {}
         @sizes[:global][mod] ||= {}
       end
@@ -402,7 +405,7 @@ module KIF
         (mod ? [mod] : @dirty.keys).each do |m|
           next unless @dirty[m]
           begin
-            write_file(m, dump(@global[m] || {}))
+            write_file(m, KIF::Safe.dump(@global[m] || {}))
             @dirty.delete(m)
           rescue StandardError => e
             API.say("dataflush:#{m}", "Mod data of \"#{Attribution.display(m)}\" could not be written (#{e.class}: #{e.message[0, 100]})")

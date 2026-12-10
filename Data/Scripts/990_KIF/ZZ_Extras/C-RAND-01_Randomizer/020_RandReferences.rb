@@ -65,6 +65,7 @@ module KIF
       return true
     rescue => e
       KIF.log("Randomizer: the reference list couldn't be written (#{e.class}: #{e.message})")
+      @ref_written = [sig]   # not tried again until the choice changes
       return false
     end
 

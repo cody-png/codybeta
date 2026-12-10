@@ -572,6 +572,9 @@ module KIF
           @picked[old["i"]] -= 1
           @balls -= 1 if (GameData::Item.get(old["i"].to_sym).is_poke_ball? rescue false)
         end
+        if again && @last_pick && @last_pick["a"] == "switch" && (i = @picked_slots.index(@last_pick["p"]))   # a taken-back switch is not counted
+          @picked_slots.delete_at(i)
+        end
         if a && a["a"] == "item"
           @picked[a["i"]] += 1
           @balls += 1 if (GameData::Item.get(a["i"].to_sym).is_poke_ball? rescue false)

@@ -544,7 +544,13 @@ module Graphics
   class << self
     alias kif_ws_update update unless method_defined?(:kif_ws_update)
     def update(*args)
-      KIF::Widescreen.tick rescue nil
+      begin
+        KIF::Widescreen.tick
+      rescue StandardError => e
+        # once, not 40 lines a second
+        KIF.log("Widescreen: side fill failed (#{e.class}: #{e.message})") unless @kif_ws_tick_failed
+        @kif_ws_tick_failed = true
+      end
       kif_ws_update(*args)
     end
   end

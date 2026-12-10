@@ -97,6 +97,13 @@ class CommandWindowEBDX
     cmds = self.compileCommands(index)
     h = @btnCmd.height/5
     w = @btnCmd.width/2
+    # drop the buttons of the last menu; each one owns its bitmap
+    @sprites.keys.each do |k|
+      next if k.to_s !~ /\Ab\d+\z/
+      spr = @sprites.delete(k)
+      spr.bitmap.dispose if spr.bitmap && !spr.bitmap.disposed?
+      spr.dispose
+    end
     for i in 0...cmds.length
       @sprites["b#{i}"] = Sprite.new(@viewport)
       @sprites["b#{i}"].bitmap = Bitmap.new(@btnEmp.width*2,@btnEmp.height)
@@ -1643,14 +1650,14 @@ class DataBoxEBDX  <  SpriteWrapper
     str = "Lv.#{@battler.level}"
     pbDrawOutlineText(@sprites["textName"].bitmap,18+o,3,@sprites["textName"].bitmap.width-40,@sprites["textName"].bitmap.height,str,Color.white,Color.new(0,0,0,125),2)
     # changes the Mega symbol graphics (depending on Mega or Primal)
+    old = @sprites["mega"].bitmap
+    @sprites["mega"].bitmap = nil
+    old.dispose if old && !old.disposed?   # every set below is a fresh clone
     if @battler.mega?
       @sprites["mega"].bitmap = @megaBmp.clone
     elsif @battler.primal?
       @sprites["mega"].bitmap = @prKyogre.clone if @battler.isSpecies?(:KYOGRE)
       @sprites["mega"].bitmap = @prGroudon.clone if @battler.isSpecies?(:GROUDON)
-    elsif @sprites["mega"].bitmap
-      @sprites["mega"].bitmap.clear
-      @sprites["mega"].bitmap = nil
     end
     self.updateHpBar
     self.updateExpBar
@@ -2423,7 +2430,7 @@ class EliteBattle_Pokedex
       Graphics.update
     end
     # play cry
-    GameData::Species.cry_filename_from_pokemon(@pokemon)
+    GameData::Species.play_cry_from_pokemon(@pokemon)
     # begin loop
     loop do
       Graphics.update

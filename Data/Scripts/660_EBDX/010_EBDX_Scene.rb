@@ -272,6 +272,10 @@ class PokeBattle_SceneEBDX < PokeBattle_Scene
       s = Struct.new(:x, :y, :z).new(0, 0, 50 + i)
       return s
     end
+    def bg.spoof(v, i)
+      s = battler(i)
+      return [s.x, s.y]
+    end
   end
 
   #=============================================================================
@@ -699,16 +703,6 @@ class PokeBattle_SceneEBDX < PokeBattle_Scene
         end
       end
     end
-    # Debug: ensure wild Pokemon sprites are still visible after animation
-    if @battle.wildBattle? && defined?(MultiplayerDebug)
-      @battle.pbParty(1).length.times do |m|
-        idx = m*2 + 1
-        sprite = @sprites["pokemon_#{idx}"]
-        if sprite
-          MultiplayerDebug.info(EBDX_DEBUG_TAG, "    POST-ANIMATION pokemon_#{idx}: visible=#{sprite.visible}, opacity=#{sprite.opacity}, bitmap=#{sprite.bitmap ? 'YES' : 'NIL'}")
-        end
-      end
-    end
 
     # Trainer fade-in
     if @battle.trainerBattle? && @battle.opponent
@@ -858,38 +852,6 @@ class PokeBattle_SceneEBDX < PokeBattle_Scene
   end
 
   def animateScene(align = false, smanim = false)
-    # DEBUG: Log Pokemon positions every ~1 second (40 frames)
-    @debugPosCounter ||= 0
-    @debugPosCounter += 1
-    if @debugPosCounter >= 40 && defined?(MultiplayerDebug)
-      @debugPosCounter = 0
-      # Determine current state
-      state = "UNKNOWN"
-      state = "INTRO" if !@introdone
-      state = "SENDOUT" if @sendingOut
-      state = "COMMAND" if @introdone && !@sendingOut && !@inMoveAnim
-      state = "MOVE_ANIM" if @inMoveAnim
-      # Log state and vector info
-      if @vector
-        MultiplayerDebug.info("POS-DEBUG", "[#{state}] Vector: x=#{@vector.x.round(1)}, y=#{@vector.y.round(1)}, x2=#{@vector.x2.round(1)}, y2=#{@vector.y2.round(1)}, zoom1=#{@vector.zoom1.round(2)}")
-      end
-      # Log backdrop info
-      if @sprites["battlebg"] && @sprites["battlebg"].respond_to?(:battler)
-        bg = @sprites["battlebg"].instance_variable_get(:@sprites)["bg"] rescue nil
-        if bg
-          MultiplayerDebug.info("POS-DEBUG", "[#{state}] Backdrop: x=#{bg.x.round(1)}, y=#{bg.y.round(1)}, ox=#{bg.ox.round(1)}, oy=#{bg.oy.round(1)}, zoom=#{bg.zoom_x.round(2)}")
-        end
-      end
-      # Log Pokemon positions
-      [0, 1].each do |i|
-        next unless @sprites["pokemon_#{i}"]
-        sprite = @sprites["pokemon_#{i}"]
-        battlerPos = @sprites["battlebg"].battler(i) rescue nil
-        bp_info = battlerPos ? "backdrop=(#{battlerPos.x.round(1)},#{battlerPos.y.round(1)})" : "backdrop=NIL"
-        MultiplayerDebug.info("POS-DEBUG", "[#{state}] Pokemon_#{i}: sprite=(#{sprite.x.round(1)},#{sprite.y.round(1)}) #{bp_info} zoom=#{sprite.zoom_x.round(2)} visible=#{sprite.visible}")
-      end
-    end
-
     # Special intro animations
     @smTrainerSequence.update if @smTrainerSequence && @smTrainerSequence.respond_to?(:started) && @smTrainerSequence.started
     @smSpeciesSequence.update if @smSpeciesSequence && @smSpeciesSequence.respond_to?(:started) && @smSpeciesSequence.started
@@ -969,15 +931,6 @@ class PokeBattle_SceneEBDX < PokeBattle_Scene
         # Get EBDX backdrop position for this battler
         battlerPos = @sprites["battlebg"].battler(i) rescue nil
         if battlerPos
-          # DEBUG: Log position updates
-          @posUpdateCounter ||= 0
-          @posUpdateCounter += 1
-          if @posUpdateCounter % 40 == 1 && defined?(MultiplayerDebug)
-            state = @introdone ? (@sendingOut ? "SENDOUT" : "BATTLE") : "INTRO"
-            oldX = @sprites["pokemon_#{i}"].x
-            oldY = @sprites["pokemon_#{i}"].y
-            MultiplayerDebug.info("POS-UPDATE", "[#{state}] Pokemon_#{i}: (#{oldX.round(1)},#{oldY.round(1)}) -> (#{battlerPos.x.round(1)},#{battlerPos.y.round(1)})")
-          end
           # Set position from EBDX backdrop
           @sprites["pokemon_#{i}"].x = battlerPos.x
           @sprites["pokemon_#{i}"].y = battlerPos.y + ebdxBattlerYOffset
@@ -2225,6 +2178,8 @@ class PokeBattle_SceneEBDX < PokeBattle_Scene
     shadow.zoom_y = 0
     shadow.visible = true
     # Throwing animation
+    thrown = false
+    begin
     pbHideAllDataboxes(0)
     critical ? pbSEPlay("EBDX/Throw Critical") : pbSEPlay("EBDX/Throw")
     for i in 0...28
@@ -2370,6 +2325,8 @@ class PokeBattle_SceneEBDX < PokeBattle_Scene
       ballburst.dispose
       @vector.reset
       pbShowAllDataboxes(0)
+      @sprites.delete("captureball").dispose
+      @sprites.delete("ballshadow").dispose
       20.times do
         if @safaribattle
           @sprites["player_0"].x += 60
@@ -2425,6 +2382,14 @@ class PokeBattle_SceneEBDX < PokeBattle_Scene
         self.wait(20, true)
       end
       spritePoke.clear if spritePoke.respond_to?(:clear)
+    end
+    thrown = true
+    ensure
+      # on an error, put the scene back; on success the caller does it
+      if !thrown
+        pbShowAllDataboxes(0) rescue nil
+        @vector.reset rescue nil
+      end
     end
     @playerfix = true if @safaribattle
     self.briefmessage = true

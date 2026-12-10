@@ -35,6 +35,19 @@ fail() {
   finish 1
 }
 
+# a failed git command worth trying again: no connection (not a refused push or a sign-in problem)
+net_error() {
+  case "$1" in
+    *"Could not resolve host"*|*"Failed to connect"*|*"Could not connect"*|*"timed out"*|*"Connection reset"*|*"RPC failed"*|*"hung up"*|*"early EOF"*|*"Empty reply"*|*"SSL_ERROR"*) return 0 ;;
+  esac
+  return 1
+}
+# a new fork isn't ready for a moment: "not found" is worth a wait too
+wait_error() {
+  net_error "$1" && return 0
+  case "$1" in *"not found"*|*"Not Found"*) return 0 ;; esac
+  return 1
+}
 lc() { printf '%s' "$1" | tr 'A-Z' 'a-z'; }
 same() { [ -n "$1" ] && [ "$(lc "$1")" = "$(lc "$2")" ]; }
 use_fork() {
@@ -115,8 +128,9 @@ ORIGIN="$GITHUB/$TARGET.git"
 if [ ! -d "$CACHE/.git" ]; then
   rm -rf "$CACHE"; mkdir -p "$CACHE"
   n=0
-  until git -c core.autocrlf=false clone -q "$ORIGIN" "$CACHE"; do
-    n=$((n + 1)); [ $n -ge 4 ] && fail "couldn't download $TARGET."
+  until out="$(git -c core.autocrlf=false clone -q "$ORIGIN" "$CACHE" 2>&1)"; do
+    n=$((n + 1))
+    if [ $n -ge 4 ] || ! wait_error "$out"; then echo "$out"; fail "couldn't download $TARGET."; fi
     echo "Waiting for GitHub to finish your copy..."; sleep 5
   done
 fi
@@ -186,7 +200,7 @@ rm -rf "./$FOLDER"
 mkdir -p "./$FOLDER"
 cp -R "$MODDIR/." "./$FOLDER/" || fail "couldn't copy the mod's files."
 find "./$FOLDER" -name .git -prune -exec rm -rf {} +
-rm -f "./$FOLDER/.kif_installed" "./$FOLDER/.installed_assets"
+find "./$FOLDER" \( -name .kif_installed -o -name .installed_assets \) -type f -exec rm -f {} +
 git add -A -- "$FOLDER"
 if git diff --cached --quiet; then
   echo; echo "Nothing to upload: the catalog already has exactly these files."; finish 0
@@ -208,8 +222,10 @@ fi
 # 7a. Contributors: straight to main
 if [ "$DIRECT" = 1 ]; then
   n=0
-  until git push -q origin "HEAD:main"; do
-    n=$((n + 1)); [ $n -ge 3 ] && fail "couldn't publish: no connection to GitHub, or the catalog changed while this ran. Run it again."
+  until out="$(git push -q origin "HEAD:main" 2>&1)"; do
+    n=$((n + 1))
+    net_error "$out" || { echo "$out"; fail "couldn't publish: the catalog changed while this ran, or GitHub refused the upload. Run it again."; }
+    [ $n -ge 3 ] && fail "couldn't publish: no connection to GitHub. Run it again."
     echo "Upload failed, trying again..."; sleep 5
   done
   echo
@@ -226,8 +242,9 @@ if git fetch -q origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" 2>/dev/
   echo; echo "Nothing to upload: your pull request already has exactly these files."; finish 0
 fi
 n=0
-until git push -q -f origin "$BRANCH"; do
-  n=$((n + 1)); [ $n -ge 4 ] && fail "couldn't upload to $TARGET."
+until out="$(git push -q -f origin "$BRANCH" 2>&1)"; do
+  n=$((n + 1))
+  if [ $n -ge 4 ] || ! wait_error "$out"; then echo "$out"; fail "couldn't upload to $TARGET."; fi
   echo "Waiting for GitHub to finish your copy..."; sleep 5
 done
 find_pr() { gh pr list --repo "$UPSTREAM" --head "$BRANCH" --state open --author "$LOGIN" --json url --jq '.[].url' | head -n 1; }

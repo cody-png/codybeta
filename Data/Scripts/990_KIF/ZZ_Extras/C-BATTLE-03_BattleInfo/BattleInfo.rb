@@ -8,8 +8,8 @@
 #   * types (as changed in battle), HP, status;
 #   * ability and held item: always for yours; a foe's held item only once
 #     the battle has shown it (a message naming it). A foe's abilities (mods'
-#     too) and moves: from the start with "Foe Info: All" (default since
-#     2026-10-25, as in Elite Redux), or once shown with "As seen";
+#     too) and moves: once shown with "Foe Info: As seen" (the default), or
+#     from the start with "All";
 #   * on the Abilities and Moves pages, USE picks a row and opens its full
 #     description (a move's type, category, power, accuracy and PP too);
 #     a hidden ("???") row doesn't open (2026-10-25);
@@ -28,12 +28,12 @@
 # button in EBDX's command row (EBDX fits 5; not added when its DEBUG button
 # already takes the 5th place). "On, no button" keeps only the key.
 #===============================================================================
-KIF::Options.define(:cody_battleinfo, 1, :global)
+KIF::Options.define(:kif_battleinfo, 1, :global, was: :cody_battleinfo)
 
 KIF::Options.add(:others, :global) {
   EnumOption.new(_INTL("Battle Info"), [_INTL("Off"), _INTL("On"), _INTL("No button")],
-                 proc { $PokemonSystem.cody_battleinfo },
-                 proc { |value| $PokemonSystem.cody_battleinfo = value },
+                 proc { $PokemonSystem.kif_battleinfo },
+                 proc { |value| $PokemonSystem.kif_battleinfo = value },
                  [_INTL("No battle info screen"),
                   _INTL("In battle, INFO (or {1}) shows stat changes, effects and the field", KIF::Keys.name(Input::ACTION)),
                   _INTL("Battle info with {1} only, no INFO button on screen", KIF::Keys.name(Input::ACTION))])
@@ -42,9 +42,9 @@ KIF::Options.add(:others, :global) {
 # 0 All: a foe's abilities and moves listed from the start; 1 As seen (the
 # default since 1.2.10 (27 Oct): a foe's ability stays hidden until the
 # battle shows it). Settings files keep the old default's 0, so it's switched
-# to As seen once (:cody_bi_foe_info_v2 remembers that).
-KIF::Options.define(:cody_bi_foe_info, 1, :global)
-KIF::Options.define(:cody_bi_foe_info_v2, 0, :global)
+# to As seen once (:kif_bi_foe_info_v2 remembers that).
+KIF::Options.define(:kif_bi_foe_info, 1, :global, was: :cody_bi_foe_info)
+KIF::Options.define(:kif_bi_foe_info_v2, 0, :global, was: :cody_bi_foe_info_v2)
 
 module Game
   class << self
@@ -58,8 +58,8 @@ end
 
 KIF::Options.add(:others, :global) {
   EnumOption.new(_INTL("Foe Info"), [_INTL("All"), _INTL("As seen")],
-                 proc { $PokemonSystem.cody_bi_foe_info },
-                 proc { |value| $PokemonSystem.cody_bi_foe_info = value },
+                 proc { $PokemonSystem.kif_bi_foe_info },
+                 proc { |value| $PokemonSystem.kif_bi_foe_info = value },
                  [_INTL("Battle Info lists a foe's abilities and moves from the start"),
                   _INTL("Battle Info shows a foe's abilities and moves once the battle shows them")])
 }
@@ -73,13 +73,13 @@ module KIF
     module_function
 
     def on?
-      return $PokemonSystem && $PokemonSystem.respond_to?(:cody_battleinfo) &&
-             $PokemonSystem.cody_battleinfo.to_i > 0
+      return $PokemonSystem && $PokemonSystem.respond_to?(:kif_battleinfo) &&
+             $PokemonSystem.kif_battleinfo.to_i > 0
     end
 
     # the INFO tab (PIF) / INFO button (EBDX) is shown
     def button?
-      return on? && $PokemonSystem.cody_battleinfo.to_i == 1
+      return on? && $PokemonSystem.kif_battleinfo.to_i == 1
     end
 
     def const(name)
@@ -123,9 +123,9 @@ module KIF
     #---------------------------------------------------------------------------
     def foe_info_default_once
       sys = $PokemonSystem
-      return unless sys && sys.cody_bi_foe_info_v2.to_i == 0
-      sys.cody_bi_foe_info = 1
-      sys.cody_bi_foe_info_v2 = 1
+      return unless sys && sys.kif_bi_foe_info_v2.to_i == 0
+      sys.kif_bi_foe_info = 1
+      sys.kif_bi_foe_info_v2 = 1
       KIF.log("Battle Info: Foe Info set to As seen (the new default)")
     rescue => e
       KIF.log("Battle Info: Foe Info default failed (#{e.class}: #{e.message})")
@@ -133,7 +133,7 @@ module KIF
 
     # Foe Info: All
     def show_all?
-      return !$PokemonSystem.respond_to?(:cody_bi_foe_info) || $PokemonSystem.cody_bi_foe_info.to_i == 0
+      return !$PokemonSystem.respond_to?(:kif_bi_foe_info) || $PokemonSystem.kif_bi_foe_info.to_i == 0
     end
 
     # A foe's Illusion disguise holds (a face below is the disguise itself)
@@ -170,7 +170,7 @@ module KIF
     def ability_known?(battle, battler)
       battler = face(battler)
       return true if own?(battler) || show_all?
-      known = battle.instance_variable_get(:@cody_known_abilities) || {}
+      known = battle.instance_variable_get(:@kif_known_abilities) || {}
       return true if known[battler.pokemon.object_id] == battler.ability_id
       shown = battle.instance_variable_get(:@kif_bi_abilities) || {}
       return shown[battler.pokemon.object_id] == battler.ability_id
@@ -373,7 +373,7 @@ module KIF
 
     # The splash showed this ability for this Pokémon (Effectiveness.rb notes it)
     def self.ability_worked?(battle, battler, id)
-      known = battle.instance_variable_get(:@cody_known_abilities) || {}
+      known = battle.instance_variable_get(:@kif_known_abilities) || {}
       return known[battler.pokemon.object_id] == id
     end
 
@@ -1102,20 +1102,20 @@ end
 # Move Effectiveness lines (C-BATTLE-01); kept here, outside any module
 #-------------------------------------------------------------------------------
 class PokeBattle_Battle
-  alias cody_eff_pbShowAbilitySplash pbShowAbilitySplash unless method_defined?(:cody_eff_pbShowAbilitySplash)
+  alias kif_eff_pbShowAbilitySplash pbShowAbilitySplash unless method_defined?(:kif_eff_pbShowAbilitySplash)
 
   def pbShowAbilitySplash(battler, *args)
     begin
       if battler && battler.pokemon
         name = args[2]
         if name.nil? || name == battler.abilityName
-          @cody_known_abilities ||= {}
-          @cody_known_abilities[battler.pokemon.object_id] = battler.ability_id
+          @kif_known_abilities ||= {}
+          @kif_known_abilities[battler.pokemon.object_id] = battler.ability_id
         end
       end
     rescue
     end
     KIF::BattleLog.popup(self, battler, args[2])
-    return cody_eff_pbShowAbilitySplash(battler, *args)
+    return kif_eff_pbShowAbilitySplash(battler, *args)
   end
 end

@@ -183,12 +183,3 @@ module EBDXMath
     min_val + range * t
   end
 end
-
-#===============================================================================
-#  Numeric Extensions (for convenience)
-#===============================================================================
-class Numeric
-  def clamp(min, max)
-    [[self, min].max, max].min
-  end unless method_defined?(:clamp)
-end

@@ -1348,13 +1348,3 @@ KIF::Options.add(:others, :global) {
   ButtonOption.new(_INTL("Test Code"), proc { KIF::Updater.test_code_menu },
                    _INTL("Enter the code you were sent to get test builds, or stop getting them."))
 }
-
-# The load screen's version check (PIF's spot). KIF's own check runs here
-# and PIF's is never asked: it would tell KIF players to use PIF's installer
-# whenever PIF releases a newer version.
-def find_newer_available_version
-  KIF::Updater.after_update
-  updating = KIF::Updater.check(false)
-  KIF::ModCatalogUI.startup_check if defined?(KIF::ModCatalogUI) && updating != true
-  return nil
-end

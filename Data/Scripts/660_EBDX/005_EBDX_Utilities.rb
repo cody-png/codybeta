@@ -720,7 +720,7 @@ end
 #===============================================================================
 def getPolygonPoints(n, rx = 50, ry = 50, a = 0, tx = Graphics.width/2, ty = Graphics.height/2)
   points = []
-  ang = 360/n
+  ang = 360.0/n
   n.times do
     b = a*(Math::PI/180)
     r = rx*Math.cos(b).abs + ry*Math.sin(b).abs
@@ -831,6 +831,12 @@ class TrailingSprite
         spr.zoom_y  -= 0.035.delta_sub(false)
         spr.color    = @color
       end
+    end
+    # a ghost that has finished fading is never seen again: free it
+    @sprites.delete_if do |_, spr|
+      gone = spr.disposed? || spr.opacity <= @keyFrame.delta_add(false)
+      spr.dispose if gone && !spr.disposed?
+      gone
     end
   end
 

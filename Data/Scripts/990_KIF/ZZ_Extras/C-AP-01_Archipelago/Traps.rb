@@ -77,7 +77,7 @@ module KIF
         return locks.length < MAX_LOCKS if kind == "PARTY_LOCK"   # a third waits for an unlock
         return warp_ready? if kind == "WARP"
         return true unless kind == "BATTLE"
-        return true if KIF::Nuzlocke.on?   # shown, but no battle
+        return true if defined?(KIF::Nuzlocke) && KIF::Nuzlocke.on?   # shown, but no battle
         return false if pbInSafari? || pbInBugContest?
         return false if $Trainer.able_pokemon_count == 0
         return !wild_types.empty?   # no pick here: a pick rolls the random numbers
@@ -130,7 +130,7 @@ module KIF
       end
 
       def run_battle(who)
-        if KIF::Nuzlocke.on?
+        if defined?(KIF::Nuzlocke) && KIF::Nuzlocke.on?
           pbMessage(_INTL("A Battle Trap from {1}! Nuzlocke is on, so no battle starts.", who))
           return
         end

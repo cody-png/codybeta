@@ -9,6 +9,7 @@
 # does) and is skipped when no list has the trainer; the battle then shows
 # PIF's own "trainer missing" handling instead of a crash.
 #===============================================================================
+KIF.guard_base("053_PIF_Hoenn/TrainerRematches/03_TrainerRematch_System.rb", 888096542, "pbTrainerBattle (TrainerPreBattleText.rb)")
 if defined?(original_pbTrainerBattle)
   def pbTrainerBattle(trainerID, trainerName, endSpeech = nil,
                       doubleBattle = false, trainerPartyID = 0,

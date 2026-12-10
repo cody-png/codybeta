@@ -947,6 +947,7 @@ module KIF
           return
         end
         return unless st[:key]
+        return unless msg["seen"].is_a?(Integer) && msg["acked"].is_a?(Integer)   # a bad hello is dropped
         s = session or return
         return unless hello_ok?(st)   # every answer is this save's whole log
         st.delete(:left)

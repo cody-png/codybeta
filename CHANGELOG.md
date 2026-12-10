@@ -3,17 +3,33 @@
 Every KIF version, newest first: a short overview, then the full notes (click Full notes to open them).
 The game shows the same notes in Options > System > Update history.
 
-[2.0.26](#kif-2026) | [2.0.25](#kif-2025) | [2.0.24](#kif-2024) | [2.0.23](#kif-2023) | [2.0.22](#kif-2022) | [2.0.21](#kif-2021) | [2.0.20](#kif-2020) | [2.0.19](#kif-2019) | [2.0.18](#kif-2018) | [2.0.17](#kif-2017) | [2.0.16](#kif-2016) | [2.0.15](#kif-2015) | [2.0.14](#kif-2014) | [2.0.13](#kif-2013) | [2.0.12](#kif-2012) | [2.0.11](#kif-2011) | [2.0.9](#kif-209) | [2.0.8](#kif-208) | [2.0.7](#kif-207) | [2.0.6](#kif-206) | [2.0.5](#kif-205) | [2.0.4](#kif-204) | [2.0.3](#kif-203) | [2.0.2](#kif-202) | [2.0.1](#kif-201) | [2.0.0](#kif-200) | [1.2.13](#kif-1213) | [1.2.11](#kif-1211) | [1.2.10](#kif-1210) | [1.2.9](#kif-129) | [1.2.8](#kif-128) | [1.2.7](#kif-127) | [1.2.6](#kif-126) | [1.2.5](#kif-125) | [1.2.4](#kif-124) | [1.2.3](#kif-123) | [1.2.2](#kif-122) | [1.2.1](#kif-121) | [1.2.0](#kif-120) | [1.1.1](#kif-111) | [1.1.0](#kif-110) | [1.0.7](#kif-107) | [1.0.6](#kif-106) | [1.0.5](#kif-105) | [1.0.4](#kif-104) | [1.0.3](#kif-103) | [1.0.2](#kif-102) | [1.0.1](#kif-101) | [1.0.0](#kif-100)
+[2.0.27](#kif-2027) | [2.0.26](#kif-2026) | [2.0.25](#kif-2025) | [2.0.24](#kif-2024) | [2.0.23](#kif-2023) | [2.0.22](#kif-2022) | [2.0.21](#kif-2021) | [2.0.20](#kif-2020) | [2.0.19](#kif-2019) | [2.0.18](#kif-2018) | [2.0.17](#kif-2017) | [2.0.16](#kif-2016) | [2.0.15](#kif-2015) | [2.0.14](#kif-2014) | [2.0.13](#kif-2013) | [2.0.12](#kif-2012) | [2.0.11](#kif-2011) | [2.0.9](#kif-209) | [2.0.8](#kif-208) | [2.0.7](#kif-207) | [2.0.6](#kif-206) | [2.0.5](#kif-205) | [2.0.4](#kif-204) | [2.0.3](#kif-203) | [2.0.2](#kif-202) | [2.0.1](#kif-201) | [2.0.0](#kif-200) | [1.2.13](#kif-1213) | [1.2.11](#kif-1211) | [1.2.10](#kif-1210) | [1.2.9](#kif-129) | [1.2.8](#kif-128) | [1.2.7](#kif-127) | [1.2.6](#kif-126) | [1.2.5](#kif-125) | [1.2.4](#kif-124) | [1.2.3](#kif-123) | [1.2.2](#kif-122) | [1.2.1](#kif-121) | [1.2.0](#kif-120) | [1.1.1](#kif-111) | [1.1.0](#kif-110) | [1.0.7](#kif-107) | [1.0.6](#kif-106) | [1.0.5](#kif-105) | [1.0.4](#kif-104) | [1.0.3](#kif-103) | [1.0.2](#kif-102) | [1.0.1](#kif-101) | [1.0.0](#kif-100)
+
+## KIF 2.0.27
+
+- A whole ton of fixes.
+
+<details><summary>Full notes</summary>
+
+- A whole ton of fixes.
+- Battles: throwing a ball no longer crashes when EBDX falls back to the plain backdrop, the cry plays on the new-catch Pokedex page, and a failed animation no longer leaves the screen stuck.
+- Stats update right after EV allocation; a taken-back switch in co-op no longer counts; Archipelago battle traps no longer stall with Nuzlocke off.
+- Saves: an unreadable save slot is kept as .bad instead of being overwritten, and backups and presets are fully written before they replace the old file.
+- Mods: a mod's stored data is no longer lost by saving or a failed read (data over the limit is kept in mod_data_kept next to the saves); Mega Stones loads again; new mods made from the template load.
+- Settings from older versions, presets and mod locks carry over unchanged.
+- Many text, wording and outfit name fixes.
+
+</details>
 
 ## KIF 2.0.26
 
 - New randomizer setting Keep originals (Pokemon data page): Half keeps half of each Pokemon's own abilities and rolls the rest. A Pokemon with one ability always keeps it.
-- New randomizer setting Ability tiers: a rolled ability stays close in power to the one it replaces, so no more Huge Power Slaking. Both settings work alone or together.
+- New randomizer setting Ability tiers: a rolled ability stays close in power to the one it replaces. Both settings work alone or together.
 
 <details><summary>Full notes</summary>
 
 - New randomizer setting Keep originals (Pokemon data page): Half keeps half of each Pokemon's own abilities and rolls the rest. A Pokemon with one ability always keeps it.
-- New randomizer setting Ability tiers: a rolled ability stays close in power to the one it replaces, so no more Huge Power Slaking. Both settings work alone or together.
+- New randomizer setting Ability tiers: a rolled ability stays close in power to the one it replaces. Both settings work alone or together.
 - Both work with Random, Type-flavoured and Type-bound abilities. An evolution line shares one roll, so its tiers follow the first stage.
 
 </details>
@@ -57,12 +73,12 @@ The game shows the same notes in Options > System > Update history.
 
 ## KIF 2.0.22
 
-- New: Unobtainable Pokemon list (Options > Challenges > Unobtainable Pokemon, also on the Randomizer Exclusions page): listed Pokemon can not be caught, hatched, received or evolved into.
+- New: Unobtainable Pokemon list (Options > Challenges > Unobtainable Pokemon, also on the Randomizer Exclusions page): listed Pokemon cannot be caught, hatched, received or evolved into.
 - The list can be filled by base stat total (580+, 501+ or any number) and saved to or loaded from a file shared by all saves.
 
 <details><summary>Full notes</summary>
 
-- New: Unobtainable Pokemon list (Options > Challenges > Unobtainable Pokemon, also on the Randomizer Exclusions page): listed Pokemon can not be caught, hatched, received or evolved into.
+- New: Unobtainable Pokemon list (Options > Challenges > Unobtainable Pokemon, also on the Randomizer Exclusions page): listed Pokemon cannot be caught, hatched, received or evolved into.
 - The list can be filled by base stat total (580+, 501+ or any number) and saved to or loaded from a file shared by all saves.
 - A fusion counts as listed if any of its parts is. Thrown balls are kept, evolution items are kept, and Wonder Trade picks again instead of giving a listed Pokemon.
 - Not covered: the starter, Mystery Gift and a few gifts given without a message; Day-Care Eggs of a listed Pokemon are given but do not hatch.
@@ -194,14 +210,14 @@ The game shows the same notes in Options > System > Update history.
 - New: Widescreen (Options > Graphics > Overworld, On by default) renders the title screen and overworld in 16:9 with menus and battles centered.
 - New: Search in the Mod Documentation, Update history and What's new reader (press D to search and jump between highlighted matches).
 - Improved: smoother day/night tone transitions across connected outdoor maps and seamless outdoor map border fill (no black voids with Map Zoom or Widescreen).
-- Improved: Settings screen, Mods menus, Fusion screen, Nuzlocke, Multiplayer and general QoL fixes.
+- Improved: Settings screen, Mods menus, Fusion screen, Nuzlocke and Multiplayer.
 
 <details><summary>Full notes</summary>
 
 - New: Widescreen (Options > Graphics > Overworld, On by default) renders the title screen and overworld in 16:9 with menus and battles centered.
 - New: Search in the Mod Documentation, Update history and What's new reader (press D to search and jump between highlighted matches).
 - Improved: smoother day/night tone transitions across connected outdoor maps and seamless outdoor map border fill (no black voids with Map Zoom or Widescreen).
-- Improved: Settings screen, Mods menus, Fusion screen, Nuzlocke, Multiplayer and general QoL fixes.
+- Improved: Settings screen, Mods menus, Fusion screen, Nuzlocke and Multiplayer.
 - Reader search matches case-insensitively across wrapped lines, highlights matches, and cycles through them with Use (or click the right side of the header bar).
 
 </details>
@@ -358,7 +374,7 @@ The game shows the same notes in Options > System > Update history.
 
 - Pokemon Infinite Fusion 6.9: KIF now sits on PIF 6.9, so its new content, fixes and options come with it. KIF's own versions of the Randomizer, battle screens, Type Icons and Map Zoom were updated to match, and Type Icons (Player) works on KIF's settings screen. PIF's Chinese text is drawn with its Chinese font in KIF's own screens too.
 - Multiplayer (Options > System > Multiplayer; Off, experimental, PC only): play with a friend game to game, with no account and no server. One of you picks Host a game and shares the join code, the other picks Join with a code. Find on this network lists games on your home network. Join by address is for VPN tools. The game opens a router port by itself; when it can't, the screen offers other ways (your friend hosts, a port opened by hand, or a relay). With Steam running there are also Host on Steam and Join a Steam friend. The host is asked "Let <name> join?" and sees what differs from their game (version, mode, difficulty, mods). Everyone needs 2.0.0: Multiplayer in older builds can't join.
-- Multiplayer connection: messages are signed and hidden, a recorded connection can't be used to guess the join code, text and pictures from a partner are checked, and a partner's game can't wipe your party, crash your game or flood it. Hosting works when Windows keeps a port for itself.
+- Multiplayer connection: messages are signed and hidden, a recorded connection can't be used to guess the join code, text and pictures from a partner are checked, and a partner's game can't wipe your party, crash your game or flood it. Hosting still works when Windows has reserved the default port: the game tries other ports and the join code carries the one it used.
 - Lobby of up to 3 (Options > System > Multiplayer > Players): the host has Add a player and Remove a player. You see every friend on the map with their outfit, a name and an icon for what they are doing. Any two can trade, link in Soul Link or fight.
 - Co-op (Fight together): a wild or trainer battle either of you starts on the same map becomes a double, or a triple with 3 players. Each player picks their own moves and gets their own Exp, money and catches. Co-op: hold attacks for a ball and Co-op: bigger trainer teams are new settings: a trainer's team grows with the players (twice or three times the Pokemon in Classic, Remix and Expert, the same on every playthrough) and the Exp is split by the same number.
 - PvP (Challenge on the Multiplayer screen): a friendly single, double or triple match, with the number of Pokemon you pick and an optional level 50 or 100 rule. Two guests of a lobby can fight each other. A player who gives no pick (a move, or a replacement) within 60 seconds twice in a row forfeits the match. Nothing in your save changes: no Exp, money, catches, Nuzlocke deaths or evolutions.
@@ -375,7 +391,7 @@ The game shows the same notes in Options > System > Update history.
 - Start-up and memory: the game's scripts load faster and use less memory; no second copy of the battle animations and sprite lists; the custom sprite list, Pokedex entries and sprite credits are read through small indexes instead of whole files; text tables are stored sparse; EBDX move animations are compiled when first used. Per frame: the module gate, Map Zoom and the EBDX battle room do less work.
 - Saves: a save that can't be read is skipped at start-up and the newest readable one is used; backups are tried newest to oldest; a failed save puts the slot, time and counters back; old KIF saves are converted again when read back; Import Old Saves names the saves it could not copy. Saves made on 1.2.x load as they are; keep a backup before you update, because older KIF builds are not made to read a save played on 2.0.0.
 - Settings: a stored value of the wrong kind is replaced by the setting's default; Back leaves a settings search that found nothing.
-- Map Zoom Far keeps the player centred when another script changes the camera and keeps the camera lock of Overworld Encounters. The Randomizer's Above door sign sits one tile away at Far.
+- Map Zoom Far keeps the player centered when another script changes the camera and keeps the camera lock of Overworld Encounters. The Randomizer's Above door sign sits one tile away at Far.
 - Battles: in EBDX the round shadow sits under the Pokemon's feet and Battle Movement works (Off stays still, and also stops the player's 2 px bob while the command menu is up); EBDX ability pop-ups, hidden and fainted boxes, fusion cries and triple-battle stat pills are fixed; auto-battle keeps forced moves; the AI damage estimate no longer uses up Gems and skips Dream Eater, Belch and Synchronoise that would fail; Quash, Harsh Sun, Heavy Rain and Shields Down edge cases no longer crash.
 - Crash and bug fixes from a full code audit: the PC, Pokedex, settings screens, imported Pokemon, stat settings that revived or fainted Pokemon, K-Eggs shown with the shop Off, Ability Capsule on Pikachu, DeathLink, the updater, sprite import and the Randomizer sprite pool.
 - Archipelago (apworld 0.8.1, shipped in Archipelago/kif.apworld): Dexsanity fusion milestones (checks for owning N different fusions), and 19 new checks for the places PIF 6.9 changed (for example Viridian Forest); all earlier check numbers stay. Waterfall needs 10 badges as in PIF 6.9. Make new seeds with this apworld.
@@ -1044,7 +1060,7 @@ The game shows the same notes in Options > System > Update history.
 
 **Entrance Randomizer (beta)**
 
-- Randomizer > Entrances shuffles where doors lead: gyms, Centers, marts, houses, caves, towers, gates, tunnels, the Mansion, the League and Victory Road (170 Kanto doors). And Johto? adds 103 doors, And Sevii? adds 33.
+- Randomizer > Entrances shuffles where doors lead: gyms, Centers, marts, houses, caves, towers, gates, tunnels, the Mansion, the League and Victory Road (170 Kanto doors). The "And Johto?" option adds 103 doors and "And Sevii?" adds 33.
 - Settings: Entrances Off, Simple or Full; Which doors; Coupled doors; Door hints.
 - Every layout is checked before it is used: it reaches everything the normal game reaches and can be finished from where you start, with the badges, HMs, key items and story events each place gives. Randomize now mid-run is checked from where you stand.
 - Random start: skip Oak's errand and begin in a random town or map. Once you have your starter, the next door gives you the Pokedex and five Poke Balls and leads to your new home Center.

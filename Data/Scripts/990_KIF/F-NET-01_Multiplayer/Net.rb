@@ -2053,7 +2053,7 @@ module KIF
           end
         end
         @asks.delete_if { |peer, t| steam_accept(peer) || Net.now - t > 5 } unless @asks.empty?
-        steam_hello(out) if @entered && @lines.empty? && @state == :connecting
+        steam_hello(out) if @entered && @lines.empty? && @state == :connecting && Net.now >= @hello_t.to_f
         if @state == :connecting && Net.now - @steam_t0 > @handshake_timeout
           give_up(out, [:failed, @role == :host ? :steam : (@entered ? :host_code : :unreachable)])
         end
@@ -2071,6 +2071,7 @@ module KIF
       # owner must be the friend picked or who invited: one who only joined
       # someone else's lobby would connect this game to that stranger.
       def steam_hello(out)
+        @hello_t = Net.now + 0.25   # Steam is asked a few times a second, not every frame
         owner = @steam.lobby_owner(@lobby)
         return if owner == 0 || owner == @steam.me
         if @friend && owner != @friend

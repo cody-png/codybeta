@@ -53,7 +53,7 @@ KIF::Options.add(:shinies, :save) {
                  proc { KIF.shiny_trainer_swap($PokemonSystem.shiny_trainer_pkmn) },
                  proc { |value| $PokemonSystem.shiny_trainer_pkmn = KIF.shiny_trainer_swap(value) },
                  [_INTL("Trainer Pokémon are never shiny"),
-                  _INTL("Each opposing trainer's ace is shiny."),
+                  _INTL("As Normal, and each trainer's strongest Pokémon is always shiny."),
                   _INTL("Every Pokémon of every opposing trainer is shiny."),
                   _INTL("Trainer Pokémon use the same shiny odds as your Wild Shiny Odds slider")])
 }

@@ -384,7 +384,7 @@ module KIF
       json = load_json(path)
       return pbMessage(t(_INTL("{1}'s mod.json can't be read. Fix it in a text editor first.", File.basename(path)))) unless json
       items = catalog_items
-      old = nil
+      old = warns = nil
       loop do
         old = published(json, items)
         return unless edit(path, json, old)
@@ -404,7 +404,6 @@ module KIF
                              [_INTL("Yes"), _INTL("Not yet")]) == 0
       answers[:notes] = enter(_INTL("Notes for the reviewer (optional):"), "", 500)
       folder = old ? old.folder : File.basename(path)
-      _errs, warns = check(path, json, items)
       title, body = pr_text(json, folder, old, answers, warns)
       return unless ask(_INTL("Publish {1} {2}? A window opens that signs you in to GitHub in your browser (the first time) and uploads the mod. The game stays open.",
                               json["name"], json["version"]), [_INTL("Publish"), _INTL("Cancel")]) == 0

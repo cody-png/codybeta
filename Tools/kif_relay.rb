@@ -85,7 +85,17 @@ class KIFRelay
     @server = TCPServer.new(@bind, @port)
     @port = @server.addr[1]
     @thread = Thread.new { accept_loop }
-    @reaper = Thread.new { loop { sleep REAP_EVERY; (reap rescue nil) } }
+    @reaper = Thread.new do
+      loop do
+        sleep REAP_EVERY
+        begin
+          reap
+        rescue => e   # logged once per kind of error (no addresses), so a steady fault doesn't fill the log
+          say("relay: reap failed (#{e.class})") unless @reap_err == e.class
+          @reap_err = e.class
+        end
+      end
+    end
     say("relay listening on port #{@port}")
     return self
   end
@@ -313,9 +323,11 @@ if $PROGRAM_NAME == __FILE__
   port = Integer(ARGV[0] || 52413, exception: false)
   abort "kif_relay: the port must be a number from 1 to 65535 (got #{ARGV[0].inspect})" unless port && port.between?(1, 65535)   # "abc".to_i is 0, a random port nobody can find
   bind = ARGV[1] || "0.0.0.0"
+  share = Integer(ARGV[2] || 1, exception: false)
+  abort "kif_relay: share must be a whole number from 1 up (got #{ARGV[2].inspect})" unless share && share >= 1
   $stdout.sync = true   # under systemd or a pipe the log would otherwise arrive late
   begin
-    KIFRelay.new(port, bind, ARGV[2] || 1).run
+    KIFRelay.new(port, bind, share).run
   rescue SystemCallError, SocketError => e
     abort "kif_relay: can't listen on #{bind} port #{port}: #{e.message}"
   end

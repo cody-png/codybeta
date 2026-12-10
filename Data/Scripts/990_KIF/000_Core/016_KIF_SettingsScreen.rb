@@ -342,7 +342,7 @@ module KIF
         return false
       end
       return false unless native && cmd == 1
-      return false unless pbConfirmMessage(KIF::PixelFont.utf8(_INTL("Remove {1}? Its settings are kept for if you install it again.", e.name)))
+      return false unless pbConfirmMessage(KIF::PixelFont.utf8(_INTL("Remove {1}? Its settings are kept in case you install it again.", e.name)))
       if KIF::Mods.uninstall(e)
         pbMessage(KIF::PixelFont.utf8(_INTL("{1} was removed. The game finishes removing it the next time it starts.", e.name)))
         return true
@@ -742,6 +742,7 @@ class KifSettingsScreen
     close_effects
   ensure
     self.class.pop_active
+    @desc_tmp.dispose if @desc_tmp && !@desc_tmp.disposed?
     @sprite.bitmap.dispose if @sprite && @sprite.bitmap
     @sprite.dispose if @sprite
     @viewport.dispose if @viewport
@@ -1324,15 +1325,17 @@ class KifSettingsScreen
       box_w = W - 46
       box_h = DESC_LINES * DESC_DY
       full_h = lines.length * DESC_DY
-      tmp = Bitmap.new(box_w, full_h)
-      begin
+      # the text bitmap is drawn once per description; scrolling only moves the window over it
+      unless @desc_tmp && @desc_tmp_key == [lines, box_w]
+        @desc_tmp.dispose if @desc_tmp && !@desc_tmp.disposed?
+        @desc_tmp_key = nil
+        @desc_tmp = Bitmap.new(box_w, full_h)
         lines.each_with_index do |ln, k|
-          text(tmp, 0, k * DESC_DY, box_w, DESC_DY, ln, TXT)
+          text(@desc_tmp, 0, k * DESC_DY, box_w, DESC_DY, ln, TXT)
         end
-        b.blt(14, y0 + 26, tmp, Rect.new(0, px, box_w, box_h))
-      ensure
-        tmp.dispose
+        @desc_tmp_key = [lines, box_w]
       end
+      b.blt(14, y0 + 26, @desc_tmp, Rect.new(0, px, box_w, box_h))
       tri(b, W - 20, y0 + 32, :u, px > 0 ? DIM : LINE, 3)
       tri(b, W - 20, y0 + 72, :d, px < max_px ? DIM : LINE, 3)
     end

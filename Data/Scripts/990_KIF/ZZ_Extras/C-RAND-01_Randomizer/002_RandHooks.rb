@@ -341,7 +341,7 @@ end
 # Swap / Dynamic for a Pokémon picked straight from a map's table. PIF only
 # applies them to grass encounters (getRegularEncounter) and the hook above;
 # choose_wild_pokemon_for_map (Bug Contest, and mods such as Overworld
-# Encounters, whose roaming Pokémon stayed unrandomized: Tali, 2026-10-22)
+# Encounters, whose roaming Pokémon stayed unrandomized, reported 2026-10-22)
 # got neither. Wrapped at start-up and again once the Mods folder has loaded,
 # since Overworld Encounters replaces the method without calling it.
 module KIF

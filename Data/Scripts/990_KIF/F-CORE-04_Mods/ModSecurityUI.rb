@@ -206,7 +206,7 @@ end
 
 KIF::Options.add(:others, :global) {
   EnumOption.new(_INTL("Mod protection"), [_INTL("Off"), _INTL("Normal"), _INTL("Strict"), _INTL("Warn only")],
-                 proc { $PokemonSystem.kif_mod_guard },
+                 proc { KIF::ModGuard::MODES.index(KIF::ModGuard.mode) || 1 },
                  proc { |value| $PokemonSystem.kif_mod_guard = value; KIF::ModTrust.set_protection(value) },
                  [_INTL("No checks."), _INTL("Stops a mod from starting programs, using the internet or changing files it did not ask for."),
                   _INTL("Also stops it from reading your computer's settings or clipboard unasked."), _INTL("Only notes what mods do; stops nothing.")])

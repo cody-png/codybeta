@@ -342,7 +342,7 @@ module KIF
       rec = mods[id]
       return @pcache[id] = :all if rec && rec["allow_all"]
       e = entry_for(id)
-      return @pcache[id] = :all if e.nil?
+      return @pcache[id] = Array(rec && rec["granted"]).uniq if e.nil?   # no entry: only what the player granted
       base = e.respond_to?(:permissions) ? e.permissions : nil
       base ||= (report_for(id) ? report_for(id).inferred : [])
       return @pcache[id] = (base + Array(rec && rec["granted"])).uniq

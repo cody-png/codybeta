@@ -220,8 +220,8 @@ module KIF
       "Fusion Egg Chance" =>
         "Chance, in %, that an Egg is a fusion when the parents have two different species. A fusion and a Ditto give that fusion.",
       "Head Legendary Breeding" => [
-        "A fusion with a legendary head can't breed, as in PIF 6.",
-        "A fusion with a legendary head breeds through its body, as in older PIF."],
+        "A fusion with a legendary head can't breed.",
+        "A fusion with a legendary head breeds through its body."],
       "Event Moves" => [
         "The Egg Move Tutor teaches egg moves only.",
         "The Egg Move Tutor also teaches event moves."],
@@ -390,7 +390,8 @@ module KIF
         "Press {Y} on the map to open the save screen."],
       "Save Backups" => [
         "Every save you make keeps a backup forever; autosaves keep their newest 10.",
-        "Only the newest backups are kept, as in PIF."],
+        "Only the newest 10 backups of each save are kept.",
+        "No backups are made (named backups still work). Backups already made are kept."],
       "Hatch to PC Prompt" => [
         "Hatched Pokémon stay in your party.",
         "After an egg hatches, you're asked whether to send the Pokémon to the PC."],

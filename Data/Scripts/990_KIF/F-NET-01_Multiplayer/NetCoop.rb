@@ -45,8 +45,8 @@ KIF::Options.add(:graphics, :global) {   # placed under System > Multiplayer (01
   EnumOption.new(_INTL("Co-op: hold attacks for a ball"), [_INTL("Off"), _INTL("On")],
                  proc { $PokemonSystem.kif_coop_hold },
                  proc { |value| $PokemonSystem.kif_coop_hold = value },
-                 [_INTL("Fighting together: a ball thrown at a wild Pokémon doesn't stop the partner's attack on it."),
-                  _INTL("Fighting together: when one of you throws a ball at a wild Pokémon, the other's attack on it waits that turn. The host's setting counts.")])
+                 [_INTL("With Fight together on: a ball thrown at a wild Pokémon doesn't stop the partner's attack on it."),
+                  _INTL("With Fight together on: when one of you throws a ball at a wild Pokémon, the other's attack on it waits that turn. The host's setting counts.")])
 }
 
 KIF::Options.define(:kif_coop_second_ball, 1, :global)   # 0 Next Pokémon, 1 Back to Bag
@@ -56,8 +56,8 @@ KIF::Options.add(:graphics, :global) {   # placed under System > Multiplayer (01
   EnumOption.new(_INTL("Co-op: second ball"), [_INTL("Next Pokémon"), _INTL("Back to Bag")],
                  proc { $PokemonSystem.kif_coop_second_ball },
                  proc { |value| $PokemonSystem.kif_coop_second_ball = value },
-                 [_INTL("Fighting together: when both of you throw at one wild Pokémon and the first ball catches it, the second goes at the other wild Pokémon."),
-                  _INTL("Fighting together: when both of you throw at one wild Pokémon and the first ball catches it, the second ball goes back to the Bag. The host's setting counts.")])
+                 [_INTL("With Fight together on: when both of you throw at one wild Pokémon and the first ball catches it, the second goes at the other wild Pokémon."),
+                  _INTL("With Fight together on: when both of you throw at one wild Pokémon and the first ball catches it, the second ball goes back to the Bag. The host's setting counts.")])
 }
 
 module KIF
@@ -384,7 +384,7 @@ module KIF
         note(_INTL("You stopped fighting together."))
         return
       end
-      pbMessage(_INTL("Fighting together: a battle either of you starts while the other is on the same map becomes a double battle. Each of you uses your own Pokémon."))
+      pbMessage(_INTL("With Fight together on: a battle either of you starts while the other is on the same map becomes a double battle. Each of you uses your own Pokémon."))
       pbMessage(trust_line)
       return unless pbConfirmMessage(@their ? _INTL("{1} asked to fight together. OK?", partner) : _INTL("Ask {1} to fight together?", partner))
       set_want(true)
@@ -639,7 +639,7 @@ module KIF
       key_of = ->(sl) { slots == [nil] ? nil : sl }   # (a game for two where nobody is named: whoever answers)
       wait_map(@ask_wait + (patient ? 15 : 0)) do
         while (r = take_host(id, %w[co_join co_no]))
-          key = key_of.call(slots == [nil] ? nil : r[2])
+          key = key_of.call(r[2])
           replies[key] = r if !replies.key?(key) || (patient && replies[key][0] == "co_no" && r[0] == "co_join")
         end
         if patient   # a friend that was busy is asked again

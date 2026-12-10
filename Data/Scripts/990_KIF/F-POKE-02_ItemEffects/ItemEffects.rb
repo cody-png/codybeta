@@ -148,8 +148,11 @@ def pbForceDevo(pokemon, scene = nil)
   # PIF's own scene even with EBDX battles on: EBDX's has no "reversing" mode
   evo = PokemonEvolutionScene.respond_to?(:ebdx_original_new) ? PokemonEvolutionScene.ebdx_original_new : PokemonEvolutionScene.new
   evo.pbStartScreen(pokemon, evolution)
-  evo.pbEvolution(false, true)   # like PIF's DNA Reverser: can't be cancelled, no "evolved" after-effects
-  evo.pbEndScreen
+  begin
+    evo.pbEvolution(false, true)   # like PIF's DNA Reverser: can't be cancelled, no "evolved" after-effects
+  ensure
+    evo.pbEndScreen   # the scene is closed even when the evolution raises
+  end
   return pokemon.species != old_species   # the Spray is only used up when something changed
 end
 
@@ -234,8 +237,11 @@ ItemHandlers::UseOnPokemon.add(:MISTSTONE, proc { |item, pokemon, scene|
   old_species = pokemon.species
   evo = PokemonEvolutionScene.new
   evo.pbStartScreen(pokemon, target)
-  evo.pbEvolution
-  evo.pbEndScreen
+  begin
+    evo.pbEvolution
+  ensure
+    evo.pbEndScreen
+  end
   scene.pbRefresh if scene.respond_to?(:pbRefresh)
   next pokemon.species != old_species   # cancelled with B: the stone is kept
 })

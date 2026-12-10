@@ -53,10 +53,12 @@ if not "!FOLDER:\=!"=="!FOLDER!" goto :fail
 if not "!FOLDER:/=!"=="!FOLDER!" goto :fail
 set "WHY=the branch name must start with mod/."
 if not "!BRANCH:~0,4!"=="mod/" goto :fail
-set "WHY=the mod id may only have a-z, 0-9, _ and -."
+set "WHY=the mod id may only have a-z, 0-9, _ and -, and starts with a letter or number."
 if "!ID!"=="" goto :fail
 rem anything left after taking out the allowed characters is not allowed
 for /f "delims=abcdefghijklmnopqrstuvwxyz0123456789_-" %%c in ("!ID!") do goto :fail
+rem and it starts with a letter or a number, as in publish_mod.sh
+for /f "delims=abcdefghijklmnopqrstuvwxyz0123456789" %%c in ("!ID:~0,1!") do goto :fail
 
 rem 1. Git and the GitHub CLI
 where git >nul 2>nul || call :install Git.Git git "Git" "https://git-scm.com/download/win" "%ProgramFiles%\Git\cmd"
@@ -104,9 +106,10 @@ if exist "!CACHE!" rmdir /s /q "!CACHE!"
 mkdir "!CACHE!" || (set "WHY=can't make the folder !CACHE!." & goto :fail)
 set /a TRIES=0
 :clone
-git -c core.autocrlf=false clone -q "!ORIGIN!" "!CACHE!" && goto :have_clone
+git -c core.autocrlf=false clone -q "!ORIGIN!" "!CACHE!" >"%TEMP%\kif_publish_git.txt" 2>&1 && goto :have_clone
 set /a TRIES+=1
-if !TRIES! geq 4 (set "WHY=couldn't download !TARGET!." & goto :fail)
+call :wait_error || (type "%TEMP%\kif_publish_git.txt" & set "WHY=couldn't download !TARGET!." & goto :fail)
+if !TRIES! geq 4 (type "%TEMP%\kif_publish_git.txt" & set "WHY=couldn't download !TARGET!." & goto :fail)
 echo Waiting for GitHub to finish your copy...
 ping -n 6 127.0.0.1 >nul
 goto :clone
@@ -160,7 +163,16 @@ goto :done
 :push
 if not "!DIRECT!"=="1" goto :push_fork
 rem 7a. Contributors: straight to main
-git push -q origin "HEAD:main" || (set "WHY=couldn't publish: the catalog changed while this ran. Run it again." & goto :fail)
+set /a DTRIES=0
+:push_direct
+git push -q origin "HEAD:main" >"%TEMP%\kif_publish_git.txt" 2>&1 && goto :published
+set /a DTRIES+=1
+call :net_error || (type "%TEMP%\kif_publish_git.txt" & set "WHY=couldn't publish: the catalog changed while this ran, or GitHub refused the upload. Run it again." & goto :fail)
+if !DTRIES! geq 3 (set "WHY=couldn't publish: no connection to GitHub. Run it again." & goto :fail)
+echo Upload failed, trying again...
+ping -n 6 127.0.0.1 >nul
+goto :push_direct
+:published
 echo.
 echo Published: players get it at their next catalog check.
 echo The catalog's check runs on every change; a red X here means something needs fixing:
@@ -173,9 +185,10 @@ rem for this branch is updated by the push)
 git fetch -q origin "+refs/heads/!BRANCH!:refs/remotes/origin/!BRANCH!" 2>nul && git diff --quiet "origin/!BRANCH!" HEAD -- "!FOLDER!" && (echo. & echo Nothing to upload: your pull request already has exactly these files. & goto :done)
 set /a PTRIES=0
 :push_try
-git push -q -f origin "!BRANCH!" && goto :pushed
+git push -q -f origin "!BRANCH!" >"%TEMP%\kif_publish_git.txt" 2>&1 && goto :pushed
 set /a PTRIES+=1
-if !PTRIES! geq 4 (set "WHY=couldn't upload to !TARGET!." & goto :fail)
+call :wait_error || (type "%TEMP%\kif_publish_git.txt" & set "WHY=couldn't upload to !TARGET!." & goto :fail)
+if !PTRIES! geq 4 (type "%TEMP%\kif_publish_git.txt" & set "WHY=couldn't upload to !TARGET!." & goto :fail)
 echo Waiting for GitHub to finish your copy...
 ping -n 6 127.0.0.1 >nul
 goto :push_try
@@ -208,6 +221,17 @@ echo Nothing was published unless a link was shown above.
 echo.
 if not defined KIF_PUBLISH_NO_PAUSE pause
 exit /b 1
+
+rem a failed git command (its output is in kif_publish_git.txt) worth trying again: no connection, not a refused push or a sign-in problem
+:net_error
+findstr /i /c:"Could not resolve host" /c:"Failed to connect" /c:"Could not connect" /c:"timed out" /c:"Connection reset" /c:"RPC failed" /c:"hung up" /c:"early EOF" /c:"Empty reply" /c:"SSL_ERROR" "%TEMP%\kif_publish_git.txt" >nul
+exit /b
+
+rem the same, and a new fork that isn't ready yet ("not found")
+:wait_error
+call :net_error && exit /b 0
+findstr /i /c:"not found" "%TEMP%\kif_publish_git.txt" >nul
+exit /b
 
 rem the open pull request from this branch, or none
 :find_pr

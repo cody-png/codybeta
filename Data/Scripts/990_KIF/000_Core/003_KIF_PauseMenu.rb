@@ -52,7 +52,7 @@ module KIF
     def self.label_for(entry)
       text = entry.label.is_a?(Proc) ? guarded(entry, :label, entry.id.to_s) { entry.label.call } : entry.label
       icon = entry.icon || "menuIcons/OPTIONS"
-      return "  <icon=#{icon}>  " + _INTL(text)
+      return "  <icon=#{icon}>  " + _INTL(KIF.safe_text(text))   # a mod label has no tags or message codes
     end
 
     # Index after which KIF entries are inserted (after "Bag", else after

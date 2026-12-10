@@ -102,7 +102,7 @@ module KIF
       "Self-Fusion Stat Boost" => "Self-Fusion Boost", "Dominant Fusion Types" => "Dominant Types",
       "K-Eggs Usage" => "Usage", "K-Eggs Rarity" => "Rarity", "K-Eggs Fusion Odds" => "Fusion Odds",
       "K-Eggs Fusion Pool" => "Fusion Pool", "K-Eggs Rewards" => "Rewards",
-      "Improved Pokédex" => "Improved Pokédex", "Dex Evolutions" => "Evolutions",
+      "Dex Evolutions" => "Evolutions",
       "Dex Sprite Select" => "Sprite Select",
       "Import Level" => "Level", "Import De-Evolve" => "De-Evolve", "Import as Egg" => "As Egg",
       "Import Without Deletion" => "Keep the File", "Import Sprite on Import" => "Sprite",

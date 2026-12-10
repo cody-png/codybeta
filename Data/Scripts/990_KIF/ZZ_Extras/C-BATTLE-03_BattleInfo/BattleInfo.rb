@@ -8,8 +8,8 @@
 #   * types (as changed in battle), HP, status;
 #   * ability and held item: always for yours; a foe's held item only once
 #     the battle has shown it (a message naming it). A foe's abilities (mods'
-#     too) and moves: from the start with "Foe Info: All" (default since
-#     2026-10-25, as in Elite Redux), or once shown with "As seen";
+#     too) and moves: once shown with "Foe Info: As seen" (the default), or
+#     from the start with "All";
 #   * on the Abilities and Moves pages, USE picks a row and opens its full
 #     description (a move's type, category, power, accuracy and PP too);
 #     a hidden ("???") row doesn't open (2026-10-25);

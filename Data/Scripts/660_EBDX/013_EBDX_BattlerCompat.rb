@@ -84,13 +84,4 @@ class PokeBattle_Battler
     return false if !self.pokemon
     return self.hp <= (self.totalhp * 0.25).floor
   end unless method_defined?(:lowHP?)
-
-  # Multi-hit move tracking for EBDX animations
-  alias pbProcessMoveHit_ebdx660 pbProcessMoveHit unless method_defined?(:pbProcessMoveHit_ebdx660)
-  def pbProcessMoveHit(*args)
-    @thisMoveHits = 0 if !@thisMoveHits
-    @thisMoveHits += 1
-    return pbProcessMoveHit_ebdx660(*args)
-  end
-  attr_accessor :thisMoveHits
 end

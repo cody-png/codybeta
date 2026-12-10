@@ -1,6 +1,6 @@
 KIF 2.0.26
 - New randomizer setting Keep originals (Pokemon data page): Half keeps half of each Pokemon's own abilities and rolls the rest. A Pokemon with one ability always keeps it.
-- New randomizer setting Ability tiers: a rolled ability stays close in power to the one it replaces, so no more Huge Power Slaking. Both settings work alone or together.
+- New randomizer setting Ability tiers: a rolled ability stays close in power to the one it replaces. Both settings work alone or together.
 
 KIF 2.0.25
 - New: a fused Pokemon's types can be changed at any time: Summary, open the menu, Types. Head and body stay the same.
@@ -14,7 +14,7 @@ KIF 2.0.23
 - Fixed white text on light backgrounds in the Pokedex sprite credit, fusion moves and stats, and the Quest Log.
 
 KIF 2.0.22
-- New: Unobtainable Pokemon list (Options > Challenges > Unobtainable Pokemon, also on the Randomizer Exclusions page): listed Pokemon can not be caught, hatched, received or evolved into.
+- New: Unobtainable Pokemon list (Options > Challenges > Unobtainable Pokemon, also on the Randomizer Exclusions page): listed Pokemon cannot be caught, hatched, received or evolved into.
 - The list can be filled by base stat total (580+, 501+ or any number) and saved to or loaded from a file shared by all saves.
 
 KIF 2.0.21
@@ -58,7 +58,7 @@ KIF 2.0.12
 - New: Widescreen (Options > Graphics > Overworld, On by default) renders the title screen and overworld in 16:9 with menus and battles centered.
 - New: Search in the Mod Documentation, Update history and What's new reader (press D to search and jump between highlighted matches).
 - Improved: smoother day/night tone transitions across connected outdoor maps and seamless outdoor map border fill (no black voids with Map Zoom or Widescreen).
-- Improved: Settings screen, Mods menus, Fusion screen, Nuzlocke, Multiplayer and general QoL fixes.
+- Improved: Settings screen, Mods menus, Fusion screen, Nuzlocke and Multiplayer.
 
 KIF 2.0.11
 - Fixed: Pay Day now pays out its scattered coins after trainer rematches (trainer prize money stays skipped).

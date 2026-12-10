@@ -30,7 +30,7 @@ module KIF
     # id => [title, menu-button description, name colour, shadow colour]
     # Order and colours follow KIF's KurayOptionsScene / KurayOptSc_1..6.
     MENUS = {
-      :shinies    => ["Shiny settings",                "Customize shinies features",       [200, 200, 35], [115, 115, 20]],
+      :shinies    => ["Shiny settings",                "Customize shiny features",         [200, 200, 35], [115, 115, 20]],
       :battles    => ["Battles & Pokémon settings",   "Customize battles & Pokémon features", [200, 35, 35], [115, 20, 20]],
       :graphics   => ["Graphics settings",             "Customize graphics features",      [35, 200, 35], [20, 115, 20]],
       :selfbattle => ["Self-Battle & Import settings", "Self-battling & import features",  [200, 35, 200], [115, 20, 115]],

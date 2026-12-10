@@ -212,14 +212,15 @@ def offerPokemonForTrade(player_pokemon, npc_party, trainer_class, favorite_type
   return kif_orig_offerPokemonForTrade(player_pokemon, npc_party, trainer_class, favorite_type)
 end
 
-# a random event counts as a change by what is in the team, since the Pokemon objects are changed in place
+# a random event counts as a change by what is in the team (species, level, item, moves), since the Pokemon objects are changed in place
 alias kif_orig_applyTrainerRandomEvents applyTrainerRandomEvents unless defined?(kif_orig_applyTrainerRandomEvents)
 
 def applyTrainerRandomEvents(trainer, event_type = nil)
   return kif_orig_applyTrainerRandomEvents(trainer, event_type) if trainer.has_pending_action
-  before = trainer.currentTeam.map { |pkmn| pkmn.species }
+  snap = proc { trainer.currentTeam.map { |pkmn| [pkmn.species, pkmn.level, pkmn.item, pkmn.moves.map { |m| m.id }] } }
+  before = snap.call
   trainer = kif_orig_applyTrainerRandomEvents(trainer, event_type)
-  trainer.set_pending_action(trainer.currentTeam.map { |pkmn| pkmn.species } != before)
+  trainer.set_pending_action(snap.call != before)
   return trainer
 end
 

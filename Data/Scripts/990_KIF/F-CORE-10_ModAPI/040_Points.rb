@@ -549,9 +549,6 @@ module KIF
         if defined?(KIF::DataLoad) && KIF::DataLoad.respond_to?(:after_load_all)
           Hook.attach(:around, KIF::DataLoad, :after_load_all, true, "core:after_load_all", -900, nil, proc { |call| Points.core_after_load_all(call) }, true)
         end
-        if defined?(KIF::Perf) && KIF::Perf.respond_to?(:bump_token)
-          # nothing to wrap: documented only
-        end
         return true
       end
 

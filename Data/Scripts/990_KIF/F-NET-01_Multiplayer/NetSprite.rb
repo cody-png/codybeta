@@ -474,11 +474,20 @@ module KIF
         KIF.trim_cache_dir(dir, DISK_KEEP) if KIF.respond_to?(:trim_cache_dir)
       end
       KIF.mkdir_p(dir)
-      File.binwrite(f, png(raw))
+      tmp = f + ".tmp"
+      File.binwrite(tmp, png(raw))
+      File.rename(tmp, f)   # a cut-short write never leaves half a picture
       c = KIF::Net.safe_text(credit, 80).delete("\n").strip
-      File.write(path(x, "txt"), c) unless c.empty?
+      t = path(x, "txt")
+      if c.empty?
+        File.delete(t) if File.exist?(t)   # no stale credit from an earlier partner
+      else
+        File.write(t, c)
+      end
     rescue SystemCallError => e
       log("couldn't save a partner's sprite (#{e.class})")
+    ensure
+      (File.delete(tmp) if tmp && File.exist?(tmp)) rescue nil
     end
 
     # what the battle and summary screens draw for a partner's Pokémon, or nil

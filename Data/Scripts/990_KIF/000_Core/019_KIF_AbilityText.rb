@@ -52,7 +52,9 @@ module KIF
 
     def any?; return !@entries.empty?; end
 
-    def name(id);        return pick(id, :name); end
+    def name_for(id);    return pick(id, :name); end
+    # Module#name without an id (the old name(id) hid it)
+    def name(id = nil);  return id.nil? ? super() : name_for(id); end
     def description(id); return pick(id, :description); end
 
     def priority_of(e)

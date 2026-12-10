@@ -39,7 +39,7 @@ module KIF
       "tr_go" => { "id" => ID, "h" => [String, 16] },
       "tr_sync" => { "ids" => [String, 240] } }.each { |k, v| KIF::Net::TYPES[k] = v }
 
-    KEEP = 20             # finished trade ids kept in the save
+    KEEP = 500            # finished trade ids kept in the save (a partner who missed tr_done may still list the trade as pending)
     LIST = 30             # ids in one tr_sync (8 hex digits each: 240 characters); a full list may be cut
     EXPIRE = 3 * 86_400   # seconds; a trade still pending after this is final
     MAX_OFFER = 12_000    # bytes of JSON in an offer (a Pokémon with its fusion halves is a few KB)

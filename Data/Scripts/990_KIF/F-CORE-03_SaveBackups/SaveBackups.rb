@@ -89,7 +89,7 @@ module KIF
     # temp file + rename: a backup is never half written
     def self.write_file(dest, data)
       tmp = dest + ".tmp"
-      File.binwrite(tmp, data)
+      File.open(tmp, "wb") { |f| f.write(data); f.flush; f.fsync }   # on disk before it replaces the old file
       File.rename(tmp, dest)
     ensure
       (File.delete(tmp) if tmp && File.exist?(tmp)) rescue nil

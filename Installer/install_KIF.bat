@@ -133,8 +133,9 @@ goto :end_fail
 
 :unpack_failed
 echo.
-echo  Unpacking failed ^(not enough disk space, or the download was cut short^).
-echo  Free some space and run the installer again.
+echo  Unpacking failed ^(not enough disk space, the download was cut short, or KIF is
+echo  still open and holds its files^). Close KIF, free some space if needed, and run
+echo  the installer again.
 if exist "%ZIP%" del /f /q "%ZIP%" >nul 2>&1
 goto :end_fail
 

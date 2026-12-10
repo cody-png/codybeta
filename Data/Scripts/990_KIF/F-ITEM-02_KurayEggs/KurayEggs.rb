@@ -69,8 +69,7 @@ KIF::Options.add(:battles, :save) {
 KIF::Options.add(:battles, :save) {
   SliderOption.new(_INTL("K-Eggs Rewards"), 0, 10, 1,
                    proc { $PokemonSystem.gymrewardeggs },
-                   proc { |value| $PokemonSystem.gymrewardeggs = value },
-                   _INTL("Numbers of obtained K-Eggs upon unlocking each one through progression (Default: 3)"))
+                   proc { |value| $PokemonSystem.gymrewardeggs = value })
 }
 
 module KIF
@@ -265,7 +264,7 @@ module KIF
       return 0 unless add_like_caught(pkmn)
       if !pkmn.egg? && $Trainer.pokedex.respond_to?(:register_unfused_pkmn)
         $Trainer.pokedex.register_unfused_pkmn(pkmn).each do |unfused|
-          pbMessage(_INTL("{1}'s data was added to the Pokédex", GameData::Species.get(unfused).name))
+          pbMessage(_INTL("{1}'s data was added to the Pokédex.", GameData::Species.get(unfused).name))
         end
       end
       return 3

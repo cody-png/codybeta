@@ -1850,6 +1850,7 @@ module KIF
 
 					# Pokemon specific Shedproofing End
 					end
+					pkmn.calc_stats   # the Hidden Power IVs above change the stats
 				end
     end
   end

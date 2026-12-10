@@ -9,8 +9,6 @@
 # choose_wild_pokemon).
 #===============================================================================
 class PokemonEncounters
-  alias kif_cfm_choose_wild_pokemon_for_map choose_wild_pokemon_for_map unless method_defined?(:kif_cfm_choose_wild_pokemon_for_map)
-
   def choose_wild_pokemon_for_map(map_ID, enc_type, chance_rolls = 1)
     if !enc_type || !GameData::EncounterType.exists?(enc_type)
       raise ArgumentError.new(_INTL("Encounter type {1} does not exist", enc_type))

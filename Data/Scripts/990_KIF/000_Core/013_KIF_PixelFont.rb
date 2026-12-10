@@ -199,10 +199,6 @@ module PixelFont
     253=>[12,0,1,10,23,"DwPAAMAwAAADA8DwPA8DwPA8DP8/wDAPA8DPw/A="],
     254=>[12,0,4,10,20,"wDAMAwD/P8wPA8DwPA8D/z/MAwDAMAwDAA=="],
     255=>[12,0,2,10,22,"wPAwAAAAAAwPA8DwPA8DwPAz/P8AwDwPAz8PwA=="],
-    8217=>[12,0,2,10,18,"///8DwPA8DwPA8DwPA8DwPA8DwP///A="],
-    8230=>[12,0,2,10,18,"///8DwPA8DwPA8DwPA8DwPA8DwP///A="],
-    8211=>[12,0,2,10,18,"///8DwPA8DwPA8DwPA8DwPA8DwP///A="],
-    8212=>[12,0,2,10,18,"///8DwPA8DwPA8DwPA8DwPA8DwP///A="]
   } }
   FONTS[[:narrow, 26]] = { :height => 14, :ascent => 20, :glyphs => {
     32=>[6,0,0,0,0,""],
@@ -395,10 +391,6 @@ module PixelFont
     253=>[10,0,1,8,23,"DAwAMDAAAMPDw8PDw8PDPz8DA8PDPDw="],
     254=>[10,0,4,8,20,"wMDAwPz8w8PDw8PD/PzAwMDAwMA="],
     255=>[10,0,2,8,22,"w8MAAAAAw8PDw8PDw8M/PwMDw8M8PA=="],
-    8217=>[10,0,2,8,18,"///Dw8PDw8PDw8PDw8PDw///"],
-    8230=>[10,0,2,8,18,"///Dw8PDw8PDw8PDw8PDw///"],
-    8211=>[10,0,2,8,18,"///Dw8PDw8PDw8PDw8PDw///"],
-    8212=>[10,0,2,8,18,"///Dw8PDw8PDw8PDw8PDw///"]
   } }
   FONTS[[:small, 22]] = { :height => 12, :ascent => 17, :glyphs => {
     32=>[6,0,0,0,0,""],
@@ -591,10 +583,6 @@ module PixelFont
     253=>[10,0,-2,8,19,"DAwAMDAAAMPDw8PDwz8/AwM8PA=="],
     254=>[10,0,1,8,16,"wMDAwPz8w8PDw/z8wMDAwA=="],
     255=>[10,0,1,8,16,"w8MAAMPDw8PDwz8/AwM8PA=="],
-    8217=>[10,0,1,8,14,"///Dw8PDw8PDw8PD//8="],
-    8230=>[10,0,1,8,14,"///Dw8PDw8PDw8PD//8="],
-    8211=>[10,0,1,8,14,"///Dw8PDw8PDw8PD//8="],
-    8212=>[10,0,1,8,14,"///Dw8PDw8PDw8PD//8="]
   } }
   FONTS[[:small, 11]] = { :height => 7, :ascent => 9, :glyphs => {
     32=>[3,0,0,0,0,""],
@@ -787,10 +775,6 @@ module PixelFont
     253=>[5,0,-1,4,10,"IECZlxY="],
     254=>[5,0,1,4,8,"iOmeiA=="],
     255=>[5,0,1,4,8,"kJmXFg=="],
-    8217=>[5,0,1,4,7,"+ZmZ8A=="],
-    8230=>[5,0,1,4,7,"+ZmZ8A=="],
-    8211=>[5,0,1,4,7,"+ZmZ8A=="],
-    8212=>[5,0,1,4,7,"+ZmZ8A=="]
   } }
   FONTS[[:system, 13]] = { :height => 7, :ascent => 10, :glyphs => {
     32=>[3,0,0,0,0,""],
@@ -983,10 +967,6 @@ module PixelFont
     253=>[6,0,0,5,12,"MBAIxjF4YuA="],
     254=>[6,0,2,5,10,"hD0Yx9CEAA=="],
     255=>[6,0,1,5,11,"iAEYxi8MXA=="],
-    8217=>[6,0,1,5,9,"/GMYxjH4"],
-    8230=>[6,0,1,5,9,"/GMYxjH4"],
-    8211=>[6,0,1,5,9,"/GMYxjH4"],
-    8212=>[6,0,1,5,9,"/GMYxjH4"]
   } }
 end
 end

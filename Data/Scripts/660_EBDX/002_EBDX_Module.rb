@@ -84,7 +84,7 @@ module EliteBattle
   #-----------------------------------------------------------------------------
   def self.parse(var)
     return nil if !var.is_a?(Symbol) && !var.is_a?(String)
-    return var if eval("defined?(@#{var})")
+    return var if instance_variable_defined?("@#{var}")
     return nil
   end
   #-----------------------------------------------------------------------------

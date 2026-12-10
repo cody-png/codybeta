@@ -40,7 +40,7 @@ class DataBoxEBDX
   #-----------------------------------------------------------------------------
   #  Hook into setUp to append the stat-stage sprite after normal setup
   #-----------------------------------------------------------------------------
-  alias_method :ebdx_ss_setUp, :setUp
+  alias_method :ebdx_ss_setUp, :setUp unless method_defined?(:ebdx_ss_setUp)
   def setUp
     ebdx_ss_setUp
     @cached_stages = nil
@@ -59,7 +59,7 @@ class DataBoxEBDX
   #-----------------------------------------------------------------------------
   #  Hook into refresh (force-redraws pills when the databox refreshes)
   #-----------------------------------------------------------------------------
-  alias_method :ebdx_ss_refresh, :refresh
+  alias_method :ebdx_ss_refresh, :refresh unless method_defined?(:ebdx_ss_refresh)
   def refresh
     ebdx_ss_refresh
     drawStatStages(true)
@@ -68,7 +68,7 @@ class DataBoxEBDX
   #-----------------------------------------------------------------------------
   #  Hook into update (redraws only when stage values actually change)
   #-----------------------------------------------------------------------------
-  alias_method :ebdx_ss_update, :update
+  alias_method :ebdx_ss_update, :update unless method_defined?(:ebdx_ss_update)
   def update
     ebdx_ss_update
     drawStatStages
@@ -88,10 +88,11 @@ class DataBoxEBDX
     end
     return unless @battler && @battler.stages
 
-    # Build a lightweight snapshot for dirty-checking
+    # Dirty-check against the cached stages first, so no Hash is built per frame
+    stages = @battler.stages
+    return if !force && @cached_stages && EBDX_STAT_STAGE_LIST.all? { |id, _| @cached_stages[id] == (stages[id] || 0) }
     snapshot = {}
-    EBDX_STAT_STAGE_LIST.each { |id, _| snapshot[id] = (@battler.stages[id] || 0) }
-    return if !force && snapshot == @cached_stages
+    EBDX_STAT_STAGE_LIST.each { |id, _| snapshot[id] = (stages[id] || 0) }
     @cached_stages = snapshot.dup
 
     bmp = @sprites["statStages"].bitmap

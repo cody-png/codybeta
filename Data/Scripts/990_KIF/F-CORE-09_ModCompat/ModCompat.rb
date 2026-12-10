@@ -778,7 +778,7 @@ module KIF
         next if defined?(KIF::ModTrust) && %w[held revoked].include?(KIF::ModTrust.state("mm:#{mod_id}"))   # not on the player's say-so yet
         listed = info.scripts.map { |s| File.join(folder, s) }
         next if listed.any? { |f| File.exist?(f) }
-        found = Dir[File.join(folder, "**", "*.rb")].sort
+        found = Dir[File.join(folder, "*.rb")].sort   # top level only: a subfolder's files are the mod's own libraries, loaded by its main script
         # the same script dropped loose into Mods/ by hand is already loaded
         # (loading it twice makes its aliases recurse)
         found = found.reject { |f| defined?(KIF::Mods) && KIF::Mods.respond_to?(:loose_copy?) && KIF::Mods.loose_copy?(f) }

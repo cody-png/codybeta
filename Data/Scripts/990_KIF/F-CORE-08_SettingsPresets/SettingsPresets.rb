@@ -49,7 +49,7 @@ module KIF
 
     def write(d)
       tmp = path + ".tmp"
-      File.open(tmp, "wb") { |f| Marshal.dump(d, f) }   # whole file or nothing
+      File.open(tmp, "wb") { |f| Marshal.dump(d, f); f.flush; f.fsync }   # whole file or nothing
       File.rename(tmp, path)
       return true
     rescue StandardError => e

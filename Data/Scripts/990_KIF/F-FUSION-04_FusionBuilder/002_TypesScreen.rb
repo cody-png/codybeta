@@ -161,7 +161,7 @@ module KIF
             end
             scene.pbDrawMoveList
           elsif ticked.empty?
-            break if scene.pbConfirm(_INTL("Keep the moves PIF would choose?"))
+            break if scene.pbConfirm(_INTL("Keep the moves the game would pick?"))
           elsif scene.pbConfirm(ticked.length == 1 ? _INTL("Keep this move?") : _INTL("Keep these {1} moves?", ticked.length))
             ret = ticked.dup
             break

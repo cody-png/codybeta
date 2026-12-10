@@ -71,8 +71,10 @@ class PokeBattle_AI
 								end
 							end
 							tempdam = pbRoughDamage(j,opponent,attacker,skill,j.baseDamage)
-							maxdam=tempdam if tempdam>maxdam
-							maxmove2=j
+							if tempdam>maxdam
+								maxdam=tempdam
+								maxmove2=j
+							end
 						end
 						#if maxdam>=attacker.hp
 						if !targetSurvivesMove(maxmove2,opponent,attacker)
@@ -2942,9 +2944,6 @@ class PokeBattle_AI
 			end
 			hpchange=(EndofTurnHPChanges(user,target,false,false,true)) # what % of our hp will change after end of turn effects go through
 			opphpchange=(EndofTurnHPChanges(target,user,false,false,true)) # what % of our hp will change after end of turn effects go through
-			if opphpchange<1 ## we are going to be taking more chip damage than we are going to heal
-				oppchipdamage=((target.totalhp*(1-hpchange)))
-			end
 			thisdam=maxdam#*1.1
 			hplost=(user.totalhp-user.hp)
 			hplost+=maxdam if !fasterhealing
@@ -3043,9 +3042,6 @@ class PokeBattle_AI
 				end
 				hpchange=(EndofTurnHPChanges(user,target,false,false,true)) # what % of our hp will change after end of turn effects go through
 				opphpchange=(EndofTurnHPChanges(target,user,false,false,true)) # what % of our hp will change after end of turn effects go through
-				if opphpchange<1 ## we are going to be taking more chip damage than we are going to heal
-					oppchipdamage=((target.totalhp*(1-hpchange)))
-				end
 				thisdam=maxdam#*1.1
 				hplost=(user.totalhp-user.hp)
 				hplost+=maxdam if !fasterhealing
@@ -3153,9 +3149,6 @@ class PokeBattle_AI
 				end
 				hpchange=(EndofTurnHPChanges(user,target,false,false,true)) # what % of our hp will change after end of turn effects go through
 				opphpchange=(EndofTurnHPChanges(target,user,false,false,true)) # what % of our hp will change after end of turn effects go through
-				if opphpchange<1 ## we are going to be taking more chip damage than we are going to heal
-					oppchipdamage=((target.totalhp*(1-hpchange)))
-				end
 				thisdam=maxdam#*1.1
 				hplost=(user.totalhp-user.hp)
 				hplost+=maxdam if !fasterhealing
@@ -3258,9 +3251,6 @@ class PokeBattle_AI
 				end
 				hpchange=(EndofTurnHPChanges(user,target,false,false,true,false,true)) # what % of our hp will change after end of turn effects go through
 				opphpchange=(EndofTurnHPChanges(target,user,false,false,true)) # what % of our hp will change after end of turn effects go through
-				if opphpchange<1 ## we are going to be taking more chip damage than we are going to heal
-					oppchipdamage=((target.totalhp*(1-hpchange)))
-				end
 				thisdam=maxdam#*1.1
 				hplost=(user.totalhp-user.hp)
 				hplost+=maxdam if !fasterhealing

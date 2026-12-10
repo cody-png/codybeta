@@ -95,7 +95,10 @@ module SaveData
       KIF::Perf::SaveScan.flush(paths)
       # Port old save
       if newest_slot.nil? && File.file?(self.get_full_path(OLD_SAVE_SLOT))
-        file_copy(self.get_full_path(OLD_SAVE_SLOT), self.get_full_path(MANUAL_SLOTS[0]))
+        dest = self.get_full_path(MANUAL_SLOTS[0])
+        # an unreadable slot 1 is kept as .bad, never copied over (if it can't be moved, nothing is copied)
+        return newest_slot if File.exist?(dest) && !KIF.set_aside(dest, "Save slot 1")
+        file_copy(self.get_full_path(OLD_SAVE_SLOT), dest)
         return MANUAL_SLOTS[0]
       end
       return newest_slot

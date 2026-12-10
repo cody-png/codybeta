@@ -58,6 +58,7 @@ module KIF
 
     def self.forget_roots; deny_mod!("forget the folders"); @roots.clear; @files.clear; end
     def self.roots; return @roots.dup; end
+    def self.roots?; return !@roots.empty?; end   # no copy: asked on every attribution
 
     # Register every mod KIF lists (the Mods list reads the disk, cheap and idempotent).
     def self.refresh_roots

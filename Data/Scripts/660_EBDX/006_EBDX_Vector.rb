@@ -17,7 +17,7 @@ class Vector
     @zoom1 = zoom1.to_f
     @zoom2 = zoom2.to_f
     @inc = 0.2
-    @set = [@x, @y, @scale, @angle, @zoom1, @zoom2]
+    @set = [@x, @y, @angle, @scale, @zoom1, @zoom2]
     @locked = false
     @force = false
     @constant = 1

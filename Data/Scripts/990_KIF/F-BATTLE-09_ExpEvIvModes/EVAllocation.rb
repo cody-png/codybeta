@@ -122,6 +122,7 @@ class PokeBattle_Battle
     gained = KIF::EVAlloc::STATS.sum { |s| pkmn.ev[s].to_i - before[s].to_i }
     KIF::EVAlloc::STATS.each { |s| pkmn.ev[s] = before[s] }
     if gained > 0
+      pkmn.calc_stats   # PIF's stats were figured with the EVs just taken back
       n = KIF::EVAlloc.add_points(pkmn, gained)
       (@kif_eva_gained ||= Hash.new(0))[pkmn] += n if n > 0
     end

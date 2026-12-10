@@ -36,7 +36,8 @@ module EBDXBackdropMethods
     @sprites["trainer_Anim"] = ScrollingSprite.new(@viewport)
     # tries to resolve the bitmap before assigning it
     begin
-      base = pbResolveBitmap("Graphics/EBDX/Transitions/Common/#{base}") ? base : "outdoor"
+      key = data["outdoor"] ? "outdoor" : "indoor"
+      base = pbResolveBitmap("Graphics/EBDX/Transitions/Common/#{key}") ? key : "outdoor"
     rescue
       base = "outdoor"
     end

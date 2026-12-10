@@ -237,8 +237,7 @@ module KIF
     # colour at alpha 200). A sprite colour blend at alpha 200 only tinted the
     # sprite and left its details visible, so the colour is blended fully and
     # the sprite drawn at PIF's 200 opacity instead.
-    def self.apply_tint(mon, dex)
-      t = tint(dex)
+    def self.apply_tint(mon, dex, t = tint(dex))
       if t
         mon.color = Color.new(t.red, t.green, t.blue, 255)
         mon.opacity = t.alpha
@@ -424,8 +423,12 @@ class FusionPreviewScreen
     return KIF::FusionScreen.tint(dex)
   end
 
+  # the tint looks files up, so it is found once per fusion for this screen
   def cody_fs_apply_tint(mon, dex)
-    return KIF::FusionScreen.apply_tint(mon, dex)
+    return KIF::FusionScreen.apply_tint(mon, dex) unless @cody_fs
+    tints = (@cody_fs[:tints] ||= {})
+    tints[dex] = KIF::FusionScreen.tint(dex) unless tints.key?(dex)
+    return KIF::FusionScreen.apply_tint(mon, dex, tints[dex])
   end
 
   #-----------------------------------------------------------------------------

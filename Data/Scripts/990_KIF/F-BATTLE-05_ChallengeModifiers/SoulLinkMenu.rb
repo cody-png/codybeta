@@ -137,7 +137,8 @@ module KIF
           return false unless r == 0
           if match || pbConfirmMessage(_INTL("Your settings differ. Link with {1} anyway?", info["n"]))
             used = (KIF::Nuzlocke.state[:places] || {}).length
-            say(_INTL("{1} places are already used, so Pokémon from them won't be linked.", used)) if used > 0
+            say(used == 1 ? _INTL("1 place is already used, so Pokémon from it won't be linked.") :
+                            _INTL("{1} places are already used, so Pokémon from them won't be linked.", used)) if used > 0
             return true
           end
         end
@@ -194,9 +195,10 @@ module KIF
         codes.each_with_index do |code, i|
           ok = copy(code)
           part = codes.length > 1 ? _INTL("Part {1} of {2}", i + 1, codes.length) : nil
+          ev = n == 1 ? _INTL("event") : _INTL("events")
           pbMessage(ok ? (part ? _INTL("{3} copied. Paste it to {1} in Discord, then pick OK for the next.", name, n, part) :
-                                 _INTL("Copied. Paste it to {1} in Discord.\nIt holds your {2} new events.", name, n)) :
-                         _INTL("Your update code ({1} new events{2}):\n{3}", n, part ? ", " + part.downcase : "", code))
+                                 _INTL("Copied. Paste it to {1} in Discord.\nIt holds your {2} new {3}.", name, n, ev)) :
+                         _INTL("Your update code ({1} new {4}{2}):\n{3}", n, part ? ", " + part.downcase : "", code, ev))
         end
       end
 

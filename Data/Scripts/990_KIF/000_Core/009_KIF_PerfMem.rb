@@ -270,8 +270,6 @@ module KIF
     end
 
     class << self
-      alias kif_perfmem_compact_messages compact_messages unless method_defined?(:kif_perfmem_compact_messages)
-
       # Number of tables made sparse
       def sparsify_messages(msgs)
         return 0 unless msgs.is_a?(Array)

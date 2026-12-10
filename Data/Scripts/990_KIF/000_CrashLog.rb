@@ -93,6 +93,11 @@ def load_scripts_from_folder(path)
       raise
     rescue ScriptError, StandardError, SystemStackError, NoMemoryError => e
       KIF::CrashLog.write(KIF::CrashLog.describe(e, path + "/" + f))
+      if !e.is_a?(NoMemoryError) && path.tr("\\", "/") =~ %r{(?:\A|/)Mods(?:/|\z)}i
+        # a broken old-style mod script is logged and skipped; it must not stop the game from starting
+        KIF.log("Mod script #{path}/#{f} skipped (#{e.class}: #{e.message.to_s[0, 150]})") if KIF.respond_to?(:log)
+        next
+      end
       if e.is_a?(ScriptError)
         raise ScriptError.new(e.message + "\n\n(also logged in #{KIF::CrashLog::FILE})")
       end

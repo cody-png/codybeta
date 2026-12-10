@@ -379,9 +379,11 @@ module KIF
     # (KIF: Elite Redux does), so a flag in it would move with them. Off = no 7th part =
     # the code is byte for byte what it was before the setting existed.
     CODE_TAIL = { :ref_filter => "R", :abil_keep => "H", :abil_tiers => "T" }
+    # Monotype (021): a number after those letters (20 values: too many for a letter)
+    CODE_NUM = :mono
 
     def self.code_flag_enums
-      return code_enums.reject { |s| CODE_TAIL.key?(s[0]) }
+      return code_enums.reject { |s| CODE_TAIL.key?(s[0]) || s[0] == CODE_NUM }
     end
 
     # GameData::Move.get doesn't take numbers; look them up once
@@ -411,6 +413,7 @@ module KIF
       flags = code_flag_enums.map { |s| get(s[0]).to_s(36) }.join
       parts = [CODE_PREFIX, seed, flags, get(:wild_bst), get(:trainer_bst), bans_code]
       tail = CODE_TAIL.select { |key, _c| get(key) != 0 }.values.join
+      tail += get(CODE_NUM).to_s if get(CODE_NUM) > 0
       parts << tail unless tail.empty?
       return parts.join("-")
     end
@@ -420,7 +423,7 @@ module KIF
       parts = code.to_s.strip.split("-")
       v1 = parts[0] == CODE_PREFIX_V1
       return nil unless (v1 && parts.length == 5) || (parts[0] == CODE_PREFIX && parts.length.between?(6, 7))
-      return nil if parts[6] && parts[6] !~ /\A[A-Z]+\z/   # unknown letters are ignored, anything else is no code
+      return nil if parts[6] && parts[6] !~ /\A[A-Z]*\d*\z/   # unknown letters are ignored, anything else is no code
       s = parse_seed(parts[1])
       enums = v1 ? SETTINGS.select { |x| x[1] == :enum } : code_flag_enums
       # Codes from before newer settings existed are shorter; the rest keep
@@ -438,6 +441,8 @@ module KIF
       end
       return nil unless parts[3] =~ /\A\d+\z/ && parts[4] =~ /\A\d+\z/
       CODE_TAIL.each { |key, c| vals[key] = parts[6].to_s.include?(c) ? 1 : 0 }   # no 7th part (and KIFR1) = Off
+      vals[CODE_NUM] = parts[6].to_s[/\d+\z/].to_i
+      return nil if (max = setting_max(CODE_NUM)) && vals[CODE_NUM] > max
       vals[:wild_bst] = [parts[3].to_i, 999].min
       vals[:trainer_bst] = [parts[4].to_i, 999].min
       bans = nil

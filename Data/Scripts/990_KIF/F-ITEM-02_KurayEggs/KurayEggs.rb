@@ -161,7 +161,9 @@ module KIF
     #---------------------------------------------------------------------------
     def self.pool(key)
       first = $PokemonSystem.kurayeggs_firstform.to_i == 1
-      ck = first ? "#{key}/first" : key
+      # a Monotype run (randomizer): that type only, if the egg holds any
+      mono = KIF.const_defined?(:Rand) && KIF::Rand.respond_to?(:mono_type) && KIF::Rand.mono_type
+      ck = [key, first, mono]
       @pools ||= {}
       return @pools[ck] if @pools[ck]
       list = []
@@ -183,8 +185,12 @@ module KIF
              end
         list << [sp.id, sp.catch_rate] if ok
       end
+      if mono
+        m = list.select { |e| KIF::Rand.mono_ok?(e[0], mono) }
+        list = m unless m.empty?
+      end
       # a tier with no first stages in it falls back to the full list
-      list = (first ? (@pools[key] || pool_all(key)) : list) if list.empty?
+      list = pool_all(key) if first && list.empty?
       @pools[ck] = list
       return list
     end
@@ -265,6 +271,8 @@ module KIF
         else
           pkmn = Pokemon.new(mon, 1)
         end
+        mono = KIF.const_defined?(:Rand) && KIF::Rand.respond_to?(:mono_type) && KIF::Rand.mono_type
+        next if mono && !pkmn.hasType?(mono)   # a fusion of two of the type may lose it
         break if k_type.nil? || pkmn.type1 == k_type || pkmn.type2 == k_type
       end
       if $PokemonSystem.kurayeggs_instanthatch.to_i == 1

@@ -34,6 +34,8 @@ module KIF
       :tms_follow => ["TMs follow type", ["Off", "On"]],
       :abilities => ["Abilities", ["Same", "Random", "Type-flavoured", "Type-bound"]],
       :no_selfharm => ["No self-harm", ["Off", "On"]],
+      :abil_keep => ["Keep original abilities", ["None", "Half"]],
+      :abil_tiers => ["Ability tiers", ["Off", "On"]],
       :stats => ["Base stats", ["Same", "Shuffle", "Total", "Chaos"]],
       :chaos_safety => ["Chaos safety", ["Off", "Total", "Each stat"]],
       :evolutions => ["Evolutions", ["Same", "Random"]],

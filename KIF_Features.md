@@ -143,6 +143,7 @@ All options in this menu are per-save.
 K-Eggs are sold in the Kuray Shop (see "Game > Kuray QoL").
 
 - **K-Eggs Fusion Pool** - Off / On *(Off)*. When an egg rolls a fusion, the second Pokémon comes from the same egg's pool. Off makes it random.
+- **K-Eggs 1st Form Only** - Off / On *(Off)*. On: K-Eggs only give the first stage of an evolution line (Pichu, not Pikachu), both halves of a fused egg included. A tier egg with no first stages in its range uses its full list.
 - **K-Eggs Rarity** - On / Off *(On)*. On: rarer Pokémon (lower catch rate) come out less often. Off: every Pokémon in the pool has equal odds.
 - **K-Eggs Fusion Odds** - slider, 0-100% *(20%)*. The chance that a K-Egg gives a fusion.
 - **K-Eggs Usage** - Pokémon / Egg *(Pokémon)*. Using a K-Egg gives a level 1 Pokémon, or an Egg that hatches into it.

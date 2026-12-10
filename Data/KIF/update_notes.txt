@@ -1,3 +1,6 @@
+KIF 2.0.27
+- A whole ton of fixes.
+
 KIF 2.0.26
 - New randomizer setting Keep originals (Pokemon data page): Half keeps half of each Pokemon's own abilities and rolls the rest. A Pokemon with one ability always keeps it.
 - New randomizer setting Ability tiers: a rolled ability stays close in power to the one it replaces. Both settings work alone or together.

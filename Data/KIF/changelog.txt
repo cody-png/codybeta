@@ -1,3 +1,15 @@
+KIF 2.0.27
+OVERVIEW
+- A whole ton of fixes.
+FULL NOTES
+- A whole ton of fixes.
+- Battles: throwing a ball no longer crashes when EBDX falls back to the plain backdrop, the cry plays on the new-catch Pokedex page, and a failed animation no longer leaves the screen stuck.
+- Stats update right after EV allocation; a taken-back switch in co-op no longer counts; Archipelago battle traps no longer stall with Nuzlocke off.
+- Saves: an unreadable save slot is kept as .bad instead of being overwritten, and backups and presets are fully written before they replace the old file.
+- Mods: a mod's stored data is no longer lost by saving or a failed read (data over the limit is kept in mod_data_kept next to the saves); Mega Stones loads again; new mods made from the template load.
+- Settings from older versions, presets and mod locks carry over unchanged.
+- Many text, wording and outfit name fixes.
+
 KIF 2.0.26
 OVERVIEW
 - New randomizer setting Keep originals (Pokemon data page): Half keeps half of each Pokemon's own abilities and rolls the rest. A Pokemon with one ability always keeps it.

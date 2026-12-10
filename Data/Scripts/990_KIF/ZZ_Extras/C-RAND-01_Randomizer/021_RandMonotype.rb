@@ -34,6 +34,7 @@ module KIF
     def self.mono_type
       return nil unless $PokemonGlobal
       return nil if defined?(KIF::Modules) && !KIF::Modules.active?("C-RAND-01_Randomizer")
+      return nil if respond_to?(:legacy?) && legacy?   # a 6.8.2 world keeps 6.8.2's pick loops, which never give up
       v = dget(:mono)
       return nil if v <= 0
       return MONO_TYPES[v - 1] if v < MONO_RANDOM
@@ -89,6 +90,10 @@ module KIF
       return mono_pool.any? { |d| is_legendary(d) }
     end
 
+    def self.mono_others?
+      return mono_pool.any? { |d| !is_legendary(d) }
+    end
+
     #---------------------------------------------------------------------------
     # Party lock
     #---------------------------------------------------------------------------
@@ -124,8 +129,14 @@ class << Kernel
 
   # the Swap table also feeds "Follow wild" trainers; with no part of the player's on it stays as is
   def pbShuffleDex(*args)
-    return kif_mono_pbShuffleDex(*args) unless KIF::Rand.pokemon_parts_on?
+    return kif_mono_pbShuffleDex(*args) unless KIF::Rand.pokemon_parts_on? && KIF::Rand.mono_type
+    # PIF's swap loop never gives up: its egg-group rule (Hoenn settings) and the type
+    # together can have no answer (Ditto), so the type replaces the egg groups here
+    eggs = $game_switches[SWITCH_RANDOM_WILD_EGG_GROUP]
+    $game_switches[SWITCH_RANDOM_WILD_EGG_GROUP] = false
     return KIF::Rand.mono_pick { kif_mono_pbShuffleDex(*args) }
+  ensure
+    $game_switches[SWITCH_RANDOM_WILD_EGG_GROUP] = eggs unless eggs.nil?
   end
 
   def randomizeWildPokemonByRoute(*args)
@@ -164,8 +175,10 @@ class Object
   def legendaryOk(oldspecies, newspecies, includeLegendaries)
     if KIF::Rand.mono_pick?
       return false unless KIF::Rand.mono_ok?(newspecies)
-      # a legendary only becomes a legendary: with none of the type, anything of the type
-      return true if is_legendary(oldspecies) && !KIF::Rand.mono_legend?
+      # a legendary only becomes a legendary (and the rest never one): with none of the
+      # type on that side, anything of the type nobody banned (PIF's loop would never end)
+      leg = is_legendary(oldspecies)
+      return !KIF::Rand.species_banned?(newspecies) if leg ? !KIF::Rand.mono_legend? : !KIF::Rand.mono_others?
     end
     return kif_mono_legendaryOk(oldspecies, newspecies, includeLegendaries)
   end

@@ -660,7 +660,7 @@ module KIF
     # with different bans must not share Data/encounters_randomized.dat
     def self.route_signature
       species = data[:species] ? Zlib.crc32(Marshal.dump(data[:species])) : 0
-      return [seed, get(:wild_bst), get(:wild_legend), get(:wild_custom), get(:fuse_all), bans_code, species].join("|")
+      return [seed, get(:wild_bst), get(:wild_legend), get(:wild_custom), get(:fuse_all), bans_code, species, get(:mono)].join("|")
     end
 
     # A read-only game folder (phones) can't hold the table (see EncounterRandom

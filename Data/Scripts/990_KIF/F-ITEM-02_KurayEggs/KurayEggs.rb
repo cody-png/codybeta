@@ -187,7 +187,12 @@ module KIF
       end
       if mono
         m = list.select { |e| KIF::Rand.mono_ok?(e[0], mono) }
-        list = m unless m.empty?
+        if !m.empty?
+          list = m
+        elsif first   # no first stage of the type: the egg's full list of the type
+          full = pool_all(key)
+          list = full if full.any? { |e| KIF::Rand.mono_ok?(e[0], mono) }
+        end
       end
       # a tier with no first stages in it falls back to the full list
       list = pool_all(key) if first && list.empty?

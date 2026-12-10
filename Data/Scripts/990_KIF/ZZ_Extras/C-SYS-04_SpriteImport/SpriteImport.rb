@@ -579,7 +579,7 @@ module KIF
             found = true
             status("Unpacking #{File.basename(path)}...", 0)
             work = file_after(File.join(root, WORK_DIR), File.basename(path, ".*"))
-            errors = tally[:errors] + tally[:odd]   # odd entries were skipped too: the pack is kept
+            errors = tally[:errors]
             before = sprites_so_far
             t = tally
             game_only = t[:game_only]
@@ -588,10 +588,10 @@ module KIF
             t0 = Process.clock_gettime(Process::CLOCK_MONOTONIC)
             ok = unpack(path, work, root)
             # a resumed run placed the first part of the pack last time
-            if ok && tally[:errors] + tally[:odd] == errors && (info[:from].to_i > 0 || brought_sprites?(before, work, root))
+            if ok && tally[:errors] == errors && (info[:from].to_i > 0 || brought_sprites?(before, work, root))
               finish_archive(path)   # unpacked: deleted (or kept, if the player asked)
               remember_archive(path)   # still there: a read-only game folder
-            elsif ok && tally[:errors] + tally[:odd] == errors && t[:game_only] > game_only
+            elsif ok && tally[:errors] == errors && t[:game_only] > game_only
               # only sheets / triple fusions / eggs, which PIF reads from the
               # read-only game folder alone: kept, not opened again
               remember_archive(path)
@@ -973,14 +973,14 @@ module KIF
         since = (matched && mobile) ? (File.mtime(progress) rescue nil) : nil
         save_progress(progress, from, stamp) if direct && mobile
         started = from > 0
-        errors = si.tally[:errors] + si.tally[:odd]
+        errors = si.tally[:errors]
         File.open(archive, "rb") do |f|
           list = entries(f)
           si.info[:entries] = list.length
           list.each_with_index do |(name, method, csize, offset, usize, crc), i|
             if i > 0 && i % PROGRESS_EVERY == 0
               # not past a sprite that couldn't be written: a resume tries it again
-              save_progress(progress, i, stamp) if direct && i > from && si.tally[:errors] + si.tally[:odd] == errors
+              save_progress(progress, i, stamp) if direct && i > from && si.tally[:errors] == errors
               si.log_timing(i) if i % 5000 == 0
             end
             next if i < from   # placed by the run that was cut short
@@ -1052,7 +1052,7 @@ module KIF
             KIF::SpriteImport.bump
             KIF::SpriteImport.tick
           end
-          save_progress(progress, list.length, stamp) if direct && si.tally[:errors] + si.tally[:odd] == errors
+          save_progress(progress, list.length, stamp) if direct && si.tally[:errors] == errors
         end
         return true
       rescue => e

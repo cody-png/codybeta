@@ -91,6 +91,7 @@ module KIF
 
       # a Hash, or nil when the text is not JSON or not an object
       def self.json_parse(text)
+        text = text.b.sub("\xEF\xBB\xBF".b, "").force_encoding(Encoding::UTF_8) if text.is_a?(String) && text.b.start_with?("\xEF\xBB\xBF".b)   # a BOM from a text editor
         h = (KIF::Safe.json_parse(text) rescue nil)
         return h.is_a?(Hash) ? h : nil
       end
@@ -260,8 +261,9 @@ module KIF
       # The save (one key, :kif_mod_data)
       #-------------------------------------------------------------------------
       # sanitised copy of a whole { mod => { key => value } }; what is not plain data is dropped and
-      # logged. caps: false skips the size caps (saving keeps what is stored; a write already checked them)
-      def self.clean_all(raw, scope, what, caps = true)
+      # logged. caps: false skips the size caps (saving keeps what is stored; a write already checked them).
+      # aside: a Hash that gets what the caps take out
+      def self.clean_all(raw, scope, what, caps = true, aside = nil)
         out = {}
         sizes = {}
         return [out, sizes] unless raw.is_a?(Hash)
@@ -283,6 +285,7 @@ module KIF
           end
           if caps && msz.values.inject(0, :+) > MAX_MOD
             KIF.log("Mod data (#{what}): #{mod} is over #{MAX_MOD / 1024} KB and was dropped")
+            aside[mod] = mine if aside
             next
           end
           out[mod] = mine
@@ -296,11 +299,13 @@ module KIF
           out.keys.reject { |m| installed.include?(m) }.each do |m|
             break if sum.call <= cap
             KIF.log("Mod data (#{what}): #{m} (not installed) dropped to fit #{cap / (1024 * 1024)} MB")
+            aside[m] = out[m] if aside
             out.delete(m); sizes.delete(m)
           end
           while sum.call > cap && !out.empty?
             m = sizes.max_by { |_, mm| mm.values.inject(0, :+) }[0]
             KIF.log("Mod data (#{what}): #{m} dropped to fit #{cap / (1024 * 1024)} MB")
+            aside[m] = out[m] if aside
             out.delete(m); sizes.delete(m)
           end
         end
@@ -318,12 +323,30 @@ module KIF
         return out.reject { |_, h| h.empty? }
       end
 
-      # a save without the key, a non-Hash, or hostile content: sanitised, never raises
+      # a save without the key, a non-Hash, or hostile content: sanitised, never raises.
+      # Data over a cap (a mod that grew a returned Array past it) is kept in
+      # a file next to the saves instead of being lost.
       def self.import_save(value)
-        out, sizes = clean_all(value, :save, "loading")
+        aside = {}
+        out, sizes = clean_all(value, :save, "loading", true, aside)
+        keep_aside(aside)
         @save = out
         @sizes[:save] = sizes
         return true
+      end
+
+      def self.keep_aside(aside)
+        return if aside.empty?
+        dir = File.join(SaveData::SAVE_DIR.to_s, "mod_data_kept")
+        Dir.mkdir(dir) unless Dir.exist?(dir)
+        stamp = Time.now.strftime("%Y%m%d-%H%M%S")
+        aside.each do |m, h|
+          f = File.join(dir, "#{m.to_s.gsub(/[^\w\-]/, '_')[0, 60]}-#{stamp}.json")
+          File.binwrite(f, KIF::Safe.dump(h))
+          KIF.log("Mod data: #{m} kept in #{File.basename(f)} (mod_data_kept next to the saves)")
+        end
+      rescue StandardError => e
+        KIF.log("Mod data: could not keep the dropped data (#{e.class}: #{e.message})")
       end
 
       #-------------------------------------------------------------------------

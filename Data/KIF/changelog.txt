@@ -1,3 +1,10 @@
+KIF 2.0.28
+OVERVIEW
+- Fixed: with no save yet, the language globe on the load screen can be reached: press Up on New Game, or click it.
+FULL NOTES
+- Fixed: with no save yet, the language globe on the load screen can be reached: press Up on New Game, or click it.
+- Before, it only opened from the Continue row, so a first start in the wrong language had no way to change it.
+
 KIF 2.0.27
 OVERVIEW
 - A whole ton of fixes.

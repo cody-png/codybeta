@@ -1,3 +1,14 @@
+KIF 2.0.29
+OVERVIEW
+- New: Monotype run (Randomizer, Pokemon page): pick one type, or Random. The Pokemon you get are of that type, and only that type stays in your party.
+- New: K-Eggs 1st Form Only (Options, K-Eggs): K-Eggs only give the first stage of an evolution line.
+FULL NOTES
+- New: Monotype run (Randomizer, Pokemon page): pick one type, or Random. The Pokemon you get are of that type, and only that type stays in your party.
+- New: K-Eggs 1st Form Only (Options, K-Eggs): K-Eggs only give the first stage of an evolution line.
+- Monotype: wild Pokemon, starters, static encounters, gifts, trades and K-Eggs follow the type when those parts are randomized. A Pokemon of another type goes to the PC; the party always keeps one, and eggs stay until they hatch.
+- Monotype: a fusion counts when its own types include the type. Trainers keep any type. Random is rolled from the seed and told when the game starts.
+- 1st Form Only: Pichu, not Pikachu; both halves of a fused egg are first stages.
+
 KIF 2.0.28
 OVERVIEW
 - Fixed: with no save yet, the language globe on the load screen can be reached: press Up on New Game, or click it.

@@ -35,7 +35,7 @@ module KIF
                     "Dominant Fusion Types", "Unfuse Traded"]],
         ["Breeding and moves", ["Head Legendary Breeding", "Legendary Breeding", "Fusion Egg Odds", "Fusion Egg Chance", "Event Moves",
                                 "Egg Moves", "Enable EvoLock"]],
-        ["K-Eggs", ["K-Eggs Usage", "K-Eggs Rarity", "K-Eggs Fusion Odds", "K-Eggs Fusion Pool",
+        ["K-Eggs", ["K-Eggs Usage", "K-Eggs 1st Form Only", "K-Eggs Rarity", "K-Eggs Fusion Odds", "K-Eggs Fusion Pool",
                     "K-Eggs Rewards"]]]],
       [:graphics, "Graphics", [110, 120, 220], [
         ["Battle", ["Battle Animations", "Battle Movement", "Battle Camera", "Type Icons (Enemy)", "Type Icons (Player)", "Type Display", "Swap BattleGUI"]],
@@ -100,7 +100,7 @@ module KIF
       "No-EVs Mode" => "No EVs", "Max IVs Mode" => "Max IVs", "EVs Train Mode" => "EV Training",
       "Fusion BaseStats" => "Base Stats", "NPC Fusion BaseStats" => "NPC Base Stats",
       "Self-Fusion Stat Boost" => "Self-Fusion Boost", "Dominant Fusion Types" => "Dominant Types",
-      "K-Eggs Usage" => "Usage", "K-Eggs Rarity" => "Rarity", "K-Eggs Fusion Odds" => "Fusion Odds",
+      "K-Eggs Usage" => "Usage", "K-Eggs 1st Form Only" => "1st Form Only", "K-Eggs Rarity" => "Rarity", "K-Eggs Fusion Odds" => "Fusion Odds",
       "K-Eggs Fusion Pool" => "Fusion Pool", "K-Eggs Rewards" => "Rewards",
       "Dex Evolutions" => "Evolutions",
       "Dex Sprite Select" => "Sprite Select",

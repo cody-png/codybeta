@@ -57,6 +57,17 @@ module KIF
       return enum(key, name, [_INTL("Off"), _INTL("On")], [desc_off, desc_on])
     end
 
+    # Monotype (021): 20 choices, picked from a list
+    def self.monotype_row
+      return DynButton.new(proc { KIF::Rand.mark(:mono, _INTL("Monotype: {1}", mono_label(get(:mono)))) },
+                           proc {
+                             labels = (0..MONO_RANDOM).map { |v| mono_label(v) }
+                             i = pbMessage(_INTL("Which type?"), labels + [_INTL("Cancel")], labels.length + 1)
+                             set(:mono, i) if i && i >= 0 && i < labels.length
+                           },
+                           _INTL("A monotype run: the Pokémon you get (wild, starters, gifts, trades, K-Eggs) are of one type, and only that type stays in your party. Turn on the Pokémon parts above for them to follow it."))
+    end
+
     # 3-digit number (each digit 0-9) instead of a slider
     def self.slider(key, name, desc)
       return DynButton.new(proc { KIF::Rand.mark(key, sprintf("%s: %03d", name, KIF::Rand.get(key))) },
@@ -128,7 +139,8 @@ module KIF
                 _INTL("Fusions only use ones with a custom sprite.")),
           onoff(:fuse_all, _INTL("Fuse everything"),
                 _INTL("Wild Pokémon can be unfused."),
-                _INTL("All wild Pokémon are already fused."))
+                _INTL("All wild Pokémon are already fused.")),
+          monotype_row
         ]
       }
     end

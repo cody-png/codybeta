@@ -36,6 +36,7 @@ KIF::Options.define(:kurayeggs_fusionpool, 0, :save)
 KIF::Options.define(:kurayeggs_rarity, 0, :save)
 KIF::Options.define(:kurayeggs_fusionodds, 20, :save)
 KIF::Options.define(:kurayeggs_instanthatch, 0, :save)
+KIF::Options.define(:kurayeggs_firstform, 0, :save)
 KIF::Options.define(:gymrewardeggs, 3, :save)
 KIF::Options.define(:trainerprogress, [], :save)   # unlocked tiers ("0".."9")
 
@@ -45,6 +46,13 @@ KIF::Options.add(:battles, :save) {
                  proc { |value| $PokemonSystem.kurayeggs_fusionpool = value },
                  [_INTL("In case of fusion, the other Pokémon is random."),
                   _INTL("In case of fusion, the other Pokémon must be from k-egg's pool as well.")])
+}
+KIF::Options.add(:battles, :save) {
+  EnumOption.new(_INTL("K-Eggs 1st Form Only"), [_INTL("Off"), _INTL("On")],
+                 proc { $PokemonSystem.kurayeggs_firstform },
+                 proc { |value| $PokemonSystem.kurayeggs_firstform = value },
+                 [_INTL("K-Eggs can give any stage of an evolution line."),
+                  _INTL("K-Eggs only give the first stage of an evolution line.")])
 }
 KIF::Options.add(:battles, :save) {
   EnumOption.new(_INTL("K-Eggs Rarity"), [_INTL("On"), _INTL("Off")],
@@ -152,11 +160,17 @@ module KIF
     # Pools: [[species, catch_rate], ...] (KIF :685-722, :1098-1120)
     #---------------------------------------------------------------------------
     def self.pool(key)
+      first = $PokemonSystem.kurayeggs_firstform.to_i == 1
+      # a Monotype run (randomizer): that type only, if the egg holds any
+      mono = KIF.const_defined?(:Rand) && KIF::Rand.respond_to?(:mono_type) && KIF::Rand.mono_type
+      ck = [key, first, mono]
       @pools ||= {}
-      return @pools[key] if @pools[key]
+      return @pools[ck] if @pools[ck]
       list = []
       (1..NB_POKEMON).each do |i|
         sp = GameData::Species.get(i)
+        # "K-Eggs 1st Form Only": the lowest stage of each line (Pichu, not Pikachu)
+        next if first && (sp.get_baby_species rescue sp.species) != sp.species
         ok = case key
              when "Random"    then true
              when "Legendary" then LEGENDARIES_LIST.include?(sp.id)
@@ -171,8 +185,27 @@ module KIF
              end
         list << [sp.id, sp.catch_rate] if ok
       end
-      @pools[key] = list
+      if mono
+        m = list.select { |e| KIF::Rand.mono_ok?(e[0], mono) }
+        if !m.empty?
+          list = m
+        elsif first   # no first stage of the type: the egg's full list of the type
+          full = pool_all(key)
+          list = full if full.any? { |e| KIF::Rand.mono_ok?(e[0], mono) }
+        end
+      end
+      # a tier with no first stages in it falls back to the full list
+      list = pool_all(key) if first && list.empty?
+      @pools[ck] = list
       return list
+    end
+
+    def self.pool_all(key)
+      v = $PokemonSystem.kurayeggs_firstform
+      $PokemonSystem.kurayeggs_firstform = 0
+      return pool(key)
+    ensure
+      $PokemonSystem.kurayeggs_firstform = v
     end
 
     # KIF kurayeggs_arraychooser
@@ -243,6 +276,8 @@ module KIF
         else
           pkmn = Pokemon.new(mon, 1)
         end
+        mono = KIF.const_defined?(:Rand) && KIF::Rand.respond_to?(:mono_type) && KIF::Rand.mono_type
+        next if mono && !pkmn.hasType?(mono)   # a fusion of two of the type may lose it
         break if k_type.nil? || pkmn.type1 == k_type || pkmn.type2 == k_type
       end
       if $PokemonSystem.kurayeggs_instanthatch.to_i == 1

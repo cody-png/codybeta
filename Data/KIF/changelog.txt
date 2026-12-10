@@ -1,3 +1,12 @@
+KIF 2.0.26
+OVERVIEW
+- New randomizer setting Keep originals (Pokemon data page): Half keeps half of each Pokemon's own abilities and rolls the rest. A Pokemon with one ability always keeps it.
+- New randomizer setting Ability tiers: a rolled ability stays close in power to the one it replaces, so no more Huge Power Slaking. Both settings work alone or together.
+FULL NOTES
+- New randomizer setting Keep originals (Pokemon data page): Half keeps half of each Pokemon's own abilities and rolls the rest. A Pokemon with one ability always keeps it.
+- New randomizer setting Ability tiers: a rolled ability stays close in power to the one it replaces, so no more Huge Power Slaking. Both settings work alone or together.
+- Both work with Random, Type-flavoured and Type-bound abilities. An evolution line shares one roll, so its tiers follow the first stage.
+
 KIF 2.0.25
 OVERVIEW
 - New: a fused Pokemon's types can be changed at any time: Summary, open the menu, Types. Head and body stay the same.

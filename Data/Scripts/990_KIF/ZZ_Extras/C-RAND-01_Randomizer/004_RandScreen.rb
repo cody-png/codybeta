@@ -62,7 +62,7 @@ module KIF
       return DynButton.new(proc { KIF::Rand.mark(:mono, _INTL("Monotype: {1}", mono_label(get(:mono)))) },
                            proc {
                              labels = (0..MONO_RANDOM).map { |v| mono_label(v) }
-                             i = pbMessage(_INTL("Which type? Random picks one from the seed."), labels + [_INTL("Cancel")], labels.length + 1)
+                             i = pbMessage(_INTL("Which type?"), labels + [_INTL("Cancel")], labels.length + 1)
                              set(:mono, i) if i && i >= 0 && i < labels.length
                            },
                            _INTL("A monotype run: the Pokémon you get (wild, starters, gifts, trades, K-Eggs) are of one type, and only that type stays in your party. Turn on the Pokémon parts above for them to follow it."))

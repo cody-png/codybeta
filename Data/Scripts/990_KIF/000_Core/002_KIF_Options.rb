@@ -226,6 +226,8 @@ module KIF
       @carry = {}
       hash.each { |k, v| @carry[k] = v unless save_keys.include?(k) }
       return unless $PokemonSystem
+      # the save's values are set below under the new names: the old copies go
+      @renamed.each { |o, n| $PokemonSystem.remove_instance_variable(:"@#{o}") if save_keys.include?(n) && $PokemonSystem.instance_variable_defined?(:"@#{o}") }
       save_keys.each do |k|
         if hash.has_key?(k)
           $PokemonSystem.send(:"#{k}=", hash[k])

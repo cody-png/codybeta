@@ -378,7 +378,7 @@ module KIF
     # one-character-per-setting string: mods append their own enums to that string
     # (KIF: Elite Redux does), so a flag in it would move with them. Off = no 7th part =
     # the code is byte for byte what it was before the setting existed.
-    CODE_TAIL = { :ref_filter => "R" }
+    CODE_TAIL = { :ref_filter => "R", :abil_keep => "H", :abil_tiers => "T" }
 
     def self.code_flag_enums
       return code_enums.reject { |s| CODE_TAIL.key?(s[0]) }

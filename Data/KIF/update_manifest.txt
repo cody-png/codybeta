@@ -1,4 +1,4 @@
-KIF-MANIFEST 1 version=2.0.25 channel=stable files=30482
+KIF-MANIFEST 1 version=2.0.26 channel=stable files=30482
 c65b0fb10ff84054f38fbc53d9f6ed79eac2c1aa 23305 Archipelago/KIF.yaml
 5ec9399a060ad7f71049adcf49b722c9aaa999bb 560815 Archipelago/kif.apworld
 9535e6ead24be7e2c9c1c4e7d9e62b77c0da28df 1973679 Audio/BGM/Azalea Town.ogg
@@ -3393,7 +3393,7 @@ cc9ae33b53b8440a7ab35c0938c49f44ee37dce3 8583 Audio/SE/steps/water.ogg
 0fcdfa35350ee75066a25ba7163cc0301ee19dd8 16136 Audio/SE/superdamage.ogg
 307ee775d5ee6b3d0cb4ae49c4eda53e1d9c3acc 8080 Audio/SE/throw.ogg
 92e5337776335e4c00586e64a627788e66fb307b 13493 Audio/SE/whistle.ogg
-ae51cf6e2f1e4f5b6211ce93a4616fb49b149d49 91650 CHANGELOG.md
+26b780fc350b8f98bcd508aca5c3f5051b9dc4db 92567 CHANGELOG.md
 a90df9173af903166d5dd393028faa96bca63deb 10707 Credits.txt
 7967a5432e745ce89c252788128efc799d8cd787 1574 Data/Actors.rxdata
 0f021a510dd577e0a88c1c82556e4ad9feab047e 32276 Data/Animations.rxdata
@@ -3406,14 +3406,14 @@ dee6de55a269bc79900f41c5c7c5de66081cf7a3 240857 Data/EditorScripts.rxdata
 3e62ba6d258bc19fc16370f283c930709a15ef2b 428 Data/Items.rxdata
 6ec8d986937cba90e5d03abf9bdc09f7dc79698d 43684 Data/KIF/MODDING.md
 ef274be56fa0a395d41f9d20c4627b84d49f9e46 4878 Data/KIF/MysteryGift_KIF.txt
-0b876ee5b70b12bd054a6522cfdc2cd04edf4304 89165 Data/KIF/changelog.txt
+637da6a07d90f0f2f37311edc2fe3be2f4b5f3cc 90032 Data/KIF/changelog.txt
 413b744ee0239402b70786e0cf48cf902aa2fcaa 613525 Data/KIF/entrances.dat
 783e450ff7a98e577f3199267c443b992124b7cf 455844 Data/KIF/legacy_custom_sprites.dat
 ccdde561e5fc62b0b3ebd760916e6e29eb9c07f9 21721 Data/KIF/trainers_challenge.dat
 51ae8dc079aba6cb133e937aa8f37d8e131ec3b0 89121 Data/KIF/trainers_ext_classic.dat
 3a34ecaa72fdc1ac0a01632fd37e1e90137c8fa4 208629 Data/KIF/trainers_ext_expert.dat
 db4fedf795b60a9496c76d17deba35acaa8f6f17 124215 Data/KIF/trainers_ext_remix.dat
-544ad2b1c9dc3a09aadbc510e223e8a7744bb848 18110 Data/KIF/update_notes.txt
+b5bd6b96f373c9bb519b32fdf855e27d79a2939d 18470 Data/KIF/update_notes.txt
 9a527fb1c545d642d4a709d95452fbabcc853867 78297 Data/Map001.rxdata
 775d19da5c3949f878e650e7bbd242a6a300dfe4 5213 Data/Map002.rxdata
 c3b515ce84529786f64ff576c20ffc7be05d739d 17634 Data/Map003.rxdata
@@ -4871,7 +4871,7 @@ d314ccc283a8ec5cb4b38b5166069f5c54fc2f97 24028 Data/Scripts/990_KIF/000_Core/017
 b39d0a496ed3588fde4bc6f1a2512945696215ea 4673 Data/Scripts/990_KIF/000_Core/019_KIF_AbilityText.rb
 7829070c260e9bade50bcface71ea2d852f5cead 4741 Data/Scripts/990_KIF/000_CrashLog.rb
 08d1a85457b2de28c02225d981e68d513e339585 5883 Data/Scripts/990_KIF/000_Paths.rb
-2f72603333d2344d3ee8b23f5765090f6035a387 1641 Data/Scripts/990_KIF/000_README.rb
+689365087a40017d490b67f72b38b756cfe0614c 1641 Data/Scripts/990_KIF/000_README.rb
 d00182ed882a1c5dd20537ac010a065b2f09a9ca 5328 Data/Scripts/990_KIF/F-BATTLE-01_BattleFormat/BattleFormat.rb
 0d98c2eefb4553d71c6f79ae75fa0322d53a95c7 5359 Data/Scripts/990_KIF/F-BATTLE-02_AutoBattle/AutoBattle.rb
 20746c28ac5125f920561939f885d1f5e10b23ee 13689 Data/Scripts/990_KIF/F-BATTLE-02_AutoBattle/AutoBattleChoices.rb
@@ -5074,11 +5074,11 @@ b48427bb8adbf3dc3d78349fafa463004b6a26b3 4360 Data/Scripts/990_KIF/ZZ_Extras/C-B
 0719223c58f04f23e559ba3d13b5183ba01c4cb7 14203 Data/Scripts/990_KIF/ZZ_Extras/C-GYM-01_LeaderTeams/LeaderTeams.rb
 329a98e7fe086bb610c36550bf3af9751231a3b7 8582 Data/Scripts/990_KIF/ZZ_Extras/C-GYM-01_LeaderTeams/LeaderTeams_Dialogue.rb
 c2053dd955c19e6dc67d03548f59102d90ba37e2 9053 Data/Scripts/990_KIF/ZZ_Extras/C-ITEM-01_TMSearch/TMSearch.rb
-d4443d837f620b0664ed361fed53bc88a2771e39 31150 Data/Scripts/990_KIF/ZZ_Extras/C-RAND-01_Randomizer/001_RandCore.rb
+665567281f2846e4c2fb254431dc3f07898e4dfb 31189 Data/Scripts/990_KIF/ZZ_Extras/C-RAND-01_Randomizer/001_RandCore.rb
 a2a6045fe5aa7673200d1b405b5580bba55e0288 18148 Data/Scripts/990_KIF/ZZ_Extras/C-RAND-01_Randomizer/002_RandHooks.rb
-def119f3249b2708bf76c4d695f8d45507ae7d3c 18148 Data/Scripts/990_KIF/ZZ_Extras/C-RAND-01_Randomizer/003_RandLog.rb
-effa31d5a80447848e2daf680ded1402ea151d5f 37662 Data/Scripts/990_KIF/ZZ_Extras/C-RAND-01_Randomizer/004_RandScreen.rb
-261d3cc4449e5bf81d27b076c84cc8ac3662b5c0 28191 Data/Scripts/990_KIF/ZZ_Extras/C-RAND-01_Randomizer/005_RandData.rb
+59c8e32b069bba050bd5a912013c13da36881643 18270 Data/Scripts/990_KIF/ZZ_Extras/C-RAND-01_Randomizer/003_RandLog.rb
+2dc0e0314773d21b7b1f48f6b7399e832edaa318 38160 Data/Scripts/990_KIF/ZZ_Extras/C-RAND-01_Randomizer/004_RandScreen.rb
+9a79c3efc5d8ac61a775ad34402dcb9af952486e 31332 Data/Scripts/990_KIF/ZZ_Extras/C-RAND-01_Randomizer/005_RandData.rb
 3a7f9b410834855d41a1fdfef847e7f38427f2ef 22088 Data/Scripts/990_KIF/ZZ_Extras/C-RAND-01_Randomizer/006_RandTrainers.rb
 44973974cde70eeb6fb98719af8dd0938990c273 13906 Data/Scripts/990_KIF/ZZ_Extras/C-RAND-01_Randomizer/007_RandItems.rb
 54672c2ea009c71946e08067f2f59ac9aeae175b 10807 Data/Scripts/990_KIF/ZZ_Extras/C-RAND-01_Randomizer/008_RandWildPlus.rb
@@ -5122,7 +5122,7 @@ b08878500ea8258defac7118077f3691308b1a7f 11898 Data/Scripts/990_KIF/ZZ_Extras/C-
 1a704d48e51353a1b4b763c2b4e6b3a850e8c174 32162 Data/System.rxdata
 57538e4e549df4eb8e9369a6883fece2ecff805c 410124 Data/Tilesets.rxdata
 94c39352b0edb225fa90de0ca64fe19c8a5fdae3 345 Data/Troops.rxdata
-7168dea4d6c7711d6f43c959bf9799a877e02037 6 Data/VERSION
+46d9844b7865767a06687ad2947fc3ae45701898 6 Data/VERSION
 d9bd3526099d335d192e97c503f107f02c8aa2ea 245 Data/Weapons.rxdata
 88cb261de46afa991fb60f0251319dcc0a4b73f5 21823 Data/abilities.dat
 6db551d2203ffcddbf4b6d82646a77b13e790887 11962 Data/berry_data.dat

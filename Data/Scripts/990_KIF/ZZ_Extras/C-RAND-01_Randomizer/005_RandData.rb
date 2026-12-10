@@ -496,7 +496,7 @@ module KIF
     # Ability Tiers: only abilities within reach of the one this slot had
     def self.tier_pick(pool, original, used)
       list = pool - used
-      if dget(:abil_tiers) == 1 && original
+      if original
         near = list.select { |a| (ability_tier(a) - ability_tier(original)).abs <= 1 }
         list = near unless near.empty?
       end
@@ -518,15 +518,22 @@ module KIF
           oh = orig(s, :@hidden_abilities) || []
           unless rolled[key]
             pool = ability_pool(my)
-            abs = []
-            [oa.length, 1].max.times { |i| abs << tier_pick(pool, oa[i], abs) }
-            hid = oh.map { |o| tier_pick(pool, o, abs) }
+            n = [oa.length, 1].max
+            if dget(:abil_tiers) == 1
+              abs = []
+              n.times { |i| abs << tier_pick(pool, oa[i], abs) }
+              hid = oh.map { |o| tier_pick(pool, o, abs) }
+            else   # the rolls as before the tiers existed: the same seed makes the same game
+              abs = pool.sample(n)
+              hid = oh.map { (pool - abs).sample || pool.sample }
+            end
             rolled[key] = [abs, hid]
           end
-          abs, hid = rolled[key][0].dup, rolled[key][1].dup
+          abs, hid = rolled[key]   # shared within the family (saved data keeps its shape)
           # Keep originals: Half. The same slots for the whole family, each
           # species' own ability in them (Flygon keeps Levitate, not Trapinch's).
           if dget(:abil_keep) == 1
+            abs, hid = abs.dup, hid.dup
             n = abs.length + hid.length
             keep ||= (0...n).to_a.shuffle.first((n + 1) / 2)
             keep.each do |i|

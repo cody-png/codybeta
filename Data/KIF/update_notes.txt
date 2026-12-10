@@ -1,3 +1,7 @@
+KIF 2.0.29
+- New: Monotype run (Randomizer, Pokemon page): pick one type, or Random. The Pokemon you get are of that type, and only that type stays in your party.
+- New: K-Eggs 1st Form Only (Options, K-Eggs): K-Eggs only give the first stage of an evolution line.
+
 KIF 2.0.28
 - Fixed: with no save yet, the language globe on the load screen can be reached: press Up on New Game, or click it.
 

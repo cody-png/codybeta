@@ -234,6 +234,9 @@ module KIF
       "K-Eggs Usage" => [
         "Using a K-Egg gives a Pokémon.",
         "Using a K-Egg gives an Egg that hatches into the Pokémon."],
+      "K-Eggs 1st Form Only" => [
+        "K-Eggs can give any stage of an evolution line.",
+        "K-Eggs only give the first stage of a line (Pichu, not Pikachu). Fused eggs use first stages for both halves."],
       "K-Eggs Rarity" => [
         "Pokémon that are harder to catch come out of K-Eggs less often.",
         "Every Pokémon is as likely to come out of a K-Egg."],

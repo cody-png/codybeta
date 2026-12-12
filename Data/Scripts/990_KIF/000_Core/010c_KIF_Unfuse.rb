@@ -36,7 +36,16 @@ module KIF
         release = isOnPinkanIsland()
         question = release ? _INTL("Select a Pokémon to keep in your party. The other will be released.") :
                              _INTL("Select a Pokémon to keep in your party.")
-        choice = pbMessage(question, [pokemon.original_head.name, pokemon.original_body.name, _INTL("Cancel")], 3)
+        # unfuseCore applies evolutions after this choice. Preview the
+        # current species without changing the originals on cancellation.
+        data = pokemon.species_data
+        head = pokemon.original_head.nicknamed? ? pokemon.original_head.name : data.head_pokemon.name
+        body = pokemon.original_body.nicknamed? ? pokemon.original_body.name : data.body_pokemon.name
+        if head == body
+          head = _INTL("{1} (Head)", head)
+          body = _INTL("{1} (Body)", body)
+        end
+        choice = pbMessage(question, [head, body, _INTL("Cancel")], 3)
         return false unless choice == 0 || choice == 1
         keep_body = choice == 1
       end

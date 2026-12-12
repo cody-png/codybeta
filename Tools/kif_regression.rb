@@ -12,6 +12,7 @@ def _INTL(text, *); text; end
 def pbMessage(text, choices = nil, cancel = 0)
   $messages << text
   return unless choices
+  $last_choices = choices
   $choice == :back ? cancel - 1 : $choice
 end
 def pbConfirmMessage(text); $messages << text; $confirm; end
@@ -189,7 +190,9 @@ class Pokemon
     @species = @name = name
     @level, @exp, @moves = level, 100, []
   end
-  def species_data; Struct.new(:head_pokemon,:body_pokemon,:id_number).new(original_head, original_body, 6); end
+  attr_writer :species_data
+  def species_data; @species_data || Struct.new(:head_pokemon,:body_pokemon,:id_number).new(original_head, original_body, 6); end
+  def nicknamed?; name != species; end
   def owner; self; end
   def foreign?(*); false; end
   def shiny?; shiny; end
@@ -273,6 +276,26 @@ end
     end
   end
 end
+# Pinkan releases the other half. Preview the species unfuseCore will
+# produce without applying the evolution until after confirmation.
+$pinkan, $confirm, $choice = true, true, :back
+p = setup_party
+p.original_body.name = "Buddy"
+data = p.species_data
+data.head_pokemon, data.body_pokemon = Pokemon.new("evolved head"), Pokemon.new("evolved body")
+p.species_data = data
+$last_choices = nil
+PartyScreen.new.unfuseFromParty(p,0)
+check($last_choices == ["evolved head", "Buddy", "Cancel"], "evolved species and nickname preview")
+check(p.original_head.species == "head" && p.original_body.species == "body", "preview evolved originals")
+p.original_body.name = "evolved head"
+PartyScreen.new.unfuseFromParty(p,0)
+check($last_choices[0].include?("(Head)") && $last_choices[1].include?("(Body)"), "identical names distinguished")
+p.original_body.name = "body"
+$choice = 1
+PartyScreen.new.unfuseFromParty(p,0)
+check($last_choices == ["evolved head", "evolved body", "Cancel"] &&
+      $Trainer.party.first.species == "evolved body", "Pinkan kept advertised evolution")
 $pinkan = false
 [:full, :refuse_second, :refuse_first, :room].each do |condition|
   p = setup_party

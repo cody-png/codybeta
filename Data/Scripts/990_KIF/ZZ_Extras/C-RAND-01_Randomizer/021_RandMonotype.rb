@@ -172,6 +172,35 @@ class Object
   alias kif_mono_getNewSpecies getNewSpecies unless method_defined?(:kif_mono_getNewSpecies) || private_method_defined?(:kif_mono_getNewSpecies)
   alias kif_mono_obtainRandomizedStarter obtainRandomizedStarter unless method_defined?(:kif_mono_obtainRandomizedStarter) || private_method_defined?(:kif_mono_obtainRandomizedStarter)
 
+  # Custom-only Route and Dynamic Route use PIF's cached predicate, then
+  # fall back to an unfiltered list if no candidate meets the other rules.
+  # Leave the shared sprite list and trainer rolls outside mono_pick alone.
+  alias kif_mono_legendaryOk_cached legendaryOk_cached unless method_defined?(:kif_mono_legendaryOk_cached) || private_method_defined?(:kif_mono_legendaryOk_cached)
+  alias kif_mono_getNewCustomSpecies getNewCustomSpecies unless method_defined?(:kif_mono_getNewCustomSpecies) || private_method_defined?(:kif_mono_getNewCustomSpecies)
+
+  def legendaryOk_cached(oldspecies, newspecies, includeLegendaries, cache)
+    return false if KIF::Rand.mono_pick? && (!KIF::Rand.mono_ok?(newspecies) || KIF::Rand.species_banned?(newspecies))
+    return kif_mono_legendaryOk_cached(oldspecies, newspecies, includeLegendaries, cache)
+  end
+
+  def getNewCustomSpecies(oldSpecies, customs, *rest)
+    ret = kif_mono_getNewCustomSpecies(oldSpecies, customs, *rest)
+    return ret unless KIF::Rand.mono_pick? && ret.is_a?(Integer) && ret.between?(1, NB_POKEMON * (NB_POKEMON + 1))
+    return ret if KIF::Rand.mono_ok?(ret) && !KIF::Rand.species_banned?(ret)
+    # PIF relaxed the strength / egg group constraints. Keep a custom
+    # sprite if possible, without constructing every fusion up front.
+    if customs && !customs.empty?
+      start = rand(customs.length)
+      customs.length.times do |offset|
+        dex = customs[(start + offset) % customs.length]
+        return dex if KIF::Rand.mono_ok?(dex) && !KIF::Rand.species_banned?(dex)
+      end
+    end
+    # An exhausted custom pool still has a valid base monotype pool.
+    pool = KIF::Rand.mono_pool
+    return pool[rand(pool.length)]
+  end
+
   def legendaryOk(oldspecies, newspecies, includeLegendaries)
     if KIF::Rand.mono_pick?
       return false unless KIF::Rand.mono_ok?(newspecies)
@@ -185,7 +214,7 @@ class Object
 
   def getNewSpecies(oldSpecies, *rest)
     ret = kif_mono_getNewSpecies(oldSpecies, *rest)
-    return ret unless KIF::Rand.mono_pick? && ret.is_a?(Integer) && ret.between?(1, NB_POKEMON)
+    return ret unless KIF::Rand.mono_pick? && ret.is_a?(Integer) && ret.between?(1, NB_POKEMON * (NB_POKEMON + 1))
     return KIF::Rand.mono_fix(ret, (dexNum(oldSpecies) rescue nil))
   end
 

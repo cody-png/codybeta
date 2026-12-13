@@ -71,20 +71,44 @@ module SaveData
 end
 
 class PokemonLoadScreen
+  # Both recovery paths use the same order. String#to_i reads underscores
+  # between digits, so a milestone like "_3 badges" used to change the date.
+  def kif_backups(dir, slot)
+    return [] unless Dir.exist?(dir)
+    prefix = slot + "_"
+    Dir.children(dir).select { |f| f.start_with?(prefix) && f.end_with?(".rxdata") }
+       .sort_by { |f| [f[prefix.length, 14].to_i, f] }.reverse
+  end
+
+  # MultiSaves.rb:736-787, using the same timestamps as corruption recovery.
+  def load_specific_backup(file_path)
+    slot = File.basename(file_path, ".rxdata")
+    dir = File.join(File.dirname(file_path), "backups", slot)
+    backups = kif_backups(dir, slot)
+    if backups.empty?
+      pbMessage(_INTL("No backups found for this save file."))
+      return nil
+    end
+    labels = backups.map do |file|
+      date = File.basename(file, ".rxdata")[(slot.length + 1)..-1]
+      date.length >= 12 ? formatSaveDate(date) : date
+    end
+    choice = optionsMenu(labels + [_INTL("Cancel")], labels.length)
+    return nil unless choice && choice.between?(0, backups.length - 1)
+    return nil unless pbConfirmMessage(_INTL("Load the backup from {1}?", labels[choice]))
+    data = SaveData.read_from_file(File.join(dir, backups[choice])) rescue nil
+    return data if SaveData.valid?(data)
+    pbMessage(_INTL("This backup appears to be corrupt and could not be loaded."))
+    nil
+  end
+
   # Copy of 6.8.2 MultiSaves.rb:431-477: backups newest to oldest, the first
   # one that reads as a save is loaded; only when none does, the save file
   # itself is offered for deletion.
   def try_load_backup(file_path)
     file_name = File.basename(file_path, ".rxdata")   # e.g. "File A"
     backup_dir = File.join(File.dirname(file_path), "backups", file_name)
-    backups = Dir.exist?(backup_dir) ? Dir.children(backup_dir).select { |f|
-      f.start_with?(file_name + "_") && f.end_with?(".rxdata")
-    } : []
-    # newest first by the numeric timestamp
-    backups.sort_by! do |fname|
-      [fname.sub(/^#{Regexp.escape(file_name)}_/, "").sub(/\.rxdata$/, "").to_i, fname]
-    end
-    backups.reverse!
+    backups = kif_backups(backup_dir, file_name)
     backups.each_with_index do |latest, i|
       save_data = (SaveData.read_from_file(File.join(backup_dir, latest)) rescue nil)
       next unless SaveData.valid?(save_data)

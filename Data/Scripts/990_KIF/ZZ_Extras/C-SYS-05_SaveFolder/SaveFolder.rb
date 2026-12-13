@@ -303,7 +303,16 @@ module KIF
       # autosave would write over that other save. It belongs to the file it
       # was loaded from. Only the loaded copy changes, never the file.
       def load_save_file(file_path)
-        data = super
+        kif_bind_slot(super, file_path)
+      end
+
+      # The backup's parent slot is the destination, not the slot embedded
+      # in the bytes of an import or the timestamped backup filename.
+      def load_specific_backup(file_path)
+        kif_bind_slot(super, file_path)
+      end
+
+      def kif_bind_slot(data, file_path)
         begin
           slot = File.basename(file_path.to_s, ".*")
           pl = data.is_a?(Hash) ? data[:player] : nil

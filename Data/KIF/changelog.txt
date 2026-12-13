@@ -1,3 +1,15 @@
+KIF 2.0.30
+OVERVIEW
+- Fixed: unfusing checks for room in the party or PC before using the DNA Splicers, and Back or Cancel keeps the fusion.
+- Fixed: a failed save after a trade can be tried again, a loaded backup saves to its own slot, and Monotype covers custom-sprite routes.
+FULL NOTES
+- Fixed: unfusing checks for room in the party or PC before using the DNA Splicers, and Back or Cancel keeps the fusion.
+- Fixed: a failed save after a trade can be tried again, a loaded backup saves to its own slot, and Monotype covers custom-sprite routes.
+- Unfusing shows what the two Pokemon will be (evolved species and nicknames) before you confirm.
+- Trading needs a saved game. If the save after a trade fails, the game asks to try again, and the trade is finished on the next connection.
+- A save loaded from a backup or an imported file now saves back to the slot it was loaded into. Backups are listed newest first.
+- Monotype: routes and Dynamic Routes with custom sprites only now keep to the chosen type.
+
 KIF 2.0.29
 OVERVIEW
 - New: Monotype run (Randomizer, Pokemon page): pick one type, or Random. The Pokemon you get are of that type, and only that type stays in your party.

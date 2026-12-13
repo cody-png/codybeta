@@ -109,9 +109,19 @@ module KIF
 
     def self.sync_ids; book.keys.last(LIST).map { |i| format("%08x", i) }.join; end
 
+    # A failed local save is not evidence for settling trades. Withhold
+    # the whole sync (an omitted ID would tell the partner to roll back)
+    # until a successful save or a different loaded game replaces this state.
+    def self.unsaved?
+      return false unless @unsaved
+      return true if @unsaved[0].equal?(book) && @unsaved[1] == $game_system.save_count
+      @unsaved = nil
+      return false
+    end
+
     def self.on_connect(_s = nil)
       @st = @asked = @asked_from = nil
-      post("tr_sync", { "ids" => sync_ids }, only_peer)
+      post("tr_sync", { "ids" => sync_ids }, only_peer) unless unsaved?
     end
 
     def self.on_disconnect
@@ -120,7 +130,7 @@ module KIF
     end
 
     # a second player joined: they hear which trades this save knows
-    def self.on_peer_joined(slot); post("tr_sync", { "ids" => sync_ids }, slot); end
+    def self.on_peer_joined(slot); post("tr_sync", { "ids" => sync_ids }, slot) unless unsaved?; end
 
     # a player left: a trade or ask with them ends
     def self.on_peer_left(slot)
@@ -312,11 +322,18 @@ module KIF
       return unless st[:done]
       e = book[st[:id]]
       e[5] = fingerprint(st[:theirs]) if e.is_a?(Array)   # the scene may have evolved it
-      if save_game
-        post("tr_done", "id" => st[:id])
-      else
-        log("#{st[:id]}: not saved; resolved on the next connection")
+      # Retry only the write, never the swap or evolution.
+      until save_game
+        @unsaved = [book, $game_system.save_count]
+        log("#{st[:id]}: local save failed")
+        unless pbConfirmMessage(_INTL("Trade pending. The game could not save. Try saving again?"))
+          pbMessage(_INTL("Save before quitting, then reconnect to finish the trade."))
+          return
+        end
+        return unless book.key?(st[:id])
       end
+      @unsaved = nil
+      post("tr_done", "id" => st[:id])
       prune
     end
 
@@ -605,6 +622,12 @@ module KIF
     end
 
     def self.run
+      if !$Trainer.save_slot || unsaved?
+        post("tr_no", { "id" => @asked }, @asked_from) if @asked
+        @asked = @asked_from = nil
+        pbMessage(_INTL("Save your game before trading."))
+        return
+      end
       with = pick_with
       return if with == :none
       start(with)

@@ -1,3 +1,10 @@
+KIF 2.0.31
+OVERVIEW
+- Fixed: Castform changes form with the weather (Forecast), and goes back to its own form after the battle.
+FULL NOTES
+- Fixed: Castform changes form with the weather (Forecast), and goes back to its own form after the battle.
+- Sun or harsh sun gives the Sunny Form, rain the Rainy Form, hail the Snowy Form, and no weather the Normal Form. Abilities, HP and stats stay the same; in a fusion only the Castform half changes.
+
 KIF 2.0.30
 OVERVIEW
 - Fixed: unfusing checks for room in the party or PC before using the DNA Splicers, and Back or Cancel keeps the fusion.

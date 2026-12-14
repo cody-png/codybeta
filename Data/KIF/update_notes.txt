@@ -1,3 +1,6 @@
+KIF 2.0.31
+- Fixed: Castform changes form with the weather (Forecast), and goes back to its own form after the battle.
+
 KIF 2.0.30
 - Fixed: unfusing checks for room in the party or PC before using the DNA Splicers, and Back or Cancel keeps the fusion.
 - Fixed: a failed save after a trade can be tried again, a loaded backup saves to its own slot, and Monotype covers custom-sprite routes.

@@ -60,14 +60,15 @@ module KIFForecast
       @battle.pbSetSeen(self)
     end
   end
-
-  module Battle
-    def pbEndOfBattle
-      [pbParty(0), pbParty(1)].each { |pt| (pt || []).each { |pk| KIFForecast.restore(pk) } }
-      super
-    end
-  end
 end
 
 PokeBattle_Battler.prepend(KIFForecast::Battler) unless PokeBattle_Battler < KIFForecast::Battler
-PokeBattle_Battle.prepend(KIFForecast::Battle) unless PokeBattle_Battle < KIFForecast::Battle
+
+# pbEndOfBattle is aliased by other KIF files, so this one aliases too (no prepend).
+class PokeBattle_Battle
+  alias kif_forecast_pbEndOfBattle pbEndOfBattle unless method_defined?(:kif_forecast_pbEndOfBattle)
+  def pbEndOfBattle
+    [pbParty(0), pbParty(1)].each { |pt| (pt || []).each { |pk| KIFForecast.restore(pk) } }
+    kif_forecast_pbEndOfBattle
+  end
+end

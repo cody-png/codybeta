@@ -1,3 +1,6 @@
+KIF 2.0.32
+- Changed: Castform keeps the form it ends a battle in. A battle with no weather brings back its Normal Form, and a fusion without Forecast keeps its form.
+
 KIF 2.0.31
 - Fixed: Castform changes form with the weather (Forecast), and goes back to its own form after the battle.
 

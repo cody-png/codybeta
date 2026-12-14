@@ -4,8 +4,10 @@
 # _RAINY, _SNOWY), but Forecast (011_Battle/001_Battler/003_Battler_ChangeSelf.rb
 # :182) only looks for :CASTFORM and changes a form number those species don't
 # have, so no Castform ever changed. This swaps the species in battle (fusions:
-# only the Castform half), keeps ability, HP and stats, and puts the species
-# back when the battle ends. Always on (a bug fix). Date: 2026-12-14.
+# only the Castform half) and keeps ability, HP and stats. The form it ends the
+# battle in stays (player request, 2026-12-14): a battle with no weather gives
+# the Normal Form back, and a fusion without Forecast keeps its form.
+# Always on (a bug fix). Date: 2026-12-14.
 #===============================================================================
 module KIFForecast
   FORMS = [:CASTFORM, :CASTFORM_SUNNY, :CASTFORM_RAINY, :CASTFORM_SNOWY]
@@ -19,14 +21,6 @@ module KIFForecast
     end
   end
 
-  # Puts back the species a Pokemon had before Forecast changed it.
-  def self.restore(pkmn)
-    return if !pkmn || !pkmn.instance_variable_defined?(:@kif_forecast_from)
-    pkmn.species = pkmn.instance_variable_get(:@kif_forecast_from)
-    pkmn.remove_instance_variable(:@kif_forecast_from)
-    pkmn.calc_stats
-  end
-
   module Battler
     def pbCheckFormOnWeatherChange
       super
@@ -35,21 +29,14 @@ module KIFForecast
 
     def kif_forecast
       return if fainted? || @effects[PBEffects::Transform] || !@pokemon
+      return if !hasActiveAbility?(:FORECAST)
       cur = KIFForecast::FORMS.find { |s| @pokemon.isFusionOf(s) }
-      return if !cur
-      changed = @pokemon.instance_variable_defined?(:@kif_forecast_from)
-      return if !changed && !hasActiveAbility?(:FORECAST)
-      want = hasActiveAbility?(:FORECAST) ? KIFForecast.form_for(@battle.pbWeather) : nil
-      return if want == cur
-      @battle.pbShowAbilitySplash(self, true) if want
-      @battle.pbHideAbilitySplash(self) if want
+      want = KIFForecast.form_for(@battle.pbWeather)
+      return if !cur || want == cur
+      @battle.pbShowAbilitySplash(self, true)
+      @battle.pbHideAbilitySplash(self)
       oldDmg = @totalhp - @hp
-      @pokemon.instance_variable_set(:@kif_forecast_from, @pokemon.species) if !changed
-      if want
-        @pokemon.isFusion? ? replaceFusionSpecies(@pokemon, cur, want) : (@pokemon.species = want)
-      else
-        KIFForecast.restore(@pokemon)
-      end
+      @pokemon.isFusion? ? replaceFusionSpecies(@pokemon, cur, want) : (@pokemon.species = want)
       pbUpdate(false)
       @hp = @totalhp - oldDmg
       @type1 = @pokemon.type1
@@ -63,12 +50,3 @@ module KIFForecast
 end
 
 PokeBattle_Battler.prepend(KIFForecast::Battler) unless PokeBattle_Battler < KIFForecast::Battler
-
-# pbEndOfBattle is aliased by other KIF files, so this one aliases too (no prepend).
-class PokeBattle_Battle
-  alias kif_forecast_pbEndOfBattle pbEndOfBattle unless method_defined?(:kif_forecast_pbEndOfBattle)
-  def pbEndOfBattle
-    [pbParty(0), pbParty(1)].each { |pt| (pt || []).each { |pk| KIFForecast.restore(pk) } }
-    kif_forecast_pbEndOfBattle
-  end
-end

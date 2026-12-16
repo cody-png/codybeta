@@ -5,8 +5,9 @@
 # Summary > Pokédex > Sprites lists the Pokémon's own sprites only. Here a
 # fusion also lists the sprites of every head x body pair of its two
 # evolution lines, in both orders (B6H9 also gets B9H6, B4H7, B7H4...).
-# An unfused Pokémon keeps its own sprites only. Picking
-# one sets only that Pokémon's pif_sprite: PIF's swap would also set the whole
+# An unfused Pokémon keeps its own sprites only.
+# A Pokémon fused with itself also lists its unfused sprites (player request, 2026-12-15).
+# Picking one sets only that Pokémon's pif_sprite: PIF's swap would also set the whole
 # species' sprite (alt_sprite_substitutions) to the other species' sprite, so
 # that entry is put back. PIF already draws a pif_sprite of another species everywhere
 # (it does so for its shared-sprite species).
@@ -64,12 +65,14 @@ module KIF
       head = getHeadID(sp, body)
       pairs = line ? nums(body).product(nums(head)) : []
       ret = ([[head, body]] + pairs + pairs.map(&:reverse)).map { |b, h| getFusedPokemonIdFromDexNum(b, h) }
+      ret << GameData::Species.get(head).species if head == body   # fused with itself: its unfused sprites too
       return ret.uniq - [sp]
     end
 
     # the label of a listed sprite's group (only fusions list other species)
     def self.group(pkmn, sp)
       own = pkmn.species
+      return _INTL("Unfused") if sp != own && !isFusion(GameData::Species.get(sp).id_number)
       return _INTL("Swapped") if sp != own && sp == GameData::Species.get(reverseFusionSpecies(own)).species
       return _INTL("Evolution line") if sp != own && others(pkmn).include?(sp)
       return _INTL("This fusion")

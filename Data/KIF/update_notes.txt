@@ -1,3 +1,7 @@
+KIF 2.0.33
+- New: when both halves of a fusion can evolve at the same time, "Evolve both!" evolves them together.
+- New: a Pokemon fused with itself can use its normal unfused sprites (Summary > Pokedex > Sprites).
+
 KIF 2.0.32
 - Changed: Castform keeps the form it ends a battle in. A battle with no weather brings back its Normal Form, and a fusion without Forecast keeps its form.
 

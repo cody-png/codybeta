@@ -804,10 +804,10 @@ module KIF
               "sh" => p.shiny? ? 1 : 0, "hp" => p.hp, "th" => p.totalhp, "st" => p.status.to_s,
               "f" => p.form.to_i, "eg" => p.egg? ? 1 : 0 }
         KIF::NetSprite.dump_into(h, p) if defined?(KIF::NetSprite)   # sprite key, KIF shiny colours
+        h["ai"] = p.ability_id.to_s   # shown copies too: the other game would roll its own (randomizer, mods)
         return h unless full
         h["x"]  = p.exp
         h["ab"] = p.ability_index
-        h["ai"] = p.ability_id.to_s
         h["na"] = p.nature ? p.nature.id.to_s : ""
         h["it"] = p.item_id.to_s
         h["sc"] = p.statusCount.to_i
@@ -849,6 +849,8 @@ module KIF
         end
         th = int(h["th"], 1, 99_999)
         p.instance_variable_set(:@totalhp, th) if th && !full
+        ai = !full && sym(h["ai"], GameData::Ability)
+        p.instance_variable_set(:@ability, ai) if ai   # the ability the other game shows
         p.instance_variable_set(:@hp, int(h["hp"], 0, p.totalhp, p.totalhp))
         p.instance_variable_set(:@status, p.hp > 0 ? st : :NONE)
         KIF::NetSprite.load_into(p, h) if spr && defined?(KIF::NetSprite)

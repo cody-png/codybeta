@@ -170,6 +170,26 @@ module KIF
           return [without, yield]
         end
 
+        # {[move type, foe's type] => effectiveness} of the holder's hits, for
+        # what lets a type hit one it normally can't
+        def chart
+          move = plain_move(:contact)
+          out = {}
+          TYPES.each do |foe|
+            next unless GameData::Type.exists?(foe)
+            @foe.instance_variable_set(:@type1, foe)
+            @foe.instance_variable_set(:@type2, foe)
+            TYPES.each do |t|
+              next unless GameData::Type.exists?(t)
+              move.instance_variable_set(:@type, t)
+              out[[t, foe]] = move.pbCalcTypeMod(t, @holder, @foe) / Effectiveness::NORMAL_EFFECTIVE.to_f
+            end
+          end
+          return out
+        ensure
+          [:@type1, :@type2].each { |v| @foe.instance_variable_set(v, :QMARKS) }
+        end
+
         def statuses
           return STATUSES.keys.select { |s| @holder.pbCanInflictStatus?(s, @foe, false) }
         end
@@ -193,6 +213,11 @@ module KIF
           half = list if id == :half
           list = list.reject { |k, v| half[k] == v } if id == :low && half
           out.concat(say(list, now, words ? _INTL(words) : nil))
+        end
+        old, new = bench.both({}) { bench.chart }
+        new.reject { |k, v| old[k] == v }.group_by { |k, v| [k[1], old[k], v] }.each do |(foe, was, is), list|
+          names = list.map { |(t, _f), _v| GameData::Type.get(t).name }.join(", ")
+          out << [nil, _INTL("Against {1}", GameData::Type.get(foe).name), times(is), _INTL("{1} hits. Normally {2}.", names, times(was).downcase), is >= was]
         end
         no, yes = bench.both({}) { bench.statuses }
         out << [nil, _INTL("Status"), nil, _INTL("Stops {1}.", (no - yes).map { |s| _INTL(STATUSES[s]) }.join(", ")), true] unless (no - yes).empty?
@@ -313,7 +338,7 @@ module KIF
         bench = Bench.new(species, types, nil, nil)
         bench.set({})
         if species
-          bench.wear(nil, nil)
+          bench.wear([], nil)
         end
         move = bench.plain_move(:special)
         move.instance_variable_set(:@type, type)

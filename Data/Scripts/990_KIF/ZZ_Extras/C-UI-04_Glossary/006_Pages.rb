@@ -229,6 +229,7 @@ module KIF
           t = [f.type1, f.type2].uniq
           out[:rows] << row(_INTL("{1} head, {2} body", head.name, body.name), nil, t.map { |x| GameData::Type.get(x).name }.join(" / "), :data, t.map { |x| entry(:types, x) }.compact)
         end
+        [a, b].each { |s| out[:rows].concat(evolution_rows(s).select { |r| [a, b].any? { |o| r.link && r.link[0].id == o.species && s.species != o.species && r.head.start_with?(_INTL("Evolves into {1}", o.name)) } }.each { |r| r.head = "#{s.name}: #{r.head}" }) }
         species = fused[0][2].id
         out[:rows] << row(_INTL("Only two fuse"), nil, _INTL("The first two were used."), :checked) if mons.length > 2
       elsif mons.length == 1

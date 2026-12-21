@@ -15,7 +15,7 @@ Every feature belongs to a module. Each module can be:
 | Auto Battle | Auto-Battle and its options, Self-Battle from the PC |
 | Shinies | Shinies: custom colours, odds, gamble, selling, Poké Radar chains |
 | Graphical Changes | EBDX battles, battle box extras, Move Effectiveness, battle camera, big icons, game font, dark mode, living title screen |
-| Information | Fusion preview and fusion screen, the improved Pokédex (evolutions, sprites), IVs and EVs in the summary |
+| Information | The Glossary, fusion preview and fusion screen, the improved Pokédex (evolutions, sprites), IVs and EVs in the summary |
 | Battles & Challenges | Battle format, damage variance, Battle AI, Challenges, battle mechanics, level caps, EXP/EV/IV modes, Rocket mode, catching extras, Gym Leader teams, trainers keeping their rolled teams |
 | Randomizer | The randomizer (incl. Entrances) and gym leader teams. Off plays a randomized save without the randomizer until it's turned back on |
 | Pokémon & Fusion | Fusion rules and base stats, the fusion builder (pick the fusion's head and body, types and moves when fusing, and change the types later from the Summary), breeding, evolution lock, item effects, gender, move learning, Tutor.net, type overrides |
@@ -461,6 +461,12 @@ Only on saves started as randomized saves: **Options > Game > Randomizer** (Rand
 
 ## Elsewhere in the game
 
+- **Glossary** (pause menu, or X in the Pokédex list): look up Pokémon, abilities, moves, items, types, services (natures, abilities, fossils and more) and settings.
+  - Search forgives typos and half-typed words, and takes several names at once: "snorlax thick fat", "electric ground".
+  - Places follow your save, with its mode and randomizer. If the randomizer rolls Pokémon as you play, it says so instead of guessing.
+  - Battle numbers are measured in a hidden test battle with the game's own rules, mods included. Each answer says where it comes from: Measured, Game data, Checked, Game text or Not known.
+  - ACTION on a name keeps it, so you can pick a second one and see both together.
+  - Part of the Information module.
 These features have no option of their own.
 
 - **PC > a Pokémon > Kuray Actions** (also in the party menu):

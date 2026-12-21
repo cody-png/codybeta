@@ -115,6 +115,7 @@ All options in this menu are per-save.
   - Smart: experience is banked and given back when the cap rises.
   - Lock: no experience past the cap.
   - RC: you get Rare Candies instead (sent to your PC when the Bag is full).
+  - A Rare Candy used while the cap is on takes the Pokémon straight to the cap, and it learns the moves of the levels it skipped.
 - **ExpAll Redistribution** - slider, 0-10 *(0)*. While Exp All is active, moves 10% per step of its experience toward your lower-level Pokémon.
 - **No-EVs Mode** - Off / On *(Off)*. Pokémon have no EVs at all.
 - **Max IVs Mode** - Off / On *(Off)*. Every Pokémon has perfect IVs.
@@ -294,7 +295,7 @@ All options in this menu are per-save.
 - **Kuray QoL** - Off / On *(On)*. Adds three entries to the pause menu (they can't be used in the Elite Four, Mt. Silver and a few story areas):
   - **PC:** open the PC anywhere.
   - **Heal Pokémon.**
-  - **Kuray Shop:** TMs, PP and Power items, Rare Candy, Master Ball, the Transgender and Mist Stones, Devolution Spray, Rocket Balls, K-Eggs and more.
+  - **Kuray Shop:** TMs, PP and Power items, Rare Candy, Master Ball, the Transgender and Mist Stones, Devolution Spray, Rocket Balls, K-Eggs, the Mint (changes a Pokémon's nature to one you choose) and more.
 - **Hatch to PC Prompt** - Off / On *(On)*. When an Egg hatches, asks whether to send the baby to the PC.
 - **Kuray's Shenanigans** - On / Off *(On)*. Easter eggs around the secret "pizza" gender (a 1 in 256 roll). A pizza Pokémon shows a pizza icon in battle, its Attract works on anyone, and the Transgender Stone can make or remove pizza.
 

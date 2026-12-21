@@ -3,7 +3,23 @@
 Every KIF version, newest first: a short overview, then the full notes (click Full notes to open them).
 The game shows the same notes in Options > System > Update history.
 
-[2.0.33](#kif-2033) | [2.0.32](#kif-2032) | [2.0.31](#kif-2031) | [2.0.30](#kif-2030) | [2.0.29](#kif-2029) | [2.0.28](#kif-2028) | [2.0.27](#kif-2027) | [2.0.26](#kif-2026) | [2.0.25](#kif-2025) | [2.0.24](#kif-2024) | [2.0.23](#kif-2023) | [2.0.22](#kif-2022) | [2.0.21](#kif-2021) | [2.0.20](#kif-2020) | [2.0.19](#kif-2019) | [2.0.18](#kif-2018) | [2.0.17](#kif-2017) | [2.0.16](#kif-2016) | [2.0.15](#kif-2015) | [2.0.14](#kif-2014) | [2.0.13](#kif-2013) | [2.0.12](#kif-2012) | [2.0.11](#kif-2011) | [2.0.9](#kif-209) | [2.0.8](#kif-208) | [2.0.7](#kif-207) | [2.0.6](#kif-206) | [2.0.5](#kif-205) | [2.0.4](#kif-204) | [2.0.3](#kif-203) | [2.0.2](#kif-202) | [2.0.1](#kif-201) | [2.0.0](#kif-200) | [1.2.13](#kif-1213) | [1.2.11](#kif-1211) | [1.2.10](#kif-1210) | [1.2.9](#kif-129) | [1.2.8](#kif-128) | [1.2.7](#kif-127) | [1.2.6](#kif-126) | [1.2.5](#kif-125) | [1.2.4](#kif-124) | [1.2.3](#kif-123) | [1.2.2](#kif-122) | [1.2.1](#kif-121) | [1.2.0](#kif-120) | [1.1.1](#kif-111) | [1.1.0](#kif-110) | [1.0.7](#kif-107) | [1.0.6](#kif-106) | [1.0.5](#kif-105) | [1.0.4](#kif-104) | [1.0.3](#kif-103) | [1.0.2](#kif-102) | [1.0.1](#kif-101) | [1.0.0](#kif-100)
+[2.0.34](#kif-2034) | [2.0.33](#kif-2033) | [2.0.32](#kif-2032) | [2.0.31](#kif-2031) | [2.0.30](#kif-2030) | [2.0.29](#kif-2029) | [2.0.28](#kif-2028) | [2.0.27](#kif-2027) | [2.0.26](#kif-2026) | [2.0.25](#kif-2025) | [2.0.24](#kif-2024) | [2.0.23](#kif-2023) | [2.0.22](#kif-2022) | [2.0.21](#kif-2021) | [2.0.20](#kif-2020) | [2.0.19](#kif-2019) | [2.0.18](#kif-2018) | [2.0.17](#kif-2017) | [2.0.16](#kif-2016) | [2.0.15](#kif-2015) | [2.0.14](#kif-2014) | [2.0.13](#kif-2013) | [2.0.12](#kif-2012) | [2.0.11](#kif-2011) | [2.0.9](#kif-209) | [2.0.8](#kif-208) | [2.0.7](#kif-207) | [2.0.6](#kif-206) | [2.0.5](#kif-205) | [2.0.4](#kif-204) | [2.0.3](#kif-203) | [2.0.2](#kif-202) | [2.0.1](#kif-201) | [2.0.0](#kif-200) | [1.2.13](#kif-1213) | [1.2.11](#kif-1211) | [1.2.10](#kif-1210) | [1.2.9](#kif-129) | [1.2.8](#kif-128) | [1.2.7](#kif-127) | [1.2.6](#kif-126) | [1.2.5](#kif-125) | [1.2.4](#kif-124) | [1.2.3](#kif-123) | [1.2.2](#kif-122) | [1.2.1](#kif-121) | [1.2.0](#kif-120) | [1.1.1](#kif-111) | [1.1.0](#kif-110) | [1.0.7](#kif-107) | [1.0.6](#kif-106) | [1.0.5](#kif-105) | [1.0.4](#kif-104) | [1.0.3](#kif-103) | [1.0.2](#kif-102) | [1.0.1](#kif-101) | [1.0.0](#kif-100)
+
+## KIF 2.0.34
+
+- Fixed: with Recover Consumables on, a Pokemon that steals an item in a wild battle (Thief, Covet) after using up its own item keeps the stolen item.
+- Fixed: multiplayer shows each partner Pokemon with the sprite its owner picked for it, and a traded Pokemon keeps that sprite.
+- Fixed: in a co-op battle, the joining player sees the right abilities for the host's Pokemon and the foes.
+
+<details><summary>Full notes</summary>
+
+- Fixed: with Recover Consumables on, a Pokemon that steals an item in a wild battle (Thief, Covet) after using up its own item keeps the stolen item.
+- Fixed: multiplayer shows each partner Pokemon with the sprite its owner picked for it, and a traded Pokemon keeps that sprite.
+- Fixed: in a co-op battle, the joining player sees the right abilities for the host's Pokemon and the foes.
+- The used-up item goes to the Bag, with a message. Trainer battles are unchanged: the stolen item is never kept there.
+- A traded Pokemon keeps its sprite only when the receiving game has the same sprite file; otherwise it gets that game's own sprite.
+
+</details>
 
 ## KIF 2.0.33
 

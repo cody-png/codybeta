@@ -192,6 +192,8 @@ module KIF
       return nil if p.egg? || !$PokemonSystem.alt_sprite_substitutions.is_a?(Hash)
       dex = getDexNumberForSpecies(p.species)
       return nil if isTripleFusion?(dex)
+      # Match LineSprites.as_picked even with Random Sprites off.
+      return p.pif_sprite if p.respond_to?(:kif_ls_pick) && p.kif_ls_pick && p.pif_sprite
       if $PokemonSystem.random_sprites
         p.pif_sprite ||= GameData::Species.front_pif_sprite(p.species, p.shiny?, p.body_shiny, p.head_shiny)
         return p.pif_sprite

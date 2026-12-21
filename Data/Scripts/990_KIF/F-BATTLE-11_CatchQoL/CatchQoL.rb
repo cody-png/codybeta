@@ -21,6 +21,9 @@
 #     battle, so a Bag copy would be a free item). Only the wild Pokémon's
 #     own item: one the player gave it (Trick, Switcheroo, Bestow) comes
 #     back after battle too.
+#   Stolen item kept (always on, 2026-12-20, player report): stealing in a
+#     wild battle after the starting item was eaten or knocked off keeps the
+#     stolen item; the starting item goes to the Bag.
 #   Bug fix (always on, KIF :146): PIF's restock rule also ran for the FOE's
 #     side, so a wild/trainer Pokémon eating e.g. a Sitrus Berry deleted a
 #     Sitrus Berry from the player's bag. Restricted to the player's side.
@@ -118,7 +121,17 @@ class PokeBattle_Move_0F1
       @battle.pbDisplay(_INTL("{1} stole {2}'s {3} and put it in the Bag!", user.pbThis, target.pbThis(true), name))
       return
     end
+    # Starting item gone (eaten under Recover Consumables, knocked off): PIF keeps
+    # that one as the item to give back after battle, so a stolen item was lost.
+    # The starting item goes to the Bag and the stolen one stays held instead.
+    old = user.initialItem
+    keep = old && !user.item && @battle.wildBattle? && user.pbOwnedByPlayerSerious? && target.opposes?(user) &&
+           target.item && target.item_id == target.initialItem && !(defined?(KIF::SelfBattle) && KIF::SelfBattle.active)
     kif_bag_pbEffectAfterAllHits(user, target)
+    return if !keep || !user.item || user.initialItem != old || user.item_id == old || !$PokemonBag.pbCanStore?(old)
+    $PokemonBag.pbStoreItem(old)
+    user.setInitialItem(user.item_id)
+    @battle.pbDisplay(_INTL("{1}'s {2} was put in the Bag.", user.pbThis, GameData::Item.get(old).name))
   end
 end
 

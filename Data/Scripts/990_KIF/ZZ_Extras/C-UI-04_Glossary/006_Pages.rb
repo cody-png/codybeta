@@ -7,7 +7,7 @@
 module KIF
   module Glossary
     Row = Struct.new(:head, :value, :text, :source, :link, :good)
-    SOURCES = { :measured => "Measured", :data => "Game data", :checked => "Checked", :text => "Game text", :unknown => "Not known" }.freeze
+    SOURCES = { :measured => "Measured", :data => "Game data", :checked => "Checked", :text => "Game text" }.freeze
     EVO_TEXT = { :AttackGreater => "Lv {1}, Attack above Defense", :DefenseGreater => "Lv {1}, Defense above Attack",
                  :AtkDefEqual => "Lv {1}, Attack equal to Defense" }.freeze
 
@@ -38,7 +38,7 @@ module KIF
       else
         together(picks, out)
       end
-      out[:rows] << row(_INTL("Nothing found"), nil, _INTL("The game's data has nothing on this."), :unknown) if out[:rows].empty?
+      out[:rows] << row(_INTL("Nothing found"), nil, "", :data) if out[:rows].empty?
       return out
     end
 
@@ -47,7 +47,7 @@ module KIF
       return yield
     rescue StandardError => e
       KIF.log("Glossary: #{what} failed (#{e.class}: #{e.message} at #{e.backtrace && e.backtrace[0]})")
-      return [row(_INTL("Not worked out"), nil, _INTL("The game couldn't answer this one."), :unknown)]
+      return [row(_INTL("Error"), nil, _INTL("This one failed. Details are in Logs/KIF_log.txt."), :data)]
     end
 
     #---------------------------------------------------------------------------
@@ -157,7 +157,7 @@ module KIF
         [p, _INTL(text)] if text
       end.compact
       out[:rows].concat(have.map { |p, t| row(p.name, nil, t, :data, [e, p]) })
-      out[:rows] << row(_INTL("Pokémon"), nil, _INTL("None has it in this game's data."), :data) if have.empty?
+      out[:rows] << row(_INTL("Pokémon"), nil, _INTL("None has it."), :data) if have.empty?
     end
 
     def moves_page(e, out)
@@ -194,12 +194,11 @@ module KIF
         m = GameData::Move.get(it.move)
         out[:rows] << row(m.name, nil, _INTL("The move it teaches."), :data, [Entry.new(:moves, m.id, m.name)])
       else
-        found = battle_rows(nil, nil, nil, it.id)
-        out[:rows].concat(found) unless found.length == 1 && found[0].source == :unknown
+        out[:rows].concat(battle_rows(nil, nil, nil, it.id))
       end
       spots = item_rows(it.id)
       out[:rows].concat(spots)
-      out[:rows] << row(_INTL("Where"), nil, _INTL("Not found on the ground, as a gift, in a shop or on a wild Pokémon. Quest and random rewards aren't listed."), :data) if spots.empty?
+      out[:rows] << row(_INTL("Where"), nil, _INTL("No known place."), :data) if spots.empty?
     end
 
     def types_page(e, out)
@@ -227,9 +226,13 @@ module KIF
         fused = [[a, b], [b, a]].uniq.map { |head, body| [head, body, GameData::Species.get("B#{body.id_number}H#{head.id_number}".to_sym)] }
         fused.each do |head, body, f|
           t = [f.type1, f.type2].uniq
-          out[:rows] << row(_INTL("{1} head, {2} body", head.name, body.name), nil, t.map { |x| GameData::Type.get(x).name }.join(" / "), :data, t.map { |x| entry(:types, x) }.compact)
+          out[:rows] << row(_INTL("Fused"), nil, _INTL("{1} head, {2} body: {3}", head.name, body.name, t.map { |x| GameData::Type.get(x).name }.join(" / ")), :data, t.map { |x| entry(:types, x) }.compact)
         end
-        [a, b].each { |s| out[:rows].concat(evolution_rows(s).select { |r| [a, b].any? { |o| r.link && r.link[0].id == o.species && s.species != o.species && r.head.start_with?(_INTL("Evolves into {1}", o.name)) } }.each { |r| r.head = "#{s.name}: #{r.head}" }) }
+        [[a, b], [b, a]].each do |from, to|
+          list = from.get_evolutions(true).select { |x| x[0] == to.species }
+          next if list.empty?
+          out[:rows] << row(_INTL("Evolution"), nil, _INTL("{1} into {2}: {3}", from.name, to.name, list.map { |x| evo_text(x[1], x[2]) }.uniq.join(", ")), :data)
+        end
         species = fused[0][2].id
         out[:rows] << row(_INTL("Only two fuse"), nil, _INTL("The first two were used."), :checked) if mons.length > 2
       elsif mons.length == 1
@@ -242,10 +245,7 @@ module KIF
         ability = abs.map(&:id)
       elsif abs.length > 1
         out[:rows] << row(_INTL("One ability"), nil, _INTL("A Pokémon has one ability, so these can't add up on it."), :checked)
-        each = abs.uniq.map { |x| titled(x.name, battle_rows(species, worn, x.id, item)) }
-        each[0...-1].each { |list| list.pop if list.length > 1 }   # "Not tried" once
-        each[-1][-1].head = _INTL("Not tried") if each[-1].length > 1
-        out[:rows].concat(each.flatten(1))
+        abs.uniq.each { |x| out[:rows].concat(titled(x.name, battle_rows(species, worn, x.id, item))) }
         ability = nil
       end
       out[:rows] << row(_INTL("One held item"), nil, _INTL("A Pokémon holds one item. {1} was used.", items[0].name), :checked) if items.length > 1
@@ -273,11 +273,9 @@ module KIF
     def battle_rows(species, types, ability, item)
       return guarded("a battle answer") do
         list = Battle.facts(species, types, ability, item).map { |f| fact_row(f) }
-        if list.empty?
-          tip = species || !(types || []).empty? ? _INTL("Nothing changed in what was tried.") : _INTL("Nothing changed on a plain Pokémon. Add a Pokémon, type or move to it.")
-          next [row(_INTL("In battle"), nil, tip + " " + _INTL("Not tried:") + " " + _INTL(NOT_TRIED), :unknown)]
-        end
-        list << row(_INTL("Not tried"), nil, _INTL(NOT_TRIED), :unknown)
+        # alone, its description is on the page already
+        list << row(_INTL("In battle"), nil, _INTL("No change to damage, Speed or status."), :measured) if list.empty? && (species || !(types || []).empty?)
+        list
       end
     end
 
@@ -299,7 +297,7 @@ module KIF
       if ability || item
         rows.concat(guarded("a move's answer") do
           list = Battle.move_facts(species, types.map(&:id).first(2), ability, item, m.id).map { |f| fact_row(f) }
-          list << row(_INTL("In battle"), nil, _INTL("{1} did the same with and without it.", m.name) + " " + _INTL("Not tried:") + " " + _INTL(NOT_TRIED), :unknown) if list.empty?
+          list << row(_INTL("In battle"), nil, _INTL("{1} does the same with and without it.", m.name), :measured) if list.empty?
           list
         end)
       elsif data.category != 2

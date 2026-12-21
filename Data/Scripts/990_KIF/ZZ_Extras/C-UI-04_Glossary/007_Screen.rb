@@ -30,7 +30,7 @@ module KIF
                      :moves => Color.new(232, 150, 48), :items => Color.new(80, 160, 96), :types => Color.new(60, 150, 200),
                      :settings => Color.new(120, 130, 146) }.freeze
       SOURCE_COLOR = { :measured => UI::OWN, :data => UI::PILL, :checked => Color.new(64, 130, 160),
-                       :text => Color.new(150, 112, 60), :unknown => Color.new(140, 84, 84) }.freeze
+                       :text => Color.new(150, 112, 60) }.freeze
 
       def initialize
         G.open_book
@@ -71,9 +71,42 @@ module KIF
       end
 
       def tick
+        return click if KIF::Mouse.clicked?
         return type_keys if @typing
         return page_keys unless @stack.empty?
         return list_keys
+      end
+
+      # A click acts on what it points at, so it isn't USE too. The wheel is
+      # Up and Down already (F-UI-13).
+      def click
+        m = KIF::Mouse
+        m.swallow!
+        over = proc { |x, y, w, h| m.over_rect?(x, y, w, h, @vp) }
+        if over.call(search_x, 2, W - search_x, 28)
+          return nil if @typing
+          @stack.clear
+          start_typing
+        elsif (k = (0...G::KINDS.length).find { |n| over.call(6, 44 + n * 26, SIDE_W, 26) })
+          stop_typing
+          @stack.clear
+          @found = nil
+          @kind = k
+          pbPlayCursorSE
+          draw
+        elsif @stack.empty?
+          h = @found ? FOUND_H : LIST_H
+          i = (0...shown_rows).find { |n| over.call(X, LIST_Y + n * h, R - X, h) }
+          return nil unless i && rows[top + i]
+          stop_typing
+          self.index = top + i
+          open_row(index)
+        elsif (hit = (@hits || []).find { |_i, y, h| over.call(X, y, R - X, h) })
+          list = G.page(@stack[-1][0])[:rows]
+          page_to(hit[0], list)
+          follow(list[hit[0]]) if list[hit[0]].link
+        end
+        return nil
       end
 
       #-------------------------------------------------------------------------
@@ -105,11 +138,10 @@ module KIF
       end
 
       def list_keys
-        m = KIF::Mouse
         if Input.trigger?(Input::BACK)
           pbPlayCloseMenuSE
           return leave_list
-        elsif Input.trigger?(Input::SPECIAL) || (m.clicked? && m.over_rect?(search_x, 2, W - search_x, 28))
+        elsif Input.trigger?(Input::SPECIAL)
           start_typing
         elsif Input.trigger?(Input::USE) then open_row(index)
         elsif Input.trigger?(Input::ACTION) then keep(rows[index])
@@ -119,20 +151,6 @@ module KIF
         elsif Input.trigger?(Input::JUMPDOWN) then move(shown_rows, false)
         elsif !@found && Input.trigger?(Input::LEFT) then turn(-1)
         elsif !@found && Input.trigger?(Input::RIGHT) then turn(1)
-        elsif m.wheel != 0 then move(m.wheel > 0 ? -3 : 3, false)
-        elsif m.clicked?
-          h = @found ? FOUND_H : LIST_H
-          i = (0...shown_rows).find { |r| m.over_rect?(X, LIST_Y + r * h, R - X, h) }
-          k = (0...G::KINDS.length).find { |n| m.over_rect?(6, 44 + n * 26, SIDE_W, 26) }
-          if i && rows[top + i]
-            self.index = top + i
-            open_row(index)
-          elsif k
-            @found = nil
-            @kind = k
-            pbPlayCursorSE
-            draw
-          end
         end
         return nil
       end
@@ -264,7 +282,6 @@ module KIF
       def page_keys
         picks, at = @stack[-1]
         list = G.page(picks)[:rows]
-        m = KIF::Mouse
         if Input.trigger?(Input::BACK)
           pbPlayCancelSE
           @stack.pop
@@ -278,9 +295,6 @@ module KIF
         elsif Input.repeat?(Input::DOWN) then page_to(at + 1, list)
         elsif Input.trigger?(Input::JUMPUP) || Input.trigger?(Input::LEFT) then page_to(at - 5, list)
         elsif Input.trigger?(Input::JUMPDOWN) || Input.trigger?(Input::RIGHT) then page_to(at + 5, list)
-        elsif m.wheel != 0 then page_to(at + (m.wheel > 0 ? -2 : 2), list)
-        elsif m.clicked? && (hit = (@hits || []).find { |_i, y, h| m.over_rect?(X, y, R - X, h) })
-          hit[0] == at ? follow(list[at]) : page_to(hit[0], list)
         end
         return nil
       end

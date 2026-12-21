@@ -118,6 +118,11 @@ module KIF
         price = KIF::KurayShop.prices[id]
         rows << row(_INTL("Kuray Shop"), "$" + money(price ? price[0] : item.price), _INTL("In the pause menu."), :data)
       end
+      n = KIF::Modules.active?("F-ITEM-02_KurayEggs") ? KIF::KurayEggs.definitions.index { |x| x[0] == id } : nil
+      if n && n <= 32   # the Hoenn one isn't sold
+        text = n == 31 ? _INTL("In the pause menu, after the Elite Four.") : n > 23 && n < 31 ? _INTL("In the pause menu, once you have {1} badges.", n - 22) : n == 23 ? _INTL("In the pause menu, once you have a badge.") : _INTL("In the pause menu.")
+        rows << row(_INTL("Kuray Shop"), "$" + money(item.price), text, :data)
+      end
       SPOTS.each do |kind, label|
         list = places[:by][[kind, id.to_s]].partition { |map, *_r| map == POKE_MARTS }.flatten(1)
         next if list.empty?

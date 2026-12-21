@@ -4,12 +4,11 @@
 #   * It uses its own Pokémon, its own dice (the battle's pbRandom) and a scene
 #     that draws nothing; the party, the Bag and the save aren't touched.
 #   * Each hit is a plain 80-power move without a type match on the other side.
-#   * It only says what it tried (NOT_TRIED is on the page).
+#   * Not covered: doubles, stat changes, and what happens on entry, after a
+#     hit or at the end of a turn. Pages leave those out.
 #===============================================================================
 module KIF
   module Glossary
-    NOT_TRIED = "Doubles, stat changes, and what happens on entry, after a hit or at the end of a turn."
-
     module Battle
       TYPES = [:NORMAL, :FIRE, :WATER, :GRASS, :ELECTRIC, :ICE, :FIGHTING, :POISON, :GROUND, :FLYING, :PSYCHIC,
                :BUG, :ROCK, :GHOST, :DRAGON, :DARK, :STEEL, :FAIRY].freeze

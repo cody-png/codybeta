@@ -1,3 +1,8 @@
+KIF 2.0.34
+- Fixed: with Recover Consumables on, a Pokemon that steals an item in a wild battle (Thief, Covet) after using up its own item keeps the stolen item.
+- Fixed: multiplayer shows each partner Pokemon with the sprite its owner picked for it, and a traded Pokemon keeps that sprite.
+- Fixed: in a co-op battle, the joining player sees the right abilities for the host's Pokemon and the foes.
+
 KIF 2.0.33
 - New: when both halves of a fusion can evolve at the same time, "Evolve both!" evolves them together.
 - New: a Pokemon fused with itself can use its normal unfused sprites (Summary > Pokedex > Sprites).

@@ -5,7 +5,7 @@
 # together ("Grass Pelt + Grass", "Light Ball + Pikachu + Raichu").
 #
 #   001_Names    every name, and finding names in what was typed
-#   002_Services hand-checked places (kit test 471 checks each against the maps)
+#   002_Services help pages (kit test 471 checks the places against the maps)
 #   003_Where    wild Pokémon on every map, for the mode this save plays
 #   004_Battle   answers worked out with the game's own battle code
 #   005_Places   item balls, gifts, shops, trades... (Data/KIF/glossary.txt)
@@ -13,13 +13,12 @@
 #   007_Screen   the look
 #
 # Rules: names are matched, sentences are not parsed. Every line has a source.
-# "No change" is only said about what was tried, and the page says what was.
 #===============================================================================
 module KIF
   module Glossary
     Entry = Struct.new(:kind, :id, :name)
     KINDS = [:services, :pokemon, :abilities, :moves, :items, :types, :settings].freeze
-    KIND_NAMES = { :services => "Services", :pokemon => "Pokémon", :abilities => "Abilities", :moves => "Moves",
+    KIND_NAMES = { :services => "Help", :pokemon => "Pokémon", :abilities => "Abilities", :moves => "Moves",
                    :items => "Items", :types => "Types", :settings => "Settings" }.freeze
     # one of two same-named entries is meant when the text has its word
     KIND_WORDS = { "ability" => :abilities, "abilities" => :abilities, "move" => :moves, "moves" => :moves, "tm" => :moves,
@@ -62,7 +61,7 @@ module KIF
       }
       keys = {}
       KINDS.each { |k| lists[k].each { |e| (keys[squash(e.name)] ||= []) << e } }
-      lists[:services].each { |e| service(e.id)[:words].each { |w| (keys[squash(w)] ||= []).push(e).uniq! } }
+      lists[:services].each { |e| service(e.id)[:words].each { |w| keys[squash(w)] = [e] | keys[squash(w)].to_a } }
       SETTING_WORDS.each { |n, words| (e = lists[:settings].find { |x| x.id[1] == n }) && words.each { |w| (keys[squash(w)] ||= []) << e } }
       GameData::Nature.each { |n| (keys[squash(n.name)] ||= []) << lists[:services].find { |e| e.id == :nature } }
       NOT_HERE.each { |n| keys[squash(n)] ||= [Entry.new(:services, [:not_here, n], n)] }
@@ -214,8 +213,8 @@ module KIF
       words = plain(text).split(" ") - FILLER - KIND_WORDS.keys
       return [] if words.empty?
       return entries(:settings).select do |e|
-        hay = " " + plain("#{e.name} #{setting_text(e.id[1])}")
-        words.all? { |w| hay.include?(" " + w) }
+        hay = " " + plain("#{e.name} #{setting_text(e.id[1])}") + " "
+        words.all? { |w| hay.include?(" " + w + (w.length < 4 ? " " : "")) }
       end
     end
 

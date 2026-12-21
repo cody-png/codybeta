@@ -56,12 +56,12 @@ module KIF
     #---------------------------------------------------------------------------
     def services_page(e, out)
       service(e.id)[:rows].each do |r|
+        next if (r[:needs] && r[:needs].any? { |f| !KIF::Modules.active?(f) }) || (r[:if] && !r[:if].call)
         if r[:setting]
           s = entries(:settings).find { |x| x.id[1] == r[:setting] }
-          out[:rows] << row(r[:head], nil, setting_line(r[:setting]), :text, [s]) if s
+          out[:rows] << row(_INTL(r[:head]), nil, r[:text] ? KIF::Keys.fill(_INTL(r[:text])) : setting_line(r[:setting]), r[:text] ? :checked : :text, [s]) if s
           next
         end
-        next if r[:needs] && r[:needs].any? { |f| !KIF::Modules.active?(f) }
         item, kind = service_item(r)
         if item && item_random?(GameData::Item.get(item), kind, r[:at] && r[:at][0])
           out[:rows] << row(_INTL(r[:head]), nil, _INTL("Randomized in this save."), :data)
@@ -73,8 +73,16 @@ module KIF
           price = KIF::KurayShop.prices[r[:price]] || [GameData::Item.get(r[:price]).price]
           text = text.sub("{price}", "$" + money(price[0]))
         end
-        text = text.sub("{ACTION}", KIF::Keys.name(Input::ACTION))
-        out[:rows] << row(_INTL(r[:head]), nil, text, :checked)
+        out[:rows] << row(_INTL(r[:head]), nil, KIF::Keys.fill(text), :checked)
+      end
+      out[:rows].concat(kuray_shop_rows) if e.id == :kurayshop
+    end
+
+    def kuray_shop_rows
+      return [] unless KIF::Modules.active?("F-ITEM-01_KurayShop")
+      return KIF::KurayShop.prepare.map do |id|
+        it = GameData::Item.get(id)
+        row(it.name, "$" + money((KIF::KurayShop.prices[id] || [it.price])[0]), "", :data, [Entry.new(:items, it.id, it.name)])
       end
     end
 
@@ -82,7 +90,7 @@ module KIF
       t = KIF::SettingsScreen::DESCRIPTIONS[name]
       t = (t.is_a?(Array) ? t[-1] : t).to_s
       first = t[/\A.*?[.!?](?=\s|\z)/m] || t
-      return first.gsub(/\s+/, " ")
+      return KIF::Keys.fill(first.gsub(/\s+/, " "))
     end
 
     def settings_page(e, out)

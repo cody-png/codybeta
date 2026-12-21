@@ -1,3 +1,13 @@
+KIF 2.0.35
+OVERVIEW
+- New: the Kuray Shop sells a Mint. Use it on a Pokemon to change its nature to one you choose.
+- Changed: with Level Cap on, a Rare Candy takes a Pokemon straight to the level cap.
+FULL NOTES
+- New: the Kuray Shop sells a Mint. Use it on a Pokemon to change its nature to one you choose.
+- Changed: with Level Cap on, a Rare Candy takes a Pokemon straight to the level cap.
+- The Mint costs 10,000. The list shows each nature's stat change, and Cancel keeps the Mint.
+- The Pokemon learns the moves of every level the candy skipped, before it evolves. With Level Cap off, a Rare Candy still gives one level.
+
 KIF 2.0.34
 OVERVIEW
 - Fixed: with Recover Consumables on, a Pokemon that steals an item in a wild battle (Thief, Covet) after using up its own item keeps the stolen item.

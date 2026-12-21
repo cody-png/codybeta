@@ -325,6 +325,26 @@ if ItemHandlers::UseOnPokemon[:EXPCANDY]
   })
 end
 
+# Rare Candy with the Level Cap on (player request, 2026-12-21): one candy
+# raises the Pokemon straight to the cap. pbChangeLevel only teaches the moves
+# of the level it lands on, so the moves of the levels skipped are taught
+# first, in level order and before any evolution, from the current species.
+if ItemHandlers::UseOnPokemon[:RARECANDY]
+  KIF::LevelCap::PIF_RARECANDY = ItemHandlers::UseOnPokemon[:RARECANDY] unless defined?(KIF::LevelCap::PIF_RARECANDY)
+  ItemHandlers::UseOnPokemon.add(:RARECANDY, proc { |item, pkmn, scene|
+    cap = KIF::LevelCap.cap_for(pkmn)
+    # no cap (off, all badges, egg, shadow) or one level left: PIF's candy (002_Item_Effects.rb:808)
+    next KIF::LevelCap::PIF_RARECANDY.call(item, pkmn, scene) if !cap || pkmn.level + 1 >= cap
+    old = pkmn.level
+    skipped = pkmn.getMoveList.select { |lv, _m| lv > old && lv < cap }.sort_by { |lv, _m| lv }.map { |_lv, m| m }.uniq
+    pbSet(VAR_STAT_RARE_CANDY, pbGet(VAR_STAT_RARE_CANDY) + 1)
+    skipped.each { |m| pbLearnMove(pkmn, m, true) { scene.pbUpdate } }
+    pbChangeLevel(pkmn, cap, scene)
+    scene.pbHardRefresh if scene.respond_to?(:pbHardRefresh)
+    next true
+  })
+end
+
 # Fusing and unfusing: the fused Pokémon starts with no saved Exp (each part
 # keeps its own), and Exp saved while fused goes to both parts on unfusing
 # (PIF gives both parts everything gained while fused).

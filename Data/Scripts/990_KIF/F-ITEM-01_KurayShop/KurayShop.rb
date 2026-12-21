@@ -74,7 +74,8 @@ module KIF
       [:DEEPSEASCALE, 10000, 1000],
       [:RAGECANDYBAR, 10000, 0, true], [:RARECANDY, 10000, 0, true],
       [:MASTERBALL, 960000, 0, true], [:MAXREPEL, 700, 350, true],
-      [:EVIOLITE, 4000, 2000]
+      [:EVIOLITE, 4000, 2000],
+      [:MINT, 10000, 5000]
     ]
     ROCKET_BALL = [:ROCKETBALL, 1000, 500]
 
@@ -124,6 +125,7 @@ module KIF
         # a TM (or other important item) the player already has isn't sold
         # again, as in PIF's marts (pbPokemonMart, which this shop skips)
         next if $PokemonBag && GameData::Item.get(id).is_important? && $PokemonBag.pbHasItem?(id)
+        next if id == :MINT && defined?(KIF::Mint) && !KIF::Mint.usable?
         stock << id unless stock.include?(id)
         if dream && free?
           @prices[id] = [0, 0]

@@ -1,3 +1,7 @@
+KIF 2.0.35
+- New: the Kuray Shop sells a Mint. Use it on a Pokemon to change its nature to one you choose.
+- Changed: with Level Cap on, a Rare Candy takes a Pokemon straight to the level cap.
+
 KIF 2.0.34
 - Fixed: with Recover Consumables on, a Pokemon that steals an item in a wild battle (Thief, Covet) after using up its own item keeps the stolen item.
 - Fixed: multiplayer shows each partner Pokemon with the sprite its owner picked for it, and a traded Pokemon keeps that sprite.

@@ -441,7 +441,7 @@ module KIF
           UI.rbox(b, X, y, R, y + 25, 4, on ? UI::SEL : UI::PANEL, on ? UI::SELB : nil)
           many = picks.length > 1
           b.fill_rect(X + 10, y + 7, 4, 12, many ? UI::OWN : KIND_COLOR[picks[0].kind])
-          label = many ? _INTL("Together") : _INTL(G::KIND_NAMES[picks[0].kind])
+          label = many ? _INTL("Together") : picks[0].kind == :services && picks[0].id.is_a?(Array) ? _INTL("Not in this game") : _INTL(G::KIND_NAMES[picks[0].kind])
           UI.text(b, X + 22, y, 0, 25, fit(G.title(picks), R - X - 44 - PF.width(PF::TEXT, label)), UI::TXT)
           UI.text(b, R - 11, y, 0, 25, label, UI::DIM, PF::TEXT, 1)
         end

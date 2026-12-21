@@ -38,6 +38,7 @@ module KIF
 
     def plain(str)
       s = KIF::PixelFont.utf8(str).downcase
+      return "question mark" if s =~ /\A\s*\?+\s*\z/   # the '?' sprite
       s = s.tr("àáâäãèéêëìíîïòóôöõùúûüçñ", "aaaaaeeeeiiiiooooouuuucn").gsub("♀", " f").gsub("♂", " m")
       return s.gsub(/['’.\-]/, "").gsub(/[^a-z0-9]+/, " ").strip
     end
@@ -62,9 +63,14 @@ module KIF
       keys = {}
       KINDS.each { |k| lists[k].each { |e| (keys[squash(e.name)] ||= []) << e } }
       lists[:services].each { |e| service(e.id)[:words].each { |w| (keys[squash(w)] ||= []).push(e).uniq! } }
+      SETTING_WORDS.each { |n, words| (e = lists[:settings].find { |x| x.id[1] == n }) && words.each { |w| (keys[squash(w)] ||= []) << e } }
       GameData::Nature.each { |n| (keys[squash(n.name)] ||= []) << lists[:services].find { |e| e.id == :nature } }
+      NOT_HERE.each { |n| keys[squash(n)] ||= [Entry.new(:services, [:not_here, n], n)] }
       keys.delete("")
-      return @index = { :token => token, :entries => lists, :keys => keys }
+      words = {}
+      KINDS.each { |k| lists[k].each { |e| plain(e.name).split(" ").each { |w| words[w] = true } } }
+      (SERVICES.flat_map { |s| s[:words] } + SETTING_WORDS.values.flatten).each { |t| plain(t).split(" ").each { |w| words[w] = true } }
+      return @index = { :token => token, :entries => lists, :keys => keys, :words => words }
     end
 
     def collect(data, kind)
@@ -109,6 +115,7 @@ module KIF
             next if taken[i, len].any?
             part = words[i, len]
             next if part.all? { |w| FILLER.include?(w) || KIND_WORDS[w] } && !(exact && len > 1)
+            next if !exact && len == 1 && index[:words][part[0]]   # a real word, not a typo
             next if !exact && (FILLER.include?(part[0]) || FILLER.include?(part[-1]))
             list = exact ? index[:keys][part.join] : close(part.join)
             next if !list || list.empty?
@@ -160,9 +167,10 @@ module KIF
           end
         end
       end
+      service_words = typed.length > 2 ? entries(:services).select { |e| service(e.id)[:words].any? { |w| squash(w).start_with?(typed) } } : []
       starts = starts.sort_by.with_index { |r, i| [r[0].name.length, i] } if typed.length > 2
       out.concat(index[:keys][typed].map { |e| [e] }) if index[:keys][typed]
-      out.concat(starts).concat(inside)
+      out.concat(service_words.map { |e| [e] }).concat(starts).concat(inside)
       out.concat([picks]) if picks.length > 1
       out.concat(picks.map { |e| [e] })
       out.concat(by_words(text).map { |e| [e] })
@@ -196,6 +204,7 @@ module KIF
       return 0 if word.start_with?(typed)
       return 9 if typed.length < 3
       return 9 if (typed[0] != word[0] && typed[1] != word[1])
+      return 9 if typed.length < 4 || index[:words][typed]
       limit = typed.length < 8 ? 1 : 2
       best = [word, word[0, typed.length], word[0, typed.length + 1]].uniq.map { |w| (w.length - typed.length).abs > limit ? 9 : typos(typed, w) }.min
       return best <= limit ? best : 9

@@ -100,6 +100,8 @@ module KIF
       else
         out[:intro] = KIF::Keys.fill(text.to_s)
       end
+      cap = name == "Level Cap" ? KIF::LevelCap.cap : nil
+      out[:rows] << row(_INTL("Cap now"), _INTL("Lv {1}", cap), "", :data) if cap
       out[:rows] << row(_INTL("Open in Settings"), nil, _INTL("Options > {1}", _INTL(sec[1])), :data, [:open, section])
     end
 
@@ -107,11 +109,10 @@ module KIF
       sp = GameData::Species.get(e.id)
       types = [sp.type1, sp.type2].uniq
       out[:rows] << row(_INTL("Type"), nil, types.map { |t| GameData::Type.get(t).name }.join(" / "), :data, types.map { |t| entry(:types, t) }.compact)
-      out[:rows].concat(guarded("where a Pokémon is") { where_rows(e.id) })
-      out[:rows].concat(evolution_rows(sp))
-      if out[:rows].length == 1
-        out[:rows] << row(_INTL("Where"), nil, _INTL("No known place."), :data)
-      end
+      out[:rows] << row(_INTL("Base stats"), nil, stats_text(sp.base_stats), :data)
+      found = guarded("where a Pokémon is") { where_rows(e.id) } + evolution_rows(sp)
+      found << row(_INTL("Where"), nil, _INTL("No known place."), :data) if found.empty?
+      out[:rows].concat(found)
       abilities_of(sp).each do |a, text|
         ab = GameData::Ability.try_get(a)
         next unless ab
@@ -121,6 +122,20 @@ module KIF
         it = GameData::Item.try_get(i)
         out[:rows] << row(it.name, nil, _INTL("Wild ones can hold it."), :data, [Entry.new(:items, it.id, it.name)]) if it
       end
+      out[:rows] << row(_INTL("Egg groups"), nil, sp.egg_groups.map { |x| GameData::EggGroup.get(x).name }.join(", "), :data)
+      out[:rows] << row(_INTL("Pokédex number"), nil, sp.id_number.to_s, :data)
+    end
+
+    def stats_text(s)
+      names = [["HP", :HP], ["Atk", :ATTACK], ["Def", :DEFENSE], ["Sp. Atk", :SPECIAL_ATTACK], ["Sp. Def", :SPECIAL_DEFENSE], ["Speed", :SPEED]]
+      return names.map { |n, id| "#{_INTL(n)} #{s[id]}" }.join(", ") + ". " + _INTL("Total {1}.", names.sum { |_n, id| s[id] })
+    end
+
+    # As the player's own fusion has it: the Fusion settings count
+    def fusion_rows(head, body)
+      mon = Pokemon.new(GameData::Species.get("B#{body.id_number}H#{head.id_number}".to_sym).id, 50, $Trainer, false)
+      t = [mon.type1, mon.type2].uniq
+      return [row(_INTL("{1} head, {2} body", head.name, body.name), nil, "#{t.map { |x| GameData::Type.get(x).name }.join(' / ')}. #{stats_text(mon.kif_effective_base_stats)} " + _INTL("Number {1}.", mon.species_data.id_number), :data, t.map { |x| entry(:types, x) }.compact)]
     end
 
     def evolution_rows(sp)
@@ -172,11 +187,17 @@ module KIF
       out[:rows] << row(_INTL("Type"), nil, "#{GameData::Type.get(m.type).name}, #{[_INTL('Physical'), _INTL('Special'), _INTL('Status')][m.category]}", :data, [entry(:types, m.type)].compact)
       power = m.base_damage > 1 ? m.base_damage : (m.base_damage == 1 ? _INTL("varies") : _INTL("none"))
       out[:rows] << row(_INTL("Numbers"), nil, _INTL("Power {1}, accuracy {2}, PP {3}", power, m.accuracy == 0 ? _INTL("never misses") : m.accuracy, m.total_pp), :data)
-      machines_for(m.id).each { |it| out[:rows] << row(it.name, nil, _INTL("Teaches it."), :data, [Entry.new(:items, it.id, it.name)]) }
+      machines_for(m.id).each { |it| out[:rows] << row(it.name, nil, machine_text(it.id), :data, [Entry.new(:items, it.id, it.name)]) }
       out[:rows].concat(tutor_rows(m.id))
       KIF::TMSearch.learners(m.id).map { |sp| GameData::Species.get(GameData::Species.get(sp).species) }.uniq(&:name).each do |s|
         out[:rows] << row(s.name, nil, learn_text(s, m.id), :data, [Entry.new(:pokemon, s.id, s.name)])
       end
+    end
+
+    # where a TM is, the first places
+    def machine_text(id)
+      list = item_rows(id).first(3).map { |r| [r.head, r.value, r.text].compact.reject(&:empty?).join(", ").chomp(".") }
+      return list.empty? ? _INTL("No known place.") : list.join(". ") + "."
     end
 
     def machines_for(move)
@@ -232,10 +253,7 @@ module KIF
       if mons.length >= 2
         a, b = mons.first(2).map { |m| GameData::Species.get(m.id) }
         fused = [[a, b], [b, a]].uniq.map { |head, body| [head, body, GameData::Species.get("B#{body.id_number}H#{head.id_number}".to_sym)] }
-        fused.each do |head, body, f|
-          t = [f.type1, f.type2].uniq
-          out[:rows] << row(_INTL("Fused"), nil, _INTL("{1} head, {2} body: {3}", head.name, body.name, t.map { |x| GameData::Type.get(x).name }.join(" / ")), :data, t.map { |x| entry(:types, x) }.compact)
-        end
+        fused.each { |head, body, _f| out[:rows].concat(guarded("a fusion") { fusion_rows(head, body) }) }
         [[a, b], [b, a]].each do |from, to|
           list = from.get_evolutions(true).select { |x| x[0] == to.species }
           next if list.empty?

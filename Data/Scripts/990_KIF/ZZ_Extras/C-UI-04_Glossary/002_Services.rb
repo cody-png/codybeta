@@ -67,6 +67,17 @@ module KIF
         { :head => "Move Effectiveness", :setting => "Move Effectiveness" }] }
     ].freeze
 
+    # what players call a setting
+    SETTING_WORDS = {
+      "Battle Style" => ["set style", "shift style", "set mode"],
+      "Move Effectiveness" => ["super effective", "effectiveness"],
+      "Your Pokémon in gyms" => ["6 pokemon gym", "gym team size", "full team gym", "6 vs gym"],
+      "Big Pokémon Icons" => ["party icons", "big icons"],
+      "Auto-Battle" => ["fights by itself", "autobattle"],
+      "EBDX Battles" => ["new battle ui", "new battle menu", "old battle ui", "old battle menu", "battle ui"],
+      "Show Lv. in BSM" => ["bsm"]
+    }.freeze
+
     # [item, how it's had] of a row, or nil
     def self.service_item(r)
       return r[:item] if r[:item]
@@ -75,6 +86,7 @@ module KIF
     end
 
     def self.service(id)
+      return { :id => id, :words => [], :rows => [{ :head => "Not in this game", :text => "" }] } if id.is_a?(Array)
       return SERVICES.find { |s| s[:id] == id }
     end
   end

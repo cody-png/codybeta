@@ -152,8 +152,10 @@ module KIF
         rows << row(_INTL(label), nil, _INTL("Randomized in this save."), :data) unless random.empty?
         list.each { |map, price, badges| rows << row(place(map), price_text(price), sold_text(label, badges), :data) }
       end
+      reward = QUEST_REWARDS.find { |q| q.item == id }
+      rows << row(_INTL("Hotel quest reward"), nil, item_random?(item, "given") ? _INTL("Randomized in this save.") : _INTL("After {1} quests. Ask in a hotel.", reward.nb_quests), :data) if reward
       MARTS.each { |city, name| rows << row(_INTL(name), nil, _INTL("Sold in its Poké Mart."), :data) if get_mart_exclusive_items(city).include?(id) } unless item_random?(item, "shop")
-      return rows.uniq + holder_rows(id)
+      return rows.uniq + (item.is_machine? ? [] : holder_rows(id))
     end
 
     def sold_text(label, badges)

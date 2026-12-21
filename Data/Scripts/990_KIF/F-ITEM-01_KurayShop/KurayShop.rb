@@ -74,7 +74,8 @@ module KIF
       [:DEEPSEASCALE, 10000, 1000],
       [:RAGECANDYBAR, 10000, 0, true], [:RARECANDY, 10000, 0, true],
       [:MASTERBALL, 960000, 0, true], [:MAXREPEL, 700, 350, true],
-      [:EVIOLITE, 4000, 2000]
+      [:EVIOLITE, 4000, 2000],
+      [:MINT, 10000, 5000]
     ]
     ROCKET_BALL = [:ROCKETBALL, 1000, 500]
 

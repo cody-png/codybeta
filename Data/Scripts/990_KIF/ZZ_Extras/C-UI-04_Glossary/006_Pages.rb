@@ -20,6 +20,7 @@ module KIF
     # The mode, the randomizer or the options can have changed since last time
     def open_book
       @wild = nil
+      @machines = nil
       @all_times = nil
       @pages = {}
     end
@@ -61,6 +62,11 @@ module KIF
           next
         end
         next if r[:needs] && r[:needs].any? { |f| !KIF::Modules.active?(f) }
+        item, kind = service_item(r)
+        if item && item_random?(GameData::Item.get(item), kind, r[:at] && r[:at][0])
+          out[:rows] << row(_INTL(r[:head]), nil, _INTL("Randomized in this save."), :data)
+          next
+        end
         text = _INTL(r[:text])
         if r[:price]
           KIF::KurayShop.prepare
@@ -104,7 +110,7 @@ module KIF
       out[:rows].concat(guarded("where a Pokémon is") { where_rows(e.id) })
       out[:rows].concat(evolution_rows(sp))
       if out[:rows].length == 1
-        out[:rows] << row(_INTL("Where"), nil, _INTL("Not found in the wild, as a gift or in a trade."), :data)
+        out[:rows] << row(_INTL("Where"), nil, _INTL("No known place."), :data)
       end
       abilities_of(sp).each do |a, text|
         ab = GameData::Ability.try_get(a)
@@ -168,16 +174,18 @@ module KIF
       out[:rows] << row(_INTL("Numbers"), nil, _INTL("Power {1}, accuracy {2}, PP {3}", power, m.accuracy == 0 ? _INTL("never misses") : m.accuracy, m.total_pp), :data)
       machines_for(m.id).each { |it| out[:rows] << row(it.name, nil, _INTL("Teaches it."), :data, [Entry.new(:items, it.id, it.name)]) }
       out[:rows].concat(tutor_rows(m.id))
-      KIF::TMSearch.learners(m.id).each do |sp|
-        s = GameData::Species.get(sp)
+      KIF::TMSearch.learners(m.id).map { |sp| GameData::Species.get(GameData::Species.get(sp).species) }.uniq(&:name).each do |s|
         out[:rows] << row(s.name, nil, learn_text(s, m.id), :data, [Entry.new(:pokemon, s.id, s.name)])
       end
     end
 
     def machines_for(move)
-      out = []
-      GameData::Item.each { |i| out << i if i.is_machine? && i.move == move }
-      return out
+      @machines ||= begin
+        by = Hash.new { |h, k| h[k] = [] }
+        GameData::Item.each { |i| by[i.move] << i if i.is_machine? }
+        by
+      end
+      return @machines.fetch(move, [])
     end
 
     def learn_text(sp, move)
@@ -239,13 +247,14 @@ module KIF
         species = mons[0].id
       end
       worn = types.map(&:id).first(2)
+      own = species ? [] : worn   # with a Pokémon, its own types count
       ability = abs[0] && abs[0].id
       item = items[0] && items[0].id
       if abs.length > 1 && many_abilities?
         ability = abs.map(&:id)
       elsif abs.length > 1
         out[:rows] << row(_INTL("One ability"), nil, _INTL("A Pokémon has one ability, so these can't add up on it."), :checked)
-        abs.uniq.each { |x| out[:rows].concat(titled(x.name, battle_rows(species, worn, x.id, item))) }
+        abs.uniq.each { |x| out[:rows].concat(titled(x.name, battle_rows(species, own, x.id, item))) }
         ability = nil
       end
       out[:rows] << row(_INTL("One held item"), nil, _INTL("A Pokémon holds one item. {1} was used.", items[0].name), :checked) if items.length > 1
@@ -258,7 +267,7 @@ module KIF
       end
       moves.each { |m| out[:rows].concat(move_rows(m, species, mons, types, ability, item)) }
       if (ability || item) && moves.empty? && (abs.length < 2 || many_abilities?)
-        out[:rows].concat(battle_rows(species, worn, ability, item))
+        out[:rows].concat(battle_rows(species, own, ability, item))
       elsif abs.empty? && items.empty? && moves.empty?
         out[:rows].concat(chart_rows(species, worn, types)) unless types.empty?
       end
@@ -274,7 +283,7 @@ module KIF
       return guarded("a battle answer") do
         list = Battle.facts(species, types, ability, item).map { |f| fact_row(f) }
         # alone, its description is on the page already
-        list << row(_INTL("In battle"), nil, _INTL("No change to damage, Speed or status."), :measured) if list.empty? && (species || !(types || []).empty?)
+        list << row(_INTL("Plain hits"), nil, _INTL("The same with and without it."), :measured) if list.empty? && (species || !(types || []).empty?)
         list
       end
     end
@@ -296,15 +305,15 @@ module KIF
       end
       if ability || item
         rows.concat(guarded("a move's answer") do
-          list = Battle.move_facts(species, types.map(&:id).first(2), ability, item, m.id).map { |f| fact_row(f) }
-          list << row(_INTL("In battle"), nil, _INTL("{1} does the same with and without it.", m.name), :measured) if list.empty?
+          list = Battle.move_facts(species, species ? [] : types.map(&:id).first(2), ability, item, m.id).map { |f| fact_row(f) }
+          list << row(m.name, nil, _INTL("Its damage is the same with and without it."), :measured) if list.empty? && data.category != 2
           list
         end)
       elsif data.category != 2
         target = types.map(&:id).first(2)
         if !target.empty? || species
           rows.concat(guarded("a matchup") do
-            n = Battle.matchup(data.type, species, target)
+            n = Battle.matchup(data.type, species, target, m.id)
             who = types.empty? ? mons.map(&:name).first(2).join("/") : types.map(&:name).first(2).join("/")
             [row(_INTL("Against {1}", who), Battle.times(n), _INTL("{1} type. Abilities and items not counted.", GameData::Type.get(data.type).name), :measured)]
           end)

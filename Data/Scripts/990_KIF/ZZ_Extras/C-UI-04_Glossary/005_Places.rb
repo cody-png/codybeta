@@ -89,13 +89,26 @@ module KIF
       return Settings::DEFAULT_STARTERS
     end
 
+    def kind_random?(kind)
+      case kind
+      when "battle", "lilypad" then statics_random?
+      when "trade" then rand_on? && KIF::Rand.pokemon_parts_on? && KIF::Rand.get(:trades) > 0
+      when "egg" then false
+      else gifts_random?
+      end
+    end
+
     def given_rows(sp)
       rows = []
       rows << row(_INTL("Oak's Lab"), nil, _INTL("One of the first three to pick from."), :data) if starters.include?(sp)
       GIVES.each do |kind, label|
-        random = %w[battle lilypad].include?(kind) ? statics_random? : gifts_random?
-        next if random
-        places[:by][[kind, sp.to_s]].each do |map, extra, _b|
+        list = places[:by][[kind, sp.to_s]]
+        next if list.empty?
+        if kind_random?(kind)
+          rows << row(_INTL(label), nil, _INTL("Randomized in this save."), :data)
+          next
+        end
+        list.each do |map, extra, _b|
           text = _INTL(label)
           text += ", " + _INTL("Lv {1}", extra) if kind != "fossil" && !extra.empty?
           text += ": " + GameData::Item.get(extra.to_sym).name if kind == "fossil" && GameData::Item.exists?(extra.to_sym)
@@ -105,10 +118,19 @@ module KIF
       return rows.uniq
     end
 
-    def item_random?(item, kind)
-      return false unless $game_switches && $game_switches[SWITCH_RANDOM_ITEMS_GENERAL]
-      return KIF::Rand.item_part_on?(item, kind.to_sym) ? true : false if rand_on? && kind != "shop"
-      return $game_switches[{ "found" => SWITCH_RANDOM_FOUND_ITEMS, "given" => SWITCH_RANDOM_GIVEN_ITEMS, "shop" => SWITCH_RANDOM_SHOP_ITEMS }[kind]] ? true : false
+    # Would the randomizer give something else there? (007_RandItems)
+    def item_random?(item, kind, map = nil)
+      on = proc { |sw| $game_switches && $game_switches[sw] }
+      return false unless on[SWITCH_RANDOM_ITEMS_GENERAL]
+      return false if kind != "shop" && map && Settings::PINKAN_ISLAND_MAPS.include?(map)
+      if rand_on?
+        return false unless KIF::Rand.item_randomizable?(item)
+        return KIF::Rand.item_part_on?(item, kind.to_sym) ? true : false unless kind == "shop"
+        return false if item.is_machine? || (KIF::Rand.dget(:shop_basics) == 1 && KIF::Rand.shop_basic?(item))
+      else
+        return false unless itemCanBeRandomized(item)
+      end
+      return on[{ "found" => SWITCH_RANDOM_FOUND_ITEMS, "given" => SWITCH_RANDOM_GIVEN_ITEMS, "shop" => SWITCH_RANDOM_SHOP_ITEMS }[kind]] ? true : false
     end
 
     def item_rows(id)
@@ -126,11 +148,9 @@ module KIF
       SPOTS.each do |kind, label|
         list = places[:by][[kind, id.to_s]].partition { |map, *_r| map == POKE_MARTS }.flatten(1)
         next if list.empty?
-        if item_random?(item, kind)
-          rows << row(_INTL(label), nil, _INTL("Randomized in this save."), :data)
-        else
-          list.each { |map, price, badges| rows << row(place(map), price_text(price), sold_text(label, badges), :data) }
-        end
+        random, list = list.partition { |map, *_r| item_random?(item, kind, map) }
+        rows << row(_INTL(label), nil, _INTL("Randomized in this save."), :data) unless random.empty?
+        list.each { |map, price, badges| rows << row(place(map), price_text(price), sold_text(label, badges), :data) }
       end
       MARTS.each { |city, name| rows << row(_INTL(name), nil, _INTL("Sold in its Poké Mart."), :data) if get_mart_exclusive_items(city).include?(id) } unless item_random?(item, "shop")
       return rows.uniq + holder_rows(id)
@@ -149,7 +169,6 @@ module KIF
 
     # wild Pokémon that can hold it (50 / 5 / 1 in 100, as the game rolls it)
     def holder_rows(id)
-      return [row(_INTL("Held by wild Pokémon"), nil, _INTL("Randomized in this save."), :data)] if $game_switches && $game_switches[SWITCH_RANDOM_HELD_ITEMS]
       out = []
       entries(:pokemon).each do |e|
         sp = GameData::Species.get(e.id)

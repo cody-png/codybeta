@@ -3,7 +3,8 @@
 # maps; :at is [map, event, what that event's script has], and kit test 471
 # fails when an update moves or changes one.
 #   :price / :needs are read while the game runs: a price from the Kuray Shop,
-#   a KIF module (or a block) that has to be on.
+#   a KIF module (or a block) that has to be on. :item (or what :at sells or
+#   gives) can be randomized: the row says so instead.
 #===============================================================================
 module KIF
   module Glossary
@@ -52,7 +53,7 @@ module KIF
         { :head => "Azalea Town", :text => "Pokémon Center. Each badge allows more trades.", :at => [339, 6, "pbWonderTrade(1"] },
         { :head => "Trade Center", :text => "Through a door in most Pokémon Centers. Online, uses tickets.", :at => [129, 9, "OnlineWondertrade"] }] },
       { :id => :fusing, :name => "Fusing and unfusing", :words => ["fuse", "fusing", "unfuse", "unfusing", "splicers", "swap head and body"], :rows => [
-        { :head => "DNA Splicers", :text => "Sold in Poké Marts. Use from the Bag, or Fuse in the PC." },
+        { :head => "DNA Splicers", :text => "Sold in Poké Marts. Use from the Bag, or Fuse in the PC.", :item => [:DNASPLICERS, "shop"] },
         { :head => "Unfuse", :text => "Party or PC: pick the fusion, then Unfuse." },
         { :head => "DNA Reverser", :text => "Swaps head and body. Silph Co. sells it after Giovanni leaves.", :at => [121, 16, "setPrice(:DNAREVERSER"] }] },
       { :id => :expshare, :name => "Sharing EXP", :words => ["share exp", "exp all", "expall", "sharing exp"], :rows => [
@@ -65,6 +66,13 @@ module KIF
         { :head => "Battle Info", :text => "In battle, press {ACTION}: stats, effects and a log of the battle." },
         { :head => "Move Effectiveness", :setting => "Move Effectiveness" }] }
     ].freeze
+
+    # [item, how it's had] of a row, or nil
+    def self.service_item(r)
+      return r[:item] if r[:item]
+      return nil unless r[:at] && r[:at][2] =~ /(ItemBall|ReceiveItem|PokemonMart|setPrice)\(\[?(?::|PBItems::)(\w+)/
+      return [$2.to_sym, { "ItemBall" => "found", "ReceiveItem" => "given" }[$1] || "shop"]
+    end
 
     def self.service(id)
       return SERVICES.find { |s| s[:id] == id }

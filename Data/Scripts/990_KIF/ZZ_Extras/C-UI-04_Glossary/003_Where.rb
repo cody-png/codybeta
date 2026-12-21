@@ -30,12 +30,9 @@ module KIF
     # The table the game would use on that map (PokemonEncounters#setup)
     def table(map)
       plain = $game_switches[SWITCH_MODERN_MODE] ? GameData::EncounterModern : GameData::Encounter
-      mode = $PokemonEncounters.getEncounterMode
-      if mode == GameData::EncounterRandom && Settings::PINKAN_ISLAND_MAPS.include?(map)
-        mode = plain
-      elsif mode != GameData::EncounterRandom
-        mode = plain
-      end
+      # as getEncounterMode, but for that map and not for where the player is
+      area = wild_random? && $game_switches[SWITCH_RANDOM_WILD_AREA] && !Settings::PINKAN_ISLAND_MAPS.include?(map)
+      mode = area ? GameData::EncounterRandom : plain
       version = $PokemonGlobal.encounter_version
       return mode.get(map, version) || GameData::Encounter.get(map, version)
     end

@@ -163,7 +163,7 @@ module KIF
 
         def both(cond)
           set(cond)
-          wear([], @ability.empty? ? nil : @item)
+          wear([], nil)
           without = yield
           wear(@ability, @item)
           return [without, yield]
@@ -320,7 +320,12 @@ module KIF
           end
           next if move.statusMove?
           { :deal => [bench.holder, bench.foe], :take => [bench.foe, bench.holder] }.each do |side, (user, target)|
-            a, b = bench.both(cond) { { [side, nil, :move] => bench.hit(move, user, target) } }
+            # some moves need a real turn to have a power (Beat Up, Present)
+            a, b = begin
+              bench.both(cond) { { [side, nil, :move] => bench.hit(move, user, target) } }
+            rescue StandardError
+              next
+            end
             v = ratios(a, b).values[0]
             base[side] ||= v
             next if cid == :none ? same?(v) : v == base[side]
@@ -333,13 +338,14 @@ module KIF
       end
 
       # How a type (or a move) does against types: the game's own check
-      def matchup(type, species, types)
+      # a move by id brings its own rules (Freeze-Dry, Flying Press)
+      def matchup(type, species, types, id = nil)
         bench = Bench.new(species, types, nil, nil)
         bench.set({})
         if species
           bench.wear([], nil)
         end
-        move = bench.plain_move(:special)
+        move = id ? PokeBattle_Move.from_pokemon_move(bench.battle, Pokemon::Move.new(id)) : bench.plain_move(:special)
         move.instance_variable_set(:@type, type)
         return move.pbCalcTypeMod(type, bench.foe, bench.holder) / Effectiveness::NORMAL_EFFECTIVE.to_f
       end

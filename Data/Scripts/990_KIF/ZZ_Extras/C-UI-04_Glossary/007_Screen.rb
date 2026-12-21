@@ -186,9 +186,18 @@ module KIF
       end
 
       # A randomized save: say so once before a page gives a place away
+      # Messages and other screens are drawn at 99999, under this one: it steps
+      # aside for them
+      def aside
+        @vp.visible = false if @vp
+        return yield
+      ensure
+        @vp.visible = true if @vp
+      end
+
       def spoils?(picks)
         return false if @told || !G.wild_random? || picks.none? { |e| e.kind == :pokemon }
-        ok = pbConfirmMessage(_INTL("This save is randomized. Show where wild Pokémon are?"))
+        ok = aside { pbConfirmMessage(_INTL("This save is randomized. Show where wild Pokémon are?")) }
         @told = true if ok
         draw
         return !ok
@@ -271,7 +280,7 @@ module KIF
       def letter_board
         stop_typing
         text = ""
-        pbFadeOutIn { text = PokemonEntry.new(PokemonEntryScene2.new).pbStartScreen(_INTL("Look up what?"), 0, 20, @typed[0, 20], 0) }
+        pbFadeOutIn { aside { text = PokemonEntry.new(PokemonEntryScene2.new).pbStartScreen(_INTL("Look up what?"), 0, 20, @typed[0, 20], 0) } }
         text.to_s.strip.empty? ? @found = nil : type(text)
         draw
       end
@@ -311,7 +320,7 @@ module KIF
         return pbPlayBuzzerSE if !r || !r.link || r.link.empty?
         return open_page(r.link) unless r.link[0] == :open
         pbPlayDecisionSE
-        pbFadeOutIn { KifSettingsScreen.new(false, r.link[1]).main }
+        pbFadeOutIn { aside { KifSettingsScreen.new(false, r.link[1]).main } }
         G.open_book   # a changed setting can change an answer
         draw
       end

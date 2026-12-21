@@ -199,11 +199,25 @@ module KIF
         end
       end
       legal!(p)
+      keep_sprite(p, h["sp"]) if defined?(KIF::NetSprite)
       return nil if defined?(KIF::Nuzlocke) && KIF::Nuzlocke.on? && !p.egg? && p.hp <= 0   # a dead Pokémon can't come back by trade (NSL-04)
       return p
     rescue StandardError => e
       log("an offer didn't fit (#{e.class}: #{e.message})")
       return nil
+    end
+
+    # Keep only a matching local sprite, never a downloaded preview or a remote path.
+    def self.keep_sprite(p, value)
+      return if p.egg?
+      k = KIF::NetSprite.read_key(value) or return
+      return unless KIF::NetSprite.own_hash(k.first(4)) == k[4]
+      ps = KIF::NetSprite.sprite_of(k)
+      return unless ps.species == p.species || (defined?(KIF::LineSprites) && KIF::LineSprites.others(p).include?(ps.species))
+      p.pif_sprite = ps
+      p.kif_ls_pick = true if p.respond_to?(:kif_ls_pick=)   # per-mon even with Random Sprites off
+    rescue *KIF::UnreadableSprites::ERRORS => e
+      log("trade sprite unavailable: #{e.message}")
     end
 
     # what the wire can't vouch for: an ability, held item, moves, EVs and gender this
@@ -292,7 +306,7 @@ module KIF
       p.obtain_method = 2   # traded, as pbStartTrade marks it
       tag = KIF::Net::Crypto.hex(KIF::Net::Crypto.random(8))
       p.instance_variable_set(:@kif_trade_tag, tag)   # how undo finds it again (nothing the partner sent)
-      KIF::NetSprite.forget(p) if defined?(KIF::NetSprite)   # the partner's picture isn't kept
+      KIF::NetSprite.forget(p) if defined?(KIF::NetSprite)   # discard the network preview
       dex = $Trainer.pokedex
       seen = [p.species, dex.seen?(p.species) ? true : false, dex.owned?(p.species) ? true : false]
       dex.register(p)

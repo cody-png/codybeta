@@ -1,4 +1,4 @@
-KIF-MANIFEST 1 version=2.0.34 channel=stable files=30486
+KIF-MANIFEST 1 version=2.0.35 channel=stable files=30488
 c65b0fb10ff84054f38fbc53d9f6ed79eac2c1aa 23305 Archipelago/KIF.yaml
 5ec9399a060ad7f71049adcf49b722c9aaa999bb 560815 Archipelago/kif.apworld
 9535e6ead24be7e2c9c1c4e7d9e62b77c0da28df 1973679 Audio/BGM/Azalea Town.ogg
@@ -3393,7 +3393,7 @@ cc9ae33b53b8440a7ab35c0938c49f44ee37dce3 8583 Audio/SE/steps/water.ogg
 0fcdfa35350ee75066a25ba7163cc0301ee19dd8 16136 Audio/SE/superdamage.ogg
 307ee775d5ee6b3d0cb4ae49c4eda53e1d9c3acc 8080 Audio/SE/throw.ogg
 92e5337776335e4c00586e64a627788e66fb307b 13493 Audio/SE/whistle.ogg
-aa0b17093cac621e289bda44ef2c40cc9bf7a9d3 99020 CHANGELOG.md
+5ff283e3db7bcd82f65ef551706e85d53759a5e2 99709 CHANGELOG.md
 9606b12d18943bc45f98c2d7956b444633ef102b 10669 Credits.txt
 7967a5432e745ce89c252788128efc799d8cd787 1574 Data/Actors.rxdata
 0f021a510dd577e0a88c1c82556e4ad9feab047e 32276 Data/Animations.rxdata
@@ -3406,14 +3406,14 @@ dee6de55a269bc79900f41c5c7c5de66081cf7a3 240857 Data/EditorScripts.rxdata
 3e62ba6d258bc19fc16370f283c930709a15ef2b 428 Data/Items.rxdata
 479370cdf12816c763eb44a39470ad6bf8dfe0a4 43929 Data/KIF/MODDING.md
 ef274be56fa0a395d41f9d20c4627b84d49f9e46 4878 Data/KIF/MysteryGift_KIF.txt
-7500f449cef7bacc8cd0232395dce4f2bee673c8 96091 Data/KIF/changelog.txt
+6c428cbac3691b4dfe05105f39d95c399c4ffe37 96731 Data/KIF/changelog.txt
 413b744ee0239402b70786e0cf48cf902aa2fcaa 613525 Data/KIF/entrances.dat
 783e450ff7a98e577f3199267c443b992124b7cf 455844 Data/KIF/legacy_custom_sprites.dat
 ccdde561e5fc62b0b3ebd760916e6e29eb9c07f9 21721 Data/KIF/trainers_challenge.dat
 51ae8dc079aba6cb133e937aa8f37d8e131ec3b0 89121 Data/KIF/trainers_ext_classic.dat
 3a34ecaa72fdc1ac0a01632fd37e1e90137c8fa4 208629 Data/KIF/trainers_ext_expert.dat
 db4fedf795b60a9496c76d17deba35acaa8f6f17 124215 Data/KIF/trainers_ext_remix.dat
-5c99f487e1b816152e57db90001463dd450699ec 20054 Data/KIF/update_notes.txt
+086e5c56608d6ef4b373a440fbd887e9d6b8ac2b 20252 Data/KIF/update_notes.txt
 9a527fb1c545d642d4a709d95452fbabcc853867 78297 Data/Map001.rxdata
 775d19da5c3949f878e650e7bbd242a6a300dfe4 5213 Data/Map002.rxdata
 c3b515ce84529786f64ff576c20ffc7be05d739d 17634 Data/Map003.rxdata
@@ -4872,7 +4872,7 @@ fd70f6e8b7dc381c41b8862e0cbaf17f6f5e046c 24308 Data/Scripts/990_KIF/000_Core/017
 e02a540f985dd7f03e68a52c9e4527726e3cd5c1 4801 Data/Scripts/990_KIF/000_Core/019_KIF_AbilityText.rb
 f21cb868f5ab287bb1bd39eea0c90e51ee56f15f 5067 Data/Scripts/990_KIF/000_CrashLog.rb
 08d1a85457b2de28c02225d981e68d513e339585 5883 Data/Scripts/990_KIF/000_Paths.rb
-230ed66cc0bc2991786d164067a474580bcc036d 1641 Data/Scripts/990_KIF/000_README.rb
+f6f82a0c27dd9439b5d7512968022e1d997fdb9e 1641 Data/Scripts/990_KIF/000_README.rb
 d00182ed882a1c5dd20537ac010a065b2f09a9ca 5328 Data/Scripts/990_KIF/F-BATTLE-01_BattleFormat/BattleFormat.rb
 0d98c2eefb4553d71c6f79ae75fa0322d53a95c7 5359 Data/Scripts/990_KIF/F-BATTLE-02_AutoBattle/AutoBattle.rb
 20746c28ac5125f920561939f885d1f5e10b23ee 13689 Data/Scripts/990_KIF/F-BATTLE-02_AutoBattle/AutoBattleChoices.rb
@@ -4895,7 +4895,7 @@ c4f51a58fe6d85affe7570d79771cbdc6f8031aa 25597 Data/Scripts/990_KIF/F-BATTLE-05_
 c7d46b66194e7abdbf67d5ca018cb0dcab555218 19499 Data/Scripts/990_KIF/F-BATTLE-06_Mechanics/Mechanics.rb
 f1291bbe7601f1043d6697fe64560e4aadc486e1 7903 Data/Scripts/990_KIF/F-BATTLE-06_Mechanics/PreStatus.rb
 a00328f46d08eefbd7050ba4ffe889ae2d97a366 23742 Data/Scripts/990_KIF/F-BATTLE-07_BattleUI/BattleUI.rb
-08ae643c41fb7c44abfe04317a6b5dbf27d8232b 15096 Data/Scripts/990_KIF/F-BATTLE-08_LevelCaps/LevelCaps.rb
+ccd8305246d793134e01c7ddfc593edc6c962e20 16262 Data/Scripts/990_KIF/F-BATTLE-08_LevelCaps/LevelCaps.rb
 86efff16fa85391a63ebfbacc648aed2c639c00a 10919 Data/Scripts/990_KIF/F-BATTLE-09_ExpEvIvModes/EVAllocation.rb
 c3a169c9b64c9537ee69222c8e51beb7b6a72691 15086 Data/Scripts/990_KIF/F-BATTLE-09_ExpEvIvModes/ExpEvIvModes.rb
 e7fea7e5c217bd78509e0d73c665e4dbd89b3e21 7176 Data/Scripts/990_KIF/F-BATTLE-10_RocketMode/RocketMode.rb
@@ -4943,7 +4943,7 @@ a99e2269732255a4ae1009d986f786fcb6061b79 1311 Data/Scripts/990_KIF/F-FUSION-01_F
 ccbe1cf247bd0aebca0722331f45b98e7020c41f 14623 Data/Scripts/990_KIF/F-FUSION-04_FusionBuilder/001_Typing.rb
 cfeda5fb9a046afcba460c4ee762cecf632d974d 23308 Data/Scripts/990_KIF/F-FUSION-04_FusionBuilder/002_TypesScreen.rb
 b55e0ec4d97ffb5d52a347b22fafcfe6a7f8e1de 5244 Data/Scripts/990_KIF/F-FUSION-04_FusionBuilder/003_Repick.rb
-f9c7e3c1390cbb245c2a6e687ec2d2cdee8cecd6 8722 Data/Scripts/990_KIF/F-ITEM-01_KurayShop/KurayShop.rb
+cae2e716e7aa78f36dae134b4e3ce6c39ab00874 8823 Data/Scripts/990_KIF/F-ITEM-01_KurayShop/KurayShop.rb
 d5248cec78da280523de9759502837e146c27fff 20895 Data/Scripts/990_KIF/F-ITEM-02_KurayEggs/KurayEggs.rb
 d4e554189600d48561c660fa4a4959ecb6a8dcd9 19401 Data/Scripts/990_KIF/F-ITEM-04_PokeRadarPlus/PokeRadarPlus.rb
 cb0101b1c944293a435c1d94e49bba8c306d8f9d 95614 Data/Scripts/990_KIF/F-NET-01_Multiplayer/Net.rb
@@ -4965,6 +4965,7 @@ a96036c6c23f3080d23c3ff7712230afb1b8244c 21561 Data/Scripts/990_KIF/F-PC-03_Self
 02b370ad0c416d0dbe35451745366b3cbe8f22e1 6046 Data/Scripts/990_KIF/F-POKE-01_EvolutionLock/EvolutionLock.rb
 d6cd16cba63b52f42a6ba5124ef7f2f5bbb60437 2888 Data/Scripts/990_KIF/F-POKE-02_ItemEffects/AbilityCapsules.rb
 dbd6507dbfca5f87983f16aacfc4a06f42699877 10577 Data/Scripts/990_KIF/F-POKE-02_ItemEffects/ItemEffects.rb
+d25e6d27e4c13e6a82aa1a786c34756b403dbc15 3295 Data/Scripts/990_KIF/F-POKE-02_ItemEffects/Mint.rb
 6c9092a9553b76ac37df3bfecec942772e25f226 9945 Data/Scripts/990_KIF/F-POKE-03_Gender/Gender.rb
 956f237afff4acb65dcbeed40ad7f81dea0a767b 6712 Data/Scripts/990_KIF/F-POKE-04_MoveLearning/001_EventMoves.rb
 b6f0e4acff1caa108e8f1a740fc19e0d264b9e0e 10284 Data/Scripts/990_KIF/F-POKE-04_MoveLearning/002_MoveLearning.rb
@@ -5126,7 +5127,7 @@ b08878500ea8258defac7118077f3691308b1a7f 11898 Data/Scripts/990_KIF/ZZ_Extras/C-
 1a704d48e51353a1b4b763c2b4e6b3a850e8c174 32162 Data/System.rxdata
 57538e4e549df4eb8e9369a6883fece2ecff805c 410124 Data/Tilesets.rxdata
 94c39352b0edb225fa90de0ca64fe19c8a5fdae3 345 Data/Troops.rxdata
-59ef4a7aa83773dc955cc173e558241f5604ed4c 6 Data/VERSION
+2e81db44aa22f77025e956c499fe6c2a67b94c73 6 Data/VERSION
 d9bd3526099d335d192e97c503f107f02c8aa2ea 245 Data/Weapons.rxdata
 88cb261de46afa991fb60f0251319dcc0a4b73f5 21823 Data/abilities.dat
 6db551d2203ffcddbf4b6d82646a77b13e790887 11962 Data/berry_data.dat
@@ -25070,6 +25071,7 @@ d93d0abc402f26b1ac45706bea8d67b5e8b56a32 273 Graphics/Items/MENTALHERB.png
 5e2f6c7e7275a55ee220b7448f763f0d8a1bbc13 265 Graphics/Items/METRONOME.png
 e3fd11b004a9a3178ee877a1aa42d46bac37b57d 239 Graphics/Items/MICLEBERRY.png
 b2c120b8725508099e6e6daf26faee7b6044f7d5 255 Graphics/Items/MINDPLATE.png
+6ed79b7f0ac6fd4e8ad35744da069b8e10277a26 411 Graphics/Items/MINT.png
 e56bad6bbb094969c12e8b90da4fda4489c81cdd 251 Graphics/Items/MIRACLESEED.png
 9b4b095dc4fc8582f43ff2f500af723cb2c76937 319 Graphics/Items/MISTSTONE.png
 11769123716df802f0b0e350522d5aeb3ad42ae4 334 Graphics/Items/MISTYSEED.png
@@ -30470,7 +30472,7 @@ aba7cfa427c49a4bb29b898d01f94f815b629bdc 195 Graphics/Windowskins/speech ug 2.pn
 d804991340baa70336fa4b62b9b1f156e468efdc 519 Import Sprites/READ ME - zip and rar files are deleted after importing.txt
 7ae541befe16783c989609bd57720ff448a9ef42 19278336 InfiniteFusion.exe
 efc611ae60983418b89b9ccc27bf03ed6db28ce0 868 KIF Savefiles.lnk
-06a0a0fb067fe9dfe00f88924f88c3bb87294d45 92808 KIF_Features.md
+bb78e269dab6b97347e45a80a2923b8e6f24d9a2 92998 KIF_Features.md
 6bf8face4e015a59ad63cb06d153511b91a74f6c 161 Logs/READ ME.txt
 86a9b16bde5f8b1254d767166e5d23128d82fe12 868 Old Savefile location.lnk
 9ce9ed45ecb22ebec33b04dd79239f448d5152b6 868 PIF Savefiles.lnk

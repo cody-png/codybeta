@@ -12,15 +12,16 @@
 #   006_Pages    what a page says; no drawing
 #   007_Screen   the look
 #   008_NotHere  Pokémon and items this game doesn't have
+#   009_Trainers teams of Gym Leaders, the Elite Four, the rival and bosses
 #
 # Rules: names are matched, sentences are not parsed.
 #===============================================================================
 module KIF
   module Glossary
     Entry = Struct.new(:kind, :id, :name)
-    KINDS = [:services, :pokemon, :abilities, :moves, :items, :types, :settings].freeze
+    KINDS = [:services, :pokemon, :abilities, :moves, :items, :types, :settings, :trainers].freeze
     KIND_NAMES = { :services => "Help", :pokemon => "Pokémon", :abilities => "Abilities", :moves => "Moves",
-                   :items => "Items", :types => "Types", :settings => "Settings" }.freeze
+                   :items => "Items", :types => "Types", :settings => "Settings", :trainers => "Trainers" }.freeze
     # one of two same-named entries is meant when the text has its word
     KIND_WORDS = { "ability" => :abilities, "abilities" => :abilities, "move" => :moves, "moves" => :moves, "tm" => :moves,
                    "item" => :items, "items" => :items, "type" => :types, "types" => :types, "typing" => :types,
@@ -57,7 +58,7 @@ module KIF
     # again (mods, randomizer), or the language, a mod's page or setting or a hidden setting changed
     def index
       hidden = KIF::SettingsScreen::HIDE_IF.keys.select { |n| KIF::SettingsScreen.hidden_row?(n) }
-      token = [KIF::Perf.token, $PokemonSystem && $PokemonSystem.language, hidden, helps.length, mod_settings? && KIF::ModSettings.registry.length]
+      token = [KIF::Perf.token, $PokemonSystem && $PokemonSystem.language, hidden, helps.length, mod_settings? && KIF::ModSettings.registry.length, rival_name]
       return @index if @index && @index[:token] == token
       mods = mod_texts
       lists = {
@@ -66,7 +67,7 @@ module KIF
         :abilities => collect(GameData::Ability, :abilities), :moves => collect(GameData::Move, :moves),
         :items => collect(GameData::Item, :items),
         :types => type_ids.map { |t| Entry.new(:types, t, GameData::Type.get(t).name) },
-        :settings => settings_list(hidden, mods)
+        :settings => settings_list(hidden, mods), :trainers => trainers_list
       }
       keys = {}
       add = proc { |name, e| (keys[squash(name)] ||= []) << e }
@@ -79,6 +80,7 @@ module KIF
       help_words = lists[:services].zip(helps).map { |e, h| [e, h[:words].map { |w| squash(w) }] }
       # KIF's own pages come before a name, a mod's after it
       help_words.each { |e, ws| ws.each { |w| keys[w] = SERVICES.any? { |s| s[:id] == e.id } ? [e] | keys[w].to_a : keys[w].to_a | [e] } }
+      add_trainer_words(keys, lists[:trainers])
       # a setting Options hides now ("Dupes clause" with Nuzlocke Off) is still on its help page
       lists[:services].zip(helps) { |e, h| h[:rows].each { |x| add.call(x[:setting], e) if hidden.include?(x[:setting]) && !keys[squash(x[:setting])] } }
       SETTING_WORDS.each { |n, list| (e = lists[:settings].find { |x| x.id[1] == n }) && list.each { |w| add.call(w, e) } }
@@ -90,7 +92,7 @@ module KIF
       keys.delete("")
       names = KINDS.flat_map { |k| lists[k].map { |e| [e, squash(e.name), plain(e.name).split(" ")] } }
       words = {}
-      (names.flat_map { |n| n[2] } + (helps.flat_map { |s| s[:words] } + SETTING_WORDS.values.flatten).flat_map { |t| plain(t).split(" ") }).each { |w| words[w] = true }
+      (names.flat_map { |n| n[2] } + (helps.flat_map { |s| s[:words] } + SETTING_WORDS.values.flatten + TRAINER_GROUPS.map(&:first) + TRAINERS.flat_map { |t| t[:words] }).flat_map { |t| plain(t).split(" ") }).each { |w| words[w] = true }
       return @index = {
         :token => token, :entries => lists, :keys => keys, :words => words, :names => names, :help_words => help_words,
         :gone => gone.map { |e| [e, squash(e.name)] }, :numbers => species.zip(lists[:pokemon]).map { |s, e| [s.id_number, e] }.to_h,
@@ -266,8 +268,8 @@ module KIF
       return [] if typed.empty?
       idx = index
       picks, left = names_in(text)
-      # a help page has nothing to add up with a name: "evolve haunter" is Haunter
-      real = picks.reject { |e| e.kind == :services }
+      # a help page or a trainer has nothing to add up with a name: "evolve haunter" is Haunter
+      real = picks.reject { |e| [:services, :trainers].include?(e.kind) }
       joint = real.empty? ? picks.first(1) : real
       starts, rest = idx[:names].partition { |_e, s, _w| s.start_with?(typed) }.map { |l| l.map { |e, s, _w| [e, s] } }
       starts = starts.sort_by.with_index { |(_e, s), i| [s.length, i] } if typed.length > 2

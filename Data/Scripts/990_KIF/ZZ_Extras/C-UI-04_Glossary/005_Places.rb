@@ -100,19 +100,19 @@ module KIF
 
     def given_rows(sp)
       rows = []
-      rows << row(_INTL("Oak's Lab"), nil, _INTL("One of the first three to pick from."), :data) if starters.include?(sp)
+      rows << row(_INTL("Oak's Lab"), nil, _INTL("One of the first three to pick from.")) if starters.include?(sp)
       GIVES.each do |kind, label|
         list = places[:by][[kind, sp.to_s]]
         next if list.empty?
         if kind_random?(kind)
-          rows << row(_INTL(label), nil, _INTL("Randomized in this save."), :data)
+          rows << row(_INTL(label), nil, _INTL("Randomized in this save."))
           next
         end
         list.each do |map, extra, _b|
           text = _INTL(label)
           text += ", " + _INTL("Lv {1}", extra) if kind != "fossil" && !extra.empty?
           text += ": " + GameData::Item.get(extra.to_sym).name if kind == "fossil" && GameData::Item.exists?(extra.to_sym)
-          rows << row(place(map), nil, text, :data)
+          rows << row(place(map), nil, text)
         end
       end
       return rows.uniq
@@ -138,23 +138,23 @@ module KIF
       rows = []
       if KIF::Modules.active?("F-ITEM-01_KurayShop") && KIF::KurayShop.prepare.include?(id)
         price = KIF::KurayShop.prices[id]
-        rows << row(_INTL("Kuray Shop"), "$" + money(price ? price[0] : item.price), _INTL("In the pause menu."), :data)
+        rows << row(_INTL("Kuray Shop"), "$" + money(price ? price[0] : item.price), _INTL("In the pause menu."))
       end
       n = KIF::Modules.active?("F-ITEM-02_KurayEggs") ? KIF::KurayEggs.definitions.index { |x| x[0] == id } : nil
       if n && n <= 32   # the Hoenn one isn't sold
         text = n == 31 ? _INTL("In the pause menu, after the Elite Four.") : n > 23 && n < 31 ? _INTL("In the pause menu, once you have {1} badges.", n - 22) : n == 23 ? _INTL("In the pause menu, once you have a badge.") : _INTL("In the pause menu.")
-        rows << row(_INTL("Kuray Shop"), "$" + money(item.price), text, :data)
+        rows << row(_INTL("Kuray Shop"), "$" + money(item.price), text)
       end
       SPOTS.each do |kind, label|
         list = places[:by][[kind, id.to_s]].partition { |map, *_r| map == POKE_MARTS }.flatten(1)
         next if list.empty?
         random, list = list.partition { |map, *_r| item_random?(item, kind, map) }
-        rows << row(_INTL(label), nil, _INTL("Randomized in this save."), :data) unless random.empty?
-        list.each { |map, price, badges| rows << row(place(map), price_text(price), sold_text(label, badges), :data) }
+        rows << row(_INTL(label), nil, _INTL("Randomized in this save.")) unless random.empty?
+        list.each { |map, price, badges| rows << row(place(map), price_text(price), sold_text(label, badges)) }
       end
       reward = QUEST_REWARDS.find { |q| q.item == id }
-      rows << row(_INTL("Hotel quest reward"), nil, item_random?(item, "given") ? _INTL("Randomized in this save.") : (reward.nb_quests == 1 ? _INTL("After 1 quest. Ask in a hotel.") : _INTL("After {1} quests. Ask in a hotel.", reward.nb_quests)), :data) if reward
-      MARTS.each { |city, name| rows << row(_INTL(name), nil, _INTL("Sold in its Poké Mart."), :data) if get_mart_exclusive_items(city).include?(id) } unless item_random?(item, "shop")
+      rows << row(_INTL("Hotel quest reward"), nil, item_random?(item, "given") ? _INTL("Randomized in this save.") : (reward.nb_quests == 1 ? _INTL("After 1 quest. Ask in a hotel.") : _INTL("After {1} quests. Ask in a hotel.", reward.nb_quests))) if reward
+      MARTS.each { |city, name| rows << row(_INTL(name), nil, _INTL("Sold in its Poké Mart.")) if get_mart_exclusive_items(city).include?(id) } unless item_random?(item, "shop")
       return rows.uniq + (item.is_machine? ? [] : holder_rows(id))
     end
 
@@ -177,7 +177,7 @@ module KIF
         slots = [sp.wild_item_common, sp.wild_item_uncommon, sp.wild_item_rare]
         next unless slots.include?(id)
         pc = slots.uniq == [id] ? 100 : [50, 5, 1].each_with_index.sum { |n, i| slots[i] == id ? n : 0 }
-        out << [pc, row(e.name, "#{pc}%", _INTL("Wild ones can hold it."), :data, [e])]
+        out << [pc, row(e.name, "#{pc}%", _INTL("Wild ones can hold it."), [e])]
       end
       return out.sort_by.with_index { |(pc, _r), i| [-pc, i] }.map { |x| x[1] }
     end
@@ -187,7 +187,7 @@ module KIF
     end
 
     def tutor_rows(move)
-      return places[:by][["tutor", move.to_s]].map { |map, _x, _b| row(place(map), nil, _INTL("Move tutor"), :data) }.uniq
+      return places[:by][["tutor", move.to_s]].map { |map, _x, _b| row(place(map), nil, _INTL("Move tutor")) }.uniq
     end
   end
 end

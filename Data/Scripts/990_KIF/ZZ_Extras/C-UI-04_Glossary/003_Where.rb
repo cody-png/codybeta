@@ -127,17 +127,17 @@ module KIF
       sp = GameData::Species.get(sp).species
       rows = []
       if wild_rolled?
-        rows << row(_INTL("Wild Pokémon"), nil, _INTL("The randomizer rolls new ones as you play."), :data)
+        rows << row(_INTL("Wild Pokémon"), nil, _INTL("The randomizer rolls new ones as you play."))
       else
         # the same name twice is two parts of one place: the better one is listed
         by_place = (wild[sp] || []).sort_by { |s| [-s.chance, s.map] }.group_by { |s| [place(s.map), s.method, s.times] }
-        by_place.values.map(&:first).each { |s| rows << row(place(s.map), nil, spot_text(s), :data) }
+        by_place.values.map(&:first).each { |s| rows << row(place(s.map), nil, spot_text(s)) }
       end
       unless wild_random?
         Settings::POKE_RADAR_ENCOUNTERS.each do |map, pc, who, lo, hi|
-          rows << row(place(map), nil, _INTL("Poké Radar, {1}, {2}%", level_text(lo, hi || lo), pc), :data) if who == sp && open_map?(map)
+          rows << row(place(map), nil, _INTL("Poké Radar, {1}, {2}%", level_text(lo, hi || lo), pc)) if who == sp && open_map?(map)
         end
-        Settings::ROAMING_SPECIES.each { |who, lv, *_r| rows << row(_INTL("Roaming"), nil, _INTL("{1}. Moves between routes.", level_text(lv, lv)), :data) if who == sp }
+        Settings::ROAMING_SPECIES.each { |who, lv, *_r| rows << row(_INTL("Roaming"), nil, _INTL("{1}. Moves between routes.", level_text(lv, lv))) if who == sp }
       end
       return rows + given_rows(sp)
     end

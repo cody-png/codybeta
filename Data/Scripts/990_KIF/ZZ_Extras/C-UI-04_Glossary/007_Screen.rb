@@ -29,8 +29,6 @@ module KIF
       KIND_COLOR = { :services => Color.new(208, 104, 160), :pokemon => Color.new(232, 96, 88), :abilities => Color.new(150, 112, 210),
                      :moves => Color.new(232, 150, 48), :items => Color.new(80, 160, 96), :types => Color.new(60, 150, 200),
                      :settings => Color.new(120, 130, 146) }.freeze
-      SOURCE_COLOR = { :measured => UI::OWN, :data => UI::PILL, :checked => Color.new(64, 130, 160),
-                       :text => Color.new(150, 112, 60) }.freeze
 
       def initialize
         G.open_book
@@ -511,8 +509,7 @@ module KIF
 
       def draw_row(b, r, y, h, on)
         UI.rbox(b, X, y, R, y + h - 5, 6, on ? UI::SEL : UI::PANEL, on ? UI::SELB : nil)
-        right = R - 8
-        room = TEXT_W - UI.pill(b, right, y + 6, _INTL(G::SOURCES[r.source]), SOURCE_COLOR[r.source], true) - 8
+        room = TEXT_W
         x = TEXT_X
         if r.value
           color = r.good.nil? ? UI::TXT : (r.good ? UI::UP : UI::DOWN)

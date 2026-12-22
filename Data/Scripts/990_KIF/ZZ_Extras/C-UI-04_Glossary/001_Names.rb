@@ -12,7 +12,7 @@
 #   006_Pages    what a page says; no drawing
 #   007_Screen   the look
 #
-# Rules: names are matched, sentences are not parsed. Every line has a source.
+# Rules: names are matched, sentences are not parsed.
 #===============================================================================
 module KIF
   module Glossary

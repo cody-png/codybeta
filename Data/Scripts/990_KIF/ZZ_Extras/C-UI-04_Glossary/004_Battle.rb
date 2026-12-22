@@ -58,12 +58,16 @@ module KIF
 
       # One battle; holder: species and/or types, ability and item
       class Bench
-        attr_reader :battle, :holder, :foe, :nobody
+        attr_reader :battle, :holder, :foe, :nobody, :free
+        attr_accessor :flat   # users whose move counts as a fixed power
 
         def initialize(species, types, ability, item)
           type = GameData::TrainerType.exists?(:YOUNGSTER) ? :YOUNGSTER : GameData::TrainerType.keys.first
           mon = Pokemon.new(species || :PORYGON, 50)
           other = Pokemon.new(:PORYGON, 50)
+          mon.nature = :HARDY
+          mon.iv.each_key { |k| mon.iv[k] = 31 }   # the same numbers each time
+          mon.calc_stats
           @battle = PokeBattle_Battle.new(Scene.new, [mon], [other], [NPCTrainer.new("A", type)], [NPCTrainer.new("B", type)])
           @battle.internalBattle = false   # no badge boosts
           @battle.define_singleton_method(:pbRandom) { |x| x - 1 }
@@ -78,7 +82,10 @@ module KIF
           @ability, @item = Array(ability), item
           @maxhp = @holder.totalhp
           bench = self
-          @nobody = species.nil? && (types.nil? || types.empty?)
+          @free = species.nil?
+          @nobody = @free && (types.nil? || types.empty?)
+          @flat = []
+          @stats = STATS.keys.map { |k| [k, @holder.instance_variable_get(k)] }.to_h
           @stab = []
           @known = []
           @alike = {}
@@ -116,6 +123,8 @@ module KIF
           end
         end
 
+        attr_reader :cond
+
         def forget
           @known.each(&:clear)
         end
@@ -152,7 +161,8 @@ module KIF
           @holder.instance_variable_set(:@hp, [(@maxhp * (cond[:hp] || 1)).floor, 1].max)
           @holder.instance_variable_set(:@status, cond[:status] || :NONE)
           foe = cond[:foe] || {}
-          STATS.each { |k, v| @holder.instance_variable_set(k, cond[:stats] ? v : 200) } if @nobody
+          (cond[:stats] ? STATS : @stats).each { |k, v| @holder.instance_variable_set(k, v) }
+          @holder.instance_variable_set(:@attack, 300) if cond[:stats] == :attack
           @holder.instance_variable_set(:@lastRoundMoved, cond[:moved] ? @battle.turnCount : -1)
           { :@type1 => foe[:type] || :QMARKS, :@type2 => foe[:type] || :QMARKS, :@status => foe[:status] || :NONE,
             :@defense => foe[:def] || 200, :@spdef => foe[:spdef] || 200, :@turnCount => foe[:in] ? 0 : 2,
@@ -188,7 +198,8 @@ module KIF
           target.damageState.initialHP = target.hp
           @battle.moldBreaker = user.hasMoldBreaker?
           move.calcType = move.pbCalcType(user)
-          @stab = own ? Array(types_of(move)) : []
+          types = protean(move, user)
+          @stab = own || types && @nobody ? Array(types_of(move)) : []
           mod = mods[types_of(move)] ||= move.pbCalcTypeMod(move.calcType, user, target)
           mod = Effectiveness::NORMAL_EFFECTIVE * @cond[:mod] if @cond[:mod]
           # how it does against a type has a line of its own (matchups)
@@ -197,8 +208,9 @@ module KIF
           target.damageState.critical = @cond[:crit] ? true : false
           return [0.0, 1.0, 1.0, types_of(move)] if Effectiveness.ineffective?(mod) || stopped?(move, user, target) || in_the_air?(move, user, target)
           target.damageState.typeMod = mod   # the check above has set the real one
+          move.define_singleton_method(:pbCalcTypeMod) { |*_a| mod } if @cond[:mod]   # some abilities work it out again
           return [1.0, 1.0, 1.0, types_of(move)] if move.respond_to?(:pbFixedDamage)   # nothing changes a set amount
-          base = move.pbBaseDamage(move.baseDamage, user, target)
+          base = @flat.include?(user) ? 80 : move.pbBaseDamage(move.baseDamage, user, target)
           m = { :base_damage_multiplier => 1.0, :attack_multiplier => 1.0, :defense_multiplier => 1.0, :final_damage_multiplier => 1.0 }
           atk = move.pbGetAttackStats(user, target)[0]
           dfn = move.pbGetDefenseStats(user, target)[0]
@@ -206,8 +218,39 @@ module KIF
           return [base * m[:base_damage_multiplier] * m[:final_damage_multiplier], atk * m[:attack_multiplier], dfn * m[:defense_multiplier], types_of(move),
                   user.effects[PBEffects::GemConsumed] || target.damageState.berryWeakened ? true : nil]
         ensure
+          move.singleton_class.send(:remove_method, :pbCalcTypeMod) if move.singleton_methods(false).include?(:pbCalcTypeMod)
           @stab = []
           @battle.moldBreaker = false
+          [:@type1, :@type2].zip(types).each { |k, t| user.instance_variable_set(k, t) } if types
+        end
+
+        # Protean: the user has the move's type before it hits (007_Battler_UseMove.rb);
+        # the types to put back after the hit
+        def protean(move, user)
+          type = move.calcType
+          return if !user.hasActiveAbility?(:PROTEAN) || move.callsAnotherMove? || GameData::Type.get(type).pseudo_type
+          was = [:@type1, :@type2].map { |k| user.instance_variable_get(k) }
+          [:@type1, :@type2].each { |k| user.instance_variable_set(k, type) }
+          return was
+        end
+
+        # The move's power by Speed and by weight, for foes (and a holder that is
+        # no Pokémon) that are slow or fast, light or heavy
+        def powers(move, user, target)
+          power = proc { move.pbBaseDamage(move.baseDamage, user, target) }
+          own = @foe.instance_variable_get(:@speed)
+          speed = [50, 100, 200, 400, 800].map { |x| @foe.instance_variable_set(:@speed, x); power.call }
+          @foe.instance_variable_set(:@speed, own)
+          weigh = [0, 500, 1500]
+          weight = weigh.product(@free ? weigh : [0]).map do |x, y|
+            @foe.effects[PBEffects::WeightChange] = x
+            @holder.effects[PBEffects::WeightChange] = y
+            power.call
+          end
+          return { :speed => speed, :weight => weight }
+        ensure
+          @foe.instance_variable_set(:@speed, own)
+          [@foe, @holder].each { |b| b.effects[PBEffects::WeightChange] = 0 }
         end
 
         # the game's own check, which a mod can let a move past (Bone Zone)
@@ -378,9 +421,10 @@ module KIF
           sick = [a, b] if id == :poison
           burn_notes(now, a, b, *sick) if id == :burn
           now[[:speed]] << nil << _INTL("Without it, paralysis makes this {1}.", times((a[[:speed]].to_f / a0[[:speed]]).round(2))) if id == :paralysis
-          if id == :none && nobody
+          if id == :none
             by_stats = own_stats(bench, now, proc { bench.hits(true) })
-            out.concat(say(by_stats, now, nil, false, false).map { |f| no_number(f, _INTL("How much depends on its own stats.")) })
+            shown = bench.free ? by_stats : by_stats.map { |k, _v| [k, now[k]] }.to_h
+            out.concat(say(shown, now, nil, false, false).map { |f| by_own_stats(f, bench) })
           end
           list = id == :none ? now.reject { |k, v| same?(v) || by_stats && by_stats[k] } : now.reject { |k, v| v == plain[k] || (k == [:speed] && (v[1] - plain[k][1]).abs < 0.04) }
           # a hit that changes type only misses out on what the old type got
@@ -393,6 +437,12 @@ module KIF
           end
           half = list if id == :half
           list = list.reject { |k, v| half[k] == v } if id == :low && half
+          if id != :none && bench.free && list.any? { |k, _v| k[0] == :deal }
+            atk, spa = [:attack, true].map { |x| ratios(*bench.both(cond.merge(:stats => x)) { bench.hits(cond[:plain]) }) }
+            higher = list.select { |k, v| k[0] == :deal && v[1] != 1.0 && (k[2] == :special ? [spa, atk] : [atk, spa]).map { |x| x[k].to_a[1] } == [v[1], 1.0] }
+            list = list.reject { |k, _v| higher[k] }
+            higher.values.map { |v| v[1] }.uniq.each { |n| out << [_INTL(words), _INTL("Damage"), times(n), _INTL("Moves that use its higher attacking stat."), n >= 1] }
+          end
           out.concat(say(list, now, words ? _INTL(words) : nil, cond[:plain], guard))
         end
         measure = proc { bench.hits(true).merge([:speed] => bench.speed) }
@@ -405,13 +455,19 @@ module KIF
       # {hit => what changed} for what a holder without a Pokémon can't have a
       # number for, as its stats decide it
       def own_stats(bench, now, measure)
-        found = ratios(*bench.both({ :stats => true }, now.length > 2 ? :stats : nil, &measure))
+        found = ratios(*bench.both({ :stats => true }, bench.nobody && now.length > 2 ? :stats : nil, &measure))
         plain = proc { |k| now.key?(k) && found.key?(k) && (now[k][1] - found[k][1]).abs > 0.015 }
         return now.keys.map { |k| [k, k[1] ? [k[0], :QMARKS, k[2]] : k] }.select { |_k, q| q != [:speed] && plain.call(q) }.map { |k, q| [k, found[q]] }.to_h
       end
 
       def no_number(f, why)
         return [f[0], f[1], nil, [f[3], why].compact.join(" "), nil]
+      end
+
+      # a Pokémon has a number, though its level, IVs and EVs change it
+      def by_own_stats(f, bench)
+        why = _INTL("How much depends on its own stats.")
+        return bench.free ? no_number(f, why) : f[0, 3] + [[f[3], why].compact.join(" "), f[4]]
       end
 
       # What only shows against some foes, for plain hits (facts) and for one move
@@ -591,8 +647,17 @@ module KIF
         # Fling and Natural Gift have no power to compare with when nothing is held
         failed = !item.nil? && ["0F7", "096"].include?(move.function)
         measure = {}
+        swings = {}   # moves whose power comes from Speed or weight
+        said = {}
         { :deal => [bench.holder, bench.foe], :take => [bench.foe, bench.holder] }.each do |side, (user, target)|
           measure[side] = proc { { [side, nil, :move] => bench.hit(move, user, target) } }
+          next if move.statusMove? || failed
+          bench.set({})
+          bench.wear([], nil)
+          by = (bench.powers(move, user, target) rescue {}).select { |_k, v| v.uniq.length > 1 }.keys   # some need a real turn
+          next if by.empty?
+          bench.flat << user
+          swings[side] = proc { by.select { |k| (x = bench.both(bench.cond) { bench.powers(move, user, target)[k] })[0] != x[1] } }
         end
         CONDITIONS.each do |cid, (words, cond)|
           next if cond[:power] || cond[:flags]
@@ -617,6 +682,13 @@ module KIF
               failed = true
               next
             end
+            by = said[side] || !swings[side] ? [] : swings[side].call
+            unless by.empty?
+              said[side] = cid == :none
+              why = by.include?(:speed) ? _INTL("How much depends on both Pokémon's Speed.") : _INTL("How much depends on weight.")
+              out << [words && _INTL(words), side == :deal ? _INTL("Damage") : _INTL("Damage taken"), nil,
+                      [side == :deal ? _INTL("When it uses {1}.", move.name) : _INTL("When hit by {1}.", move.name), why].join(" "), nil]
+            end
             now = ratios(a, b)
             sick[side] = [a, b] if cid == :poison
             burn_notes(now, a, b, *sick[side]) if cid == :burn && sick[side]
@@ -626,9 +698,17 @@ module KIF
             base[key] ||= v
             half[side] = v if cid == :half
             next if cid == :low && v == half[side]
-            if cid == :none && bench.nobody && (by_stats = own_stats(bench, now, hit)).any?
-              out << no_number(move_line(nil, side, by_stats[key], move), _INTL("How much depends on its own stats."))
+            if cid == :none && (by_stats = own_stats(bench, now, hit)).any?
+              out << by_own_stats(move_line(nil, side, bench.free ? by_stats[key] : v, move), bench)
               next
+            end
+            if cid != :none && side == :deal && bench.free && same?(base[key])
+              atk, spa = [:attack, true].map { |x| ratios(*bench.both(cond.merge(:stats => x), &hit)).values[0].to_a[1] }
+              if atk && spa && (atk - spa).abs > 0.015 && [atk, spa].include?(1.0)
+                best = atk == 1.0 ? spa : atk
+                out << [words && _INTL(words), _INTL("Damage"), times(best), _INTL("When it uses {1}, if that uses its higher attacking stat.", move.name), best >= 1]
+                next
+              end
             end
             next if cid == :none ? same?(v) : v == base[key]
             out << move_line(words && _INTL(words), side, v, move)

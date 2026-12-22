@@ -6,7 +6,7 @@ place	4	Cerulean City Gym	7
 place	5	Cerulean City	
 place	6	Team Rocket HQ	
 place	7	Bike Shop	22
-place	8	Route 24	2 7
+place	8	Route 24	2 7	rocks
 place	9	Route 25	16 23
 place	10	Cerulean Cape	7 19
 place	11	Bill's Lighthouse	
@@ -14,39 +14,39 @@ place	12	Route 5	1 2
 place	13	Day Care Center	
 place	14	Route 5, Underground	
 place	15	Northern Gate	22
-place	16	Route 6	1 2 7 23
+place	16	Route 6	1 2 7 23	rocks
 place	17	S.S. Anne	
 place	18	Southern Gate	22
-place	19	Vermillion City	7
+place	19	Vermillion City	7	rocks
 place	20	Vermillion City, Pokémon Center	
 place	21	Viridian Forest	2 23
 place	22	Vermillion City	22
 place	23	Vermillion City	22
 place	24	Vermillion City Gym	
 place	25	Pokémon Fan Club	
-place	26	Harbour	
+place	26	Vermillion City, Harbour	
 place	27	S.S. Anne	
 place	28	S.S. Anne	22
 place	29	S.S. Anne	22
 place	30	S.S. Anne	22
 place	31	S.S. Anne	22
 place	33	Kanto	3 7
-place	34	SS.Anne	22
-place	35	Captain's Room	22
-place	36	SS. Anne	
+place	34	S.S. Anne	22
+place	35	S.S. Anne, Captain's Room	22
+place	36	S.S. Anne	
 place	37	Vermillion City	22
 place	39	Trainer House	
 place	40	Viridian River	2 5 7
 place	41	Goldenrod Waterway	6 7
-place	42	Pallet Town	2 7 19 21
+place	42	Pallet Town	7 19 21
 place	43	Player's House	
 place	45	Team Rocket Hideout	
-place	46	Pinkan Hollow	1 7
+place	46	Pinkan Hollow	1 7	rocks
 place	47	Mt. Mortar	7 8
 place	48	Player's Room	
 place	49	Mahogany Town	
 place	50	Lavender Town	20
-place	51	Pinkan Island	1 2 7 8 9 17 18 19 20 24 25 26
+place	51	Pinkan Island	1 2 7 8 9 17 18 19 20 24 25 26	rocks
 place	53	Seafoam Islands B2	1 12
 place	54	Seafoam Islands B3	12
 place	55	Seafoam Islands B4	7
@@ -92,12 +92,11 @@ place	95	Celadon City	2 7 16 17 18 19 20 22
 place	96	Pewter City Museum	
 place	97	Route 1	
 place	98	Cinnabar Island	3 7 17 18
-place	100	Cianwood City Gym_prototype2	1 16
 place	101	Littleroot Town	21
-place	102	Mt. Moon	
+place	102	Mt. Moon		rocks
 place	103	Mt. Moon B1F	
 place	104	Mt. Moon	
-place	105	Mt. Moon B2F	
+place	105	Mt. Moon B2F		rocks
 place	106	Route 4	1 2 7 8 9 20
 place	107	Safari Zone, Area 4	
 place	108	Saffron City	22
@@ -118,7 +117,7 @@ place	133	Rocket Mart
 place	134	Johto	
 place	135	Cinnabar Hotel	
 place	136	Cinnabar Hotel	22
-place	137	Bark Town	7 19
+place	137	New Bark Town	7 19
 place	138	Olivine City	3 7
 place	139	letter	1 2 18 19 20 23
 place	140	Diglett's Cave	
@@ -134,15 +133,15 @@ place	149	Flooded Cave	7
 place	151	Saffron Boutique	
 place	152	Saffron City Gym	
 place	153	Saffron City	
-place	154	Route 10	1 2 3 7
+place	154	Route 10	1 2 3 7	rocks
 place	155	Route 11	2 23
 place	156	Saffron City	22
 place	157	Game intro	
 place	158	Route 11, Gate	
-place	159	Route 12	2 7 16 23
+place	159	Route 12	2 7 16 23	rocks
 place	160	Messages	
-place	162	Route 12, Underwater	2 5
-place	167	Crimson City	7 8
+place	162	Route 12, Underwater	2 5	rocks
+place	167	Crimson City	7 8	rocks
 place	168	Crimson City	
 place	169	Crimson City	22
 place	170	Crimson City	22
@@ -152,7 +151,6 @@ place	174	Pokémon Mansion
 place	175	COMMON	
 place	176	Crimson Hotel	
 place	177	Crimson Hotel	22
-place	178	Bill's garden	2 7 17 18 19 20 21
 place	179	Police Station	
 place	180	Saffron City	
 place	181	Pokémon Mansion	
@@ -186,7 +184,7 @@ place	212	Silph Co.
 place	213	Route 15, Gate	
 place	214	Day Care Center	
 place	216	Gates	
-place	220	Route 13, Underwater	2 3
+place	220	Route 13, Underwater	2 3	rocks
 place	221	Cinnabar Island Gym	
 place	222	Route 2	22
 place	223	Routes	
@@ -196,7 +194,6 @@ place	227	Route 19, Underwater	2
 place	228	Route 20, Underwater	2 5
 place	229	Route 21, Underwater	2 5
 place	230	Violet City	2 3 7 8 20
-place	232	Saffron City	22
 place	233	Route 4	1 2 7 19
 place	235	Ruins of Alph	
 place	236	Route 4	1 2 7
@@ -247,17 +244,17 @@ place	284	Route 33	1 2 19
 place	285	Union Cave	7
 place	286	Union Cave B1	1 7
 place	287	Union Cave B2	7
-place	288	Route 32	1 2 7 17
+place	288	Route 32	1 2 7 17	rocks
 place	289	Route 32, Pokémon Center	
 place	290	BW2	
 place	291	Route 4	1 2 7 19 23
-place	292	Dept. Store	
-place	293	Dept. Store	
-place	294	Dept. Store	
+place	292	Goldenrod City, Dept. Store	
+place	293	Goldenrod City, Dept. Store	
+place	294	Goldenrod City, Dept. Store	
 place	295	Intro	
-place	296	Dept. Store	
-place	297	Dept Store	
-place	298	Dept. Store Basement	
+place	296	Goldenrod City, Dept. Store	
+place	297	Goldenrod City, Dept. Store	
+place	298	Goldenrod City, Dept. Store Basement	
 place	299	Goldenrod Tunnel	
 place	300	National Park	2 17 18 19 20 21 23
 place	301	National Park, Gate	
@@ -283,9 +280,9 @@ place	321	Route 27	7
 place	322	Cerulean Cave	1 7
 place	323	Cerulean Cave	
 place	324	Cerulean Cave	
-place	325	Prof. Elm Lab.	22
-place	326	Bark Town	
-place	327	Bark Town	22
+place	325	Prof. Elm's Lab	22
+place	326	New Bark Town	
+place	327	New Bark Town	22
 place	328	Champion	
 place	329	Blackthorn City	1 2 7
 place	330	Blackthorn City, Pokémon Center	
@@ -299,15 +296,15 @@ place	338	Azalea Town	1 7 16 18
 place	339	Azalea Town, Pokémon Center	16
 place	340	Slowpoke Well	
 place	341	Hall of Fame	
-place	342	Ruins of Alph	1 2 7
+place	342	Ruins of Alph	1 2 7	rocks
 place	343	Route 32, Gate	
 place	344	Route 36, Gate	22
 place	345	Chamber A	
 place	346	Ruins of Alph	
 place	347	Chamber B	
 place	348	Chamber C	
-place	349	Rock Tunnel	
-place	350	Rock Tunnel	
+place	349	Rock Tunnel		rocks
+place	350	Rock Tunnel		rocks
 place	351	Route 9	2 7 8
 place	352	Chamber D	
 place	353	Chamber E	
@@ -384,7 +381,7 @@ place	436	Celadon Dept. Store
 place	437	Route 13	2 3 7 16 18 19 20 23
 place	438	Route 16	2 7
 place	439	Route 16, House	22
-place	440	Route 14	1 2 7 23
+place	440	Route 14	1 2 7 23	rocks
 place	441	Route 13, Gate	
 place	442	Sunken Ship	
 place	443	Safari Zone	2
@@ -428,14 +425,14 @@ place	483	Route 15, Gate
 place	484	Safari Zone, Area 2	2 7
 place	485	Safari Zone, Area 3	2 7 23
 place	486	Safari Zone, Area 4	2 7 19
-place	487	Safari Zone, Area 5	2 3 7
+place	487	Safari Zone, Area 5	2 3 7	rocks
 place	488	Safari Zone, Area 5	1
-place	490	Route 3	1 2 17 23
+place	490	Route 3	1 2 17 23	rocks
 place	491	Viridian Forest	2
 place	492	Route 19, Gate	22
 place	494	Mt. Moon Square	23
 place	495	Route 9	1 2 23
-place	496	Mt. Moon	
+place	496	Mt. Moon		rocks
 place	497	Cutscene	7 17 18
 place	498	Celadon City	22
 place	500	Celadon City	22
@@ -458,18 +455,17 @@ place	516	Route 16
 place	517	Route 18	1 2 7 20
 place	518	Route 18, Gate	
 place	519	Azalea Town	1 7 16
-place	520	Bark Town	
-place	521	Bark Town	
+place	520	New Bark Town	
+place	521	New Bark Town	
 place	522	Sprout Tower	
 place	523	Waterfall Cave	
 place	524	Goldenrod City Gym	
 place	525	Sevii	
 place	526	Knot Island	3 7 16 19
 place	527	Knot Island Harbor	7
-place	528	Treasure Beach	2 3 7 19
+place	528	Treasure Beach	2 3 7 19	rocks
 place	529	Mt. Silver	1 2 7 23
-place	530	Mt. Silver, Pokémon Center	
-place	531	Pinkan Forest	2 7 19
+place	531	Pinkan Forest	2 7 19	rocks
 place	532	Knot Island, Pokémon Center	
 place	533	Knot Island	
 place	536	Sprout Tower	
@@ -482,12 +478,10 @@ place	542	Celadon City Gym	17 18 19 20 21
 place	544	Cerulean Cave	
 place	545	Cherrygrove City	
 place	546	Fighting Arena	
-place	551	Oak's Lab	
-place	552	Oak's Lab	
 place	556	Pokémon Tower F3	
 place	557	Routes	
 place	558	Cities	
-place	559	Kindle Road	1 2 3 5 7 16
+place	559	Kindle Road	1 2 3 5 7 16	rocks
 place	560	Deep Sea, Underwater	2 3 5
 place	561	Mt. Ember	1 2 3 7
 place	562	Boon Island	1 2 7 8 17
@@ -515,7 +509,6 @@ place	588	Sapphire Cave
 place	589	Sinjoh ruins	
 place	590	Sinjoh Ruins	
 place	591	Sinjoh Ruins	
-place	593	Oak's Lab	
 place	594	Water Labyrinth	5 6 7
 place	595	Dungeons	
 place	596	Sky Pillar	3 7
@@ -564,7 +557,7 @@ place	643	Rocket Warehouse
 place	644	Mahogany Town	
 place	645	Lake of Rage	2 12 23
 place	646	Lake of Rage	22
-place	647	Magogany Town Gym	12
+place	647	Mahogany Town Gym	12
 place	648	Ecruteak City Gym	
 place	649	Bell Tower 1F	
 place	650	Bell Tower 4F	
@@ -617,7 +610,6 @@ place	703	Cinnabar Lab
 place	704	Burned Tower	3
 place	707	Unknown location	
 place	708	Blank	
-place	709	Cianwood City	1 3 7
 place	712	Creepy House	
 place	713	Creepy House	
 place	714	Creepy House	
@@ -664,9 +656,9 @@ place	773	Knot Island Harbor	7
 place	774	Mt. Ember	
 place	776	Mt. Silver	7 8 9
 place	777	Mt. Silver	1 2
-place	778	Mt Silver	1
-place	779	Mt Silver	1
-place	780	Mt. Silver	1
+place	778	Mt. Silver	1
+place	779	Mt. Silver	1
+place	780	Mt. Silver	1	rocks
 place	781	Mt. Silver	1 2
 place	782	Mt. Silver	
 place	783	Mt. Silver Summit	
@@ -679,9 +671,7 @@ place	790	Hoenn
 place	791	Unova	
 place	792	Routes	
 place	793	Dungeons	
-place	794	Route 131	3 7
 place	795	Cities	
-place	796	Pacifidlog Town	3 7 8
 place	797	Unknown location	
 place	798	Unknown location	
 place	800	Rock Tunnel	
@@ -727,8 +717,8 @@ place	842	Lighthouse, 4F
 place	843	Lighthouse, 5F	
 place	844	Light Room	
 place	845	Olivine City, Hotel	
-place	846	Hotel 2nd Floor	22
-closed	2 3 21 22 33 39 48 52 61 67 68 69 70 71 73 94 97 101 118 123 131 134 139 142 149 157 160 162 175 186 201 202 203 216 220 223 224 225 227 228 229 233 236 252 253 271 280 290 291 295 305 355 356 373 374 378 390 424 430 441 442 443 480 489 497 504 516 525 541 557 558 560 588 595 606 609 658 679 680 681 682 683 684 685 686 687 688 689 690 691 702 708 719 732 740 745 746 747 763 764 785 790 791 792 793 795 799 809 810 811 812 813 814 815 816 831 835 838 839 840 841 842 843 844 847
+place	846	Olivine City, Hotel	22
+closed	2 3 21 22 33 39 48 52 61 67 68 69 70 71 73 94 97 100 101 118 123 131 134 139 142 149 157 160 175 178 186 201 202 203 216 223 224 225 232 233 236 252 253 271 280 290 291 295 305 355 356 373 374 378 390 424 430 441 442 443 489 497 504 516 525 530 541 551 552 557 558 593 595 658 690 702 708 709 719 732 740 745 746 747 763 764 785 790 791 792 793 794 795 796 799 809 816 831 835 838 839 840 841 842 843 844 847
 battle	ABSOL	47	
 battle	ABSOL	98	35
 battle	AGGRON	47	
@@ -739,46 +729,59 @@ battle	ARTICUNO	55	50
 battle	AZUMARILL	47	
 battle	B100H101	198	35
 battle	B101H26	198	40
+battle	B105H430	826	50	It can't be caught.
 battle	B111H451	51	15
-battle	B120H52	19	7
-battle	B124H80	46	18
+battle	B111H451	51	15	It can't be caught.
+battle	B124H80	46	18	It can't be caught.
 battle	B124H80	46	20
 battle	B130H129	638	40
-battle	B130H469	46	25
+battle	B130H469	46	25	It can't be caught.
 battle	B130H469	46	30
 battle	B132H50	63	20
+battle	B169H94	436	72
 battle	B18H18	362	50
+battle	B224H464	825	50	It can't be caught.
+battle	B237H40	240	50	It can't be caught.
 battle	B23H44	63	20
 battle	B249H250	362	60
 battle	B350H349	651	70
 battle	B404H150	544	100
-battle	B67H36	531	22
+battle	B42H94	436	64
+battle	B447H449	813	50
+battle	B448H447	813	50
+battle	B449H448	813	50
+battle	B464H443	827	50	It can't be caught.
+battle	B67H36	531	22	It can't be caught.
 battle	B67H36	531	25
+battle	B97H439	266	50	It can't be caught.
 battle	BANETTE	713	35
 battle	BEEDRILL	491	20
-battle	BULBASAUR	40	4
+battle	BULBASAUR	40	
 battle	CELEBI	266	30
-battle	CHARMANDER	40	4
-battle	CHESPIN	40	4
-battle	CHIKORITA	40	4
-battle	CHIMCHAR	40	4
+battle	CHARMANDER	40	
+battle	CHESPIN	40	
+battle	CHIKORITA	40	
+battle	CHIMCHAR	40	
+battle	CHINCHOU	683	25
+battle	CLOYSTER	560	55
 battle	COFAGRIGUS	488	35
+battle	CRESSELIA	823	60
 battle	CROBAT	47	
-battle	CYNDAQUIL	40	4
+battle	CYNDAQUIL	40	
+battle	DARKRAI	821	60
 battle	DEOXYS	607	70
 battle	DHELMISE	806	50
 battle	DIALGA	707	75
-battle	DIANCIE	46	30
+battle	DIANCIE	46	30	It can't be caught.
 battle	DIGLETT	487	22
-battle	DUGTRIO	140	
 battle	ELECTABUZZ	144	40
 battle	ELECTRODE	144	35
 battle	ELECTRODE	198	35
 battle	ENTEI	262	50
 battle	ENTEI	306	45
 battle	FEAROW	362	40
-battle	FENNEKIN	40	4
-battle	FROAKIE	40	4
+battle	FENNEKIN	40	
+battle	FROAKIE	40	
 battle	FROSLASS	698	55
 battle	GENESECT	623	60
 battle	GIRATINA	798	75
@@ -789,30 +792,36 @@ battle	GOODRA	444	40
 battle	GRAVELER	47	
 battle	GRIMER	146	30
 battle	GROUDON	569	60
+battle	GYARADOS	687	55
+battle	GYARADOS	687	65
 battle	HAWLUCHA	108	35
-battle	JIRACHI	724	20
+battle	JIRACHI	724	20	It can't be caught.
 battle	JYNX	55	40
 battle	KECLEON	108	40
 battle	KLINKLANG	643	55
+battle	KYOGRE	588	60
 battle	KYUREM	645	70
+battle	LANTURN	682	45
+battle	LANTURN	685	45
+battle	LANTURN	688	45
+battle	LANTURN	689	45
 battle	LAPRAS	287	45
 battle	LUCARIO	47	
 battle	LUXRAY	47	
 battle	MACHOKE	47	
 battle	MAGCARGO	569	55
 battle	MAGMAR	181	40
+battle	MANTINE	560	50
 battle	MAROWAK	47	
 battle	MAWILE	47	
 battle	MAWILE	523	45
 battle	METANG	47	
-battle	MEW	40	30
 battle	MEW	830	30
 battle	MEWTWO	324	60
-battle	MILOTIC	528	45
 battle	MIMIKYU	714	35
 battle	MINIOR_M	827	
 battle	MOLTRES	755	50
-battle	MUDKIP	40	4
+battle	MUDKIP	40	
 battle	MUK	146	40
 battle	NECROZMA	802	70
 battle	NOIVERN	350	35
@@ -827,12 +836,14 @@ battle	PARAS	491	4
 battle	PIDGEOTTO	362	35
 battle	PINECO	261	40
 battle	PINECO	262	40
-battle	PIPLUP	40	4
+battle	PIPLUP	40	
 battle	PUMPKABOO	517	
 battle	PYUKUMUKU	528	
 battle	QUAGSIRE	47	
 battle	RATICATE	47	
 battle	RAYQUAZA	642	70
+battle	REGIGIGAS	810	60
+battle	REGIGIGAS	814	60
 battle	ROTOM	716	45
 battle	ROTOM	771	45
 battle	ROTOM	772	45
@@ -851,6 +862,11 @@ battle	SANDYGAST	59	20
 battle	SANDYGAST	600	20
 battle	SCOLIPEDE	485	65
 battle	SCOLIPEDE	491	20
+battle	SEADRA	560	45
+battle	SEADRA	679	45
+battle	SEADRA	683	45
+battle	SEADRA	684	45
+battle	SEAKING	560	45
 battle	SHEDINJA	266	45
 battle	SLAKING	312	45
 battle	SLOWBRO	47	
@@ -859,16 +875,15 @@ battle	SNORLAX	159	30
 battle	SNORLAX	438	30
 battle	SPEAROW	362	35
 battle	SPINARAK	491	4
-battle	SPIRITOMB	267	40
-battle	SQUIRTLE	40	4
+battle	SQUIRTLE	40	
 battle	STUFFUL	200	35
 battle	SUDOWOODO	267	60
-battle	TORCHIC	40	4
-battle	TOTODILE	40	4
+battle	TORCHIC	40	
+battle	TOTODILE	40	
 battle	TRAPINCH	487	24
-battle	TREECKO	40	4
-battle	TURTWIG	40	4
-battle	TYRANTRUM_CARDBOARD	298	50
+battle	TREECKO	40	
+battle	TURTWIG	40	
+battle	TYRANTRUM_CARDBOARD	298	50	It can't be caught.
 battle	TYROGUE	47	
 battle	URSARING	47	
 battle	VOLCARONA	488	45
@@ -876,89 +891,107 @@ battle	VOLTORB	144	25
 battle	VOLTORB	144	35
 battle	VOLTORB	197	15
 battle	VOLTORB	198	25
+battle	WAILORD	229	45
 battle	WIMPOD	6	15
 battle	WIMPOD	6	16
 battle	WOBBUFFET	47	
 battle	ZAPDOS	144	50
 battle	ZOROARK	619	55
-egg	AZURILL	214	
-egg	B100H118	409	
-egg	B108H29	409	
-egg	B116H13	409	
-egg	B128H63	409	
-egg	B16H32	409	
-egg	B177H174	12	
-egg	B206H209	12	
-egg	B216H173	12	
-egg	B23H52	409	
-egg	B27H133	409	
-egg	B46H13	409	
-egg	B66H16	409	
-egg	B72H261	12	
-egg	B74H66	349	
-egg	B79H10	409	
-egg	BAGON	532	
-egg	BONSLY	214	
-egg	BULBASAUR	43	
-egg	CHARMANDER	43	
-egg	CLEFFA	214	
+egg	AZURILL	214		For 5 Pretty Wings.
+egg	B100H118	409		1 of 10 at random, once you beat the Breeder there.
+egg	B108H29	409		1 of 10 at random, once you beat the Breeder there.
+egg	B116H13	409		1 of 10 at random, once you beat the Breeder there.
+egg	B128H63	409		1 of 10 at random, once you beat the Breeder there.
+egg	B16H32	409		1 of 10 at random, once you beat the Breeder there.
+egg	B177H174	12		1 of 4 at random, once you beat the Breeder there.
+egg	B206H209	12		1 of 4 at random, once you beat the Breeder there.
+egg	B216H173	12		1 of 4 at random, once you beat the Breeder there.
+egg	B23H52	409		1 of 10 at random, once you beat the Breeder there.
+egg	B27H133	409		1 of 10 at random, once you beat the Breeder there.
+egg	B46H13	409		1 of 10 at random, once you beat the Breeder there.
+egg	B66H16	409		1 of 10 at random, once you beat the Breeder there.
+egg	B72H261	12		1 of 4 at random, once you beat the Breeder there.
+egg	B74H66	349		Once you beat the Hiker there.
+egg	B79H10	409		1 of 10 at random, once you beat the Breeder there.
+egg	BAGON	532		For 5 Heart Scales.
+egg	BONSLY	214		For a Heart Scale.
+egg	BULBASAUR	43		After the Celadon City Gym. 1 of 3, by your starter.
+egg	CHARMANDER	43		After the Celadon City Gym. 1 of 3, by your starter.
+egg	CLEFFA	214		For 5 Pretty Wings.
 egg	DIALGA	590	
-egg	ELEKID	214	
+egg	ELEKID	214		For Honey.
 egg	GIRATINA	590	
 egg	GOOMY	444	
-egg	HAPPINY	214	
+egg	HAPPINY	214		For a Heart Scale.
 egg	HAWLUCHA	108	
-egg	IGGLYBUFF	214	
-egg	MAGBY	214	
-egg	MANTYKE	214	
+egg	IGGLYBUFF	214		For 5 Pretty Wings.
+egg	MAGBY	214		For Honey.
+egg	MANTYKE	214		For a Heart Scale.
 egg	NOIBAT	350	
 egg	PALKIA	590	
-egg	PAWNIARD	532	
-egg	PICHU	214	
+egg	PAWNIARD	532		For 5 Heart Scales.
+egg	PICHU	214		For 5 Pretty Wings.
 egg	RALTS	300	
 egg	ROCKRUFF	185	
 egg	ROCKRUFF	265	
-egg	SMOOCHUM	214	
+egg	SMOOCHUM	214		For Honey.
 egg	SNORUNT	808	
-egg	SQUIRTLE	43	
+egg	SQUIRTLE	43		After the Celadon City Gym. 1 of 3, by your starter.
 egg	SWABLU	143	
 egg	TOGEPI	214	
 egg	TRAPINCH	559	
 egg	VENIPEDE	491	
-egg	WYNAUT	416	
+egg	WYNAUT	416		For $5,000.
 fossil	AERODACTYL	209	OLDAMBER
 fossil	AMAURA	209	SAILFOSSIL
-fossil	AMAURA	381	SAILFOSSIL
+fossil	AMAURA	381	SAILFOSSIL	After the Vermillion City Gym.
 fossil	ANORITH	209	CLAWFOSSIL
-fossil	ANORITH	381	CLAWFOSSIL
+fossil	ANORITH	381	CLAWFOSSIL	After the Vermillion City Gym.
 fossil	CRANIDOS	209	SKULLFOSSIL
-fossil	CRANIDOS	381	SKULLFOSSIL
+fossil	CRANIDOS	381	SKULLFOSSIL	After the Vermillion City Gym.
 fossil	KABUTO	209	DOMEFOSSIL
-fossil	KABUTO	381	DOMEFOSSIL
+fossil	KABUTO	381	DOMEFOSSIL	After the Vermillion City Gym.
 fossil	LILEEP	209	ROOTFOSSIL
-fossil	LILEEP	381	ROOTFOSSIL
+fossil	LILEEP	381	ROOTFOSSIL	After the Vermillion City Gym.
 fossil	OMANYTE	209	HELIXFOSSIL
-fossil	OMANYTE	381	HELIXFOSSIL
+fossil	OMANYTE	381	HELIXFOSSIL	After the Vermillion City Gym.
 fossil	SHIELDON	209	ARMORFOSSIL
-fossil	SHIELDON	381	ARMORFOSSIL
+fossil	SHIELDON	381	ARMORFOSSIL	After the Vermillion City Gym.
 fossil	TYRUNT	209	JAWFOSSIL
-fossil	TYRUNT	381	JAWFOSSIL
+fossil	TYRUNT	381	JAWFOSSIL	After the Vermillion City Gym.
 found	AIRBALLOON	320	
 found	ANTIDOTE	102	
 found	ANTIDOTE	350	
 found	ANTIDOTE	431	
 found	ANTIDOTE	446	
 found	ANTIDOTE	491	
+found	ASPEARBERRY	10	random
+found	ASPEARBERRY	106	random
+found	ASPEARBERRY	145	random
+found	ASPEARBERRY	16	random
+found	ASPEARBERRY	261	random
+found	ASPEARBERRY	284	random
+found	ASPEARBERRY	409	random
+found	ASPEARBERRY	437	random
+found	ASPEARBERRY	490	random
+found	ASPEARBERRY	836	random
+found	ASPEARBERRY	9	random
 found	AWAKENING	14	
 found	AWAKENING	350	
 found	AWAKENING	403	
+found	BABIRIBERRY	517	random
+found	BABIRIBERRY	619	random
+found	BABIRIBERRY	826	random
 found	BANANA	600	
+found	BEDROOMKEY	298	
 found	BELLSPROUTSTATUE	539	
 found	BERRYJUICE	51	
 found	BIGMUSHROOM	491	
 found	BIGNUGGET	411	
 found	BIGPEARL	143	
+found	BIGPEARL	228	
 found	BIGPEARL	437	
+found	BIGPEARL	480	
 found	BIGPEARL	528	
 found	BIGPEARL	53	
 found	BIGPEARL	564	
@@ -984,16 +1017,63 @@ found	CARBOS	758
 found	CELLBATTERY	144	
 found	CELLBATTERY	197	
 found	CELLBATTERY	198	
+found	CHERIBERRY	10	random
+found	CHERIBERRY	106	random
+found	CHERIBERRY	145	random
+found	CHERIBERRY	16	random
+found	CHERIBERRY	261	random
+found	CHERIBERRY	284	random
+found	CHERIBERRY	409	random
+found	CHERIBERRY	437	random
+found	CHERIBERRY	490	random
+found	CHERIBERRY	836	random
+found	CHERIBERRY	9	random
+found	CHESTOBERRY	10	random
+found	CHESTOBERRY	106	random
+found	CHESTOBERRY	145	random
+found	CHESTOBERRY	16	random
+found	CHESTOBERRY	261	random
+found	CHESTOBERRY	284	random
 found	CHESTOBERRY	29	
+found	CHESTOBERRY	409	random
+found	CHESTOBERRY	437	random
+found	CHESTOBERRY	490	random
 found	CHESTOBERRY	495	
+found	CHESTOBERRY	836	random
+found	CHESTOBERRY	9	random
+found	CHILANBERRY	517	random
+found	CHILANBERRY	619	random
+found	CHILANBERRY	826	random
 found	CHILLDRIVE	622	
+found	CHOPLEBERRY	517	random
+found	CHOPLEBERRY	619	random
+found	CHOPLEBERRY	826	random
+found	COBABERRY	517	random
+found	COBABERRY	619	random
+found	COBABERRY	826	random
+found	COLBURBERRY	517	random
+found	COLBURBERRY	619	random
+found	COLBURBERRY	826	random
 found	COMETSHARD	827	
+found	CORNNBERRY	262	random
+found	CORNNBERRY	267	random
+found	CORNNBERRY	428	random
+found	CORNNBERRY	586	random
+found	CORNNBERRY	730	random
+found	DAMPMULCH	195	random
 found	DAMPROCK	440	
 found	DAWNSTONE	808	
+found	DEEPSEASCALE	560	
+found	DEEPSEASCALE	682	
+found	DEEPSEASCALE	685	
+found	DEEPSEASCALE	687	
+found	DEEPSEASCALE	688	
+found	DEEPSEASCALE	689	
 found	DESTINYKNOT	214	
 found	DIAMOND	46	
 found	DIREHIT	561	
 found	DIREHIT	668	
+found	DIREHIT	781	
 found	DNAREVERSER	411	
 found	DNAREVERSER	668	
 found	DNASPLICERS	14	
@@ -1001,26 +1081,36 @@ found	DNASPLICERS	359
 found	DNASPLICERS	662	
 found	DOMEFOSSIL	105	
 found	DOUSEDRIVE	622	
+found	DRACOPLATE	329	
 found	DRAGONSCALE	159	
 found	DRAGONSCALE	762	
+found	DREADPLATE	610	
+found	DREADPLATE	677	
 found	DUBIOUSDISC	309	
+found	DUSKBALL	323	
 found	DUSKSTONE	285	
 found	DUSKSTONE	611	
+found	EARTHPLATE	677	
+found	EARTHPLATE	79	
 found	ELECTIRIZER	638	
 found	ELIXIR	10	
 found	ELIXIR	145	
 found	ELIXIR	146	
+found	ELIXIR	323	
 found	ELIXIR	395	
 found	ELIXIR	401	
 found	ELIXIR	455	
 found	ELIXIR	456	
 found	ELIXIR	51	
+found	ELIXIR	529	
 found	ELIXIR	556	
 found	ELIXIR	600	
 found	ELIXIR	661	
 found	ELIXIR	668	
 found	ELIXIR	696	
 found	ELIXIR	758	
+found	ELIXIR	778	
+found	ELIXIR	780	
 found	ELIXIR	9	
 found	ENERGYPOWDER	46	
 found	ENERGYPOWDER	51	
@@ -1029,30 +1119,41 @@ found	ENERGYROOT	51
 found	ESCAPEROPE	102	
 found	ESCAPEROPE	173	
 found	ESCAPEROPE	287	
+found	ESCAPEROPE	322	
+found	ESCAPEROPE	323	
 found	ESCAPEROPE	342	
 found	ESCAPEROPE	350	
 found	ESCAPEROPE	467	
+found	ESCAPEROPE	529	
 found	ESCAPEROPE	55	
 found	ESCAPEROPE	585	
+found	ESCAPEROPE	778	
+found	ESCAPEROPE	781	
 found	ETHER	105	
 found	ETHER	16	
 found	ETHER	19	
 found	ETHER	28	
 found	ETHER	286	
+found	ETHER	323	
 found	ETHER	349	
 found	ETHER	495	
+found	ETHER	781	
 found	ETHER	86	
 found	ETHER	9	
 found	EVERSTONE	105	
 found	EVERSTONE	187	
 found	EVERSTONE	437	
 found	EVIOLITE	51	
+found	EXPERTBELT	777	
 found	FIREGEM	561	
 found	FIREGEM	569	
 found	FIRESTONE	187	
 found	FIRESTONE	561	
 found	FIRESTONE	569	
 found	FIRESTONE	608	
+found	FISTPLATE	108	
+found	FISTPLATE	677	
+found	FLAMEPLATE	98	
 found	FLOATSTONE	696	
 found	FLUFFYTAIL	288	
 found	FOCUSBAND	668	
@@ -1064,6 +1165,7 @@ found	FULLHEAL	254
 found	FULLHEAL	262	
 found	FULLHEAL	285	
 found	FULLHEAL	306	
+found	FULLHEAL	323	
 found	FULLHEAL	349	
 found	FULLHEAL	420	
 found	FULLHEAL	425	
@@ -1085,9 +1187,15 @@ found	FULLRESTORE	446
 found	FULLRESTORE	457	
 found	FULLRESTORE	495	
 found	FULLRESTORE	51	
+found	FULLRESTORE	662	
 found	FUSIONREPEL	14	
 found	FUSIONREPEL	380	
+found	GOLDRING	113	
 found	GOODROD	51	
+found	GOOEYMULCH	195	random
+found	GRACIDEA	227	
+found	GRACIDEA	288	
+found	GRACIDEA	600	
 found	GREATBALL	105	
 found	GREATBALL	285	
 found	GREATBALL	29	
@@ -1096,8 +1204,18 @@ found	GREATBALL	455
 found	GREATBALL	51	
 found	GREATBALL	531	
 found	GREATBALL	663	
+found	GREPABERRY	262	random
+found	GREPABERRY	267	random
+found	GREPABERRY	428	random
+found	GREPABERRY	517	random
+found	GREPABERRY	586	random
+found	GREPABERRY	730	random
+found	GROWTHMULCH	195	random
 found	GUARDSPEC	306	
 found	GUARDSPEC	668	
+found	HABANBERRY	517	random
+found	HABANBERRY	619	random
+found	HABANBERRY	826	random
 found	HARDSTONE	143	
 found	HARDSTONE	444	
 found	HEALPOWDER	46	
@@ -1107,6 +1225,7 @@ found	HEARTSCALE	437
 found	HEARTSCALE	526	
 found	HEARTSCALE	528	
 found	HEARTSCALE	559	
+found	HEARTSCALE	560	
 found	HEARTSCALE	561	
 found	HEARTSCALE	562	
 found	HEARTSCALE	564	
@@ -1119,6 +1238,12 @@ found	HM01	51
 found	HM03	46	
 found	HM04	531	
 found	HM05	46	
+found	HONDEWBERRY	262	random
+found	HONDEWBERRY	267	random
+found	HONDEWBERRY	428	random
+found	HONDEWBERRY	517	random
+found	HONDEWBERRY	586	random
+found	HONDEWBERRY	730	random
 found	HPUP	146	
 found	HPUP	467	
 found	HPUP	564	
@@ -1129,19 +1254,40 @@ found	HYPERPOTION	147
 found	HYPERPOTION	174	
 found	HYPERPOTION	285	
 found	HYPERPOTION	288	
+found	HYPERPOTION	323	
 found	HYPERPOTION	349	
 found	HYPERPOTION	437	
 found	HYPERPOTION	661	
 found	HYPERPOTION	665	
 found	HYPERPOTION	668	
+found	HYPERPOTION	781	
+found	HYPERPOTION	782	
 found	ICEHEAL	808	
 found	ICEPICK	755	
 found	ICESTONE	670	
+found	ICICLEPLATE	58	
+found	ICICLEPLATE	677	
 found	ICYROCK	670	
+found	INSECTPLATE	278	
+found	INSECTPLATE	677	
 found	IRON	181	
 found	IRON	262	
 found	IRON	455	
 found	IRONBALL	762	
+found	IRONPLATE	167	
+found	IRONPLATE	677	
+found	KASIBBERRY	517	random
+found	KASIBBERRY	619	random
+found	KASIBBERRY	826	random
+found	KEBIABERRY	517	random
+found	KEBIABERRY	619	random
+found	KEBIABERRY	826	random
+found	KELPSYBERRY	262	random
+found	KELPSYBERRY	267	random
+found	KELPSYBERRY	428	random
+found	KELPSYBERRY	517	random
+found	KELPSYBERRY	586	random
+found	KELPSYBERRY	730	random
 found	KINGSROCK	278	
 found	LAVACOOKIE	19	
 found	LAVACOOKIE	561	
@@ -1149,18 +1295,49 @@ found	LAXINCENSE	214
 found	LEAFSTONE	445	
 found	LEAFSTONE	484	
 found	LEAFSTONE	51	
+found	LEPPABERRY	10	random
+found	LEPPABERRY	106	random
+found	LEPPABERRY	145	random
+found	LEPPABERRY	16	random
+found	LEPPABERRY	261	random
+found	LEPPABERRY	284	random
+found	LEPPABERRY	409	random
 found	LEPPABERRY	437	
+found	LEPPABERRY	437	random
 found	LEPPABERRY	439	
+found	LEPPABERRY	490	random
+found	LEPPABERRY	836	random
+found	LEPPABERRY	9	random
 found	LIFEORB	235	
 found	LIFTKEY	457	
 found	LIGHTCLAY	495	
 found	LUCKINCENSE	214	
+found	LUMBERRY	10	random
+found	LUMBERRY	106	random
+found	LUMBERRY	145	random
+found	LUMBERRY	16	random
+found	LUMBERRY	261	random
+found	LUMBERRY	284	random
+found	LUMBERRY	409	random
+found	LUMBERRY	437	random
+found	LUMBERRY	490	random
+found	LUMBERRY	836	random
+found	LUMBERRY	9	random
+found	LUMINOUSMOSS	811	
+found	LUNARFEATHER	168	
+found	LUNARFEATHER	214	
+found	LUNARFEATHER	23	
+found	LUNARFEATHER	418	
+found	LUNARFEATHER	478	
 found	MAGMARIZER	561	
 found	MAGNETSTONE	154	
 found	MASTERBALL	758	
 found	MAXELIXIR	198	
+found	MAXELIXIR	299	
 found	MAXELIXIR	329	
+found	MAXELIXIR	362	
 found	MAXELIXIR	635	
+found	MAXELIXIR	777	
 found	MAXETHER	31	
 found	MAXETHER	349	
 found	MAXPOTION	154	
@@ -1173,8 +1350,12 @@ found	MAXPOTION	485
 found	MAXPOTION	495	
 found	MAXPOTION	603	
 found	MAXPOTION	668	
+found	MAXPOTION	781	
+found	MAXREPEL	322	
+found	MAXREPEL	323	
 found	MAXREPEL	559	
 found	MAXREPEL	670	
+found	MAXREPEL	776	
 found	MAXREVIVE	108	
 found	MAXREVIVE	146	
 found	MAXREVIVE	181	
@@ -1185,19 +1366,28 @@ found	MAXREVIVE	349
 found	MAXREVIVE	350	
 found	MAXREVIVE	457	
 found	MAXREVIVE	485	
+found	MAXREVIVE	776	
+found	MEADOWPLATE	677	
+found	MEADOWPLATE	95	
 found	METALCOAT	364	
+found	METALCOAT	47	
+found	MINDPLATE	108	
+found	MINDPLATE	677	
 found	MIRACLESEED	486	
 found	MOONSTONE	173	
 found	MOONSTONE	258	
 found	MOONSTONE	485	
+found	MOONSTONE	494	
 found	MOONSTONE	51	
 found	MOONSTONE	767	
+found	MYSTICWATER	10	
 found	MYSTICWATER	310	
 found	NETWORKCHIP	528	
 found	NEVERMELTICE	670	
 found	NUGGET	147	
 found	NUGGET	155	
 found	NUGGET	254	
+found	NUGGET	323	
 found	NUGGET	342	
 found	NUGGET	487	
 found	NUGGET	496	
@@ -1205,27 +1395,74 @@ found	NUGGET	54
 found	NUGGET	564	
 found	NUGGET	654	
 found	NUGGET	655	
+found	NUGGET	806	
 found	ODDINCENSE	214	
 found	OLDGATEAU	696	
+found	OLDPENDANT	227	
+found	ORANBERRY	10	random
+found	ORANBERRY	106	random
+found	ORANBERRY	145	random
+found	ORANBERRY	16	random
+found	ORANBERRY	171	
+found	ORANBERRY	261	random
+found	ORANBERRY	284	random
+found	ORANBERRY	409	random
+found	ORANBERRY	437	random
+found	ORANBERRY	490	random
 found	ORANBERRY	78	
+found	ORANBERRY	836	random
 found	ORANBERRY	9	
+found	ORANBERRY	9	random
 found	OVALSTONE	484	
 found	OVALSTONE	485	
 found	PARLYZHEAL	287	
 found	PARLYZHEAL	36	
 found	PARLYZHEAL	490	
+found	PAYAPABERRY	517	random
+found	PAYAPABERRY	619	random
+found	PAYAPABERRY	826	random
+found	PEARL	162	
+found	PEARL	220	
+found	PEARL	228	
 found	PEARL	437	
+found	PEARL	480	
 found	PEARL	528	
 found	PEARL	559	
 found	PEARL	57	
 found	PEARL	59	
+found	PEARL	609	
 found	PEARL	808	
+found	PECHABERRY	10	random
+found	PECHABERRY	106	random
+found	PECHABERRY	145	random
+found	PECHABERRY	16	random
 found	PECHABERRY	171	
+found	PECHABERRY	261	random
+found	PECHABERRY	284	random
 found	PECHABERRY	31	
+found	PECHABERRY	409	random
+found	PECHABERRY	437	random
 found	PECHABERRY	490	
+found	PECHABERRY	490	random
 found	PECHABERRY	491	
+found	PECHABERRY	836	random
+found	PECHABERRY	9	random
+found	PERSIMBERRY	10	random
+found	PERSIMBERRY	106	random
+found	PERSIMBERRY	145	random
+found	PERSIMBERRY	16	random
+found	PERSIMBERRY	261	random
+found	PERSIMBERRY	284	random
+found	PERSIMBERRY	409	random
+found	PERSIMBERRY	437	random
+found	PERSIMBERRY	490	random
+found	PERSIMBERRY	836	random
+found	PERSIMBERRY	9	random
+found	PICKAXE	16	
 found	PINKANBERRY	51	
 found	PINKANBERRY	531	
+found	PIXIEPLATE	237	
+found	PIXIEPLATE	677	
 found	PIZZA	29	
 found	POISONBARB	484	
 found	POISONMUSHROOM	491	
@@ -1241,22 +1478,32 @@ found	POWERHERB	517
 found	POWERPLANTKEY	755	
 found	PPMAX	19	
 found	PPMAX	254	
+found	PPMAX	362	
 found	PPMAX	668	
 found	PPMAX	95	
 found	PPUP	146	
 found	PPUP	167	
 found	PPUP	198	
+found	PPUP	323	
 found	PPUP	349	
 found	PPUP	431	
 found	PPUP	437	
+found	PPUP	776	
 found	PROTECTOR	47	
 found	PROTEIN	287	
 found	PROTEIN	484	
 found	PROTEIN	662	
 found	PROTEIN	9	
 found	PUREINCENSE	214	
+found	QUALOTBERRY	262	random
+found	QUALOTBERRY	267	random
+found	QUALOTBERRY	428	random
+found	QUALOTBERRY	517	random
+found	QUALOTBERRY	586	random
+found	QUALOTBERRY	730	random
 found	QUICKBALL	668	
 found	QUICKCLAW	485	
+found	RAGECANDYBAR	45	
 found	RAREBONE	342	
 found	RAREBONE	696	
 found	RARECANDY	102	
@@ -1267,22 +1514,48 @@ found	RARECANDY	187
 found	RARECANDY	198	
 found	RARECANDY	304	
 found	RARECANDY	31	
+found	RARECANDY	322	
 found	RARECANDY	495	
 found	RARECANDY	506	
 found	RARECANDY	655	
 found	RARECANDY	758	
+found	RARECANDY	776	
+found	RARECANDY	780	
+found	RARECANDY	781	
+found	RAWSTBERRY	10	random
+found	RAWSTBERRY	106	random
+found	RAWSTBERRY	145	random
+found	RAWSTBERRY	16	random
+found	RAWSTBERRY	261	random
+found	RAWSTBERRY	284	random
+found	RAWSTBERRY	409	random
+found	RAWSTBERRY	437	random
+found	RAWSTBERRY	490	random
+found	RAWSTBERRY	836	random
+found	RAWSTBERRY	9	random
 found	REAPERCLOTH	704	
+found	REAPERCLOTH	779	
 found	REDSCARF	670	
+found	REGITABLET	815	
+found	RELICBAND	609	
 found	RELICCOPPER	488	
+found	RELICCOPPER	606	
+found	RELICCOPPER	609	
 found	RELICCOPPER	762	
+found	RELICCOPPER	815	
+found	RELICCROWN	606	
 found	RELICCROWN	762	
 found	RELICGOLD	559	
 found	RELICGOLD	564	
 found	RELICSILVER	488	
+found	RELICSILVER	609	
+found	RELICSILVER	815	
 found	RELICSTATUE	487	
 found	RELICVASE	174	
 found	RELICVASE	488	
+found	RELICVASE	609	
 found	REPEL	197	
+found	REPEL	323	
 found	REPEL	349	
 found	REPEL	561	
 found	REVIVALHERB	51	
@@ -1298,22 +1571,50 @@ found	REVIVE	46
 found	REVIVE	562	
 found	REVIVE	85	
 found	REVIVE	9	
+found	RINDOBERRY	517	random
+found	RINDOBERRY	619	random
+found	RINDOBERRY	826	random
+found	ROCKETID	108	
 found	ROCKINCENSE	214	
 found	ROSEINCENSE	214	
 found	RUBY	569	
+found	SACREDASH	362	
+found	SAPPHIRE	685	
 found	SEAINCENSE	214	
 found	SECRETCAPSULE	539	
 found	SHARPBEAK	486	
 found	SHEDSHELL	437	
 found	SHINYSTONE	570	
+found	SHOALSHELL	606	
 found	SHOCKDRIVE	622	
+found	SHUCABERRY	517	random
+found	SHUCABERRY	619	random
+found	SHUCABERRY	826	random
 found	SILPHSCOPE	457	
 found	SILVERPOWDER	95	
+found	SITRUSBERRY	10	random
+found	SITRUSBERRY	106	random
+found	SITRUSBERRY	145	random
+found	SITRUSBERRY	16	random
+found	SITRUSBERRY	261	random
+found	SITRUSBERRY	284	random
+found	SITRUSBERRY	409	random
+found	SITRUSBERRY	437	random
+found	SITRUSBERRY	490	random
+found	SITRUSBERRY	836	random
+found	SITRUSBERRY	9	random
+found	SKYPLATE	230	
+found	SKYPLATE	677	
 found	SMOOTHROCK	349	
 found	SOFTSAND	487	
 found	SPELLTAG	403	
 found	SPELLTAG	512	
+found	SPLASHPLATE	1	
+found	SPLASHPLATE	677	
+found	SPOOKYPLATE	359	
+found	SPOOKYPLATE	677	
 found	SPRAYDUCK	629	
+found	STABLEMULCH	195	random
 found	STARDUST	102	
 found	STARDUST	105	
 found	STARDUST	34	
@@ -1328,26 +1629,43 @@ found	STARPIECE	235
 found	STARPIECE	528	
 found	STARPIECE	827	
 found	STICKYBARB	444	
+found	STONEPLATE	380	
+found	STONEPLATE	677	
 found	STRANGEPLANT	485	
+found	STRANGEPRISM	323	
 found	STRANGEPRISM	413	
+found	STRANGEPRISM	47	
 found	STRANGEPRISM	767	
 found	STRANGEPRISM	800	
+found	SUNSTONE	230	
 found	SUNSTONE	564	
 found	SUPERPOTION	105	
 found	SUPERPOTION	143	
 found	SUPERPOTION	185	
 found	SUPERPOTION	28	
+found	SUPERPOTION	322	
 found	SUPERPOTION	350	
 found	SUPERPOTION	36	
 found	SUPERPOTION	437	
 found	SUPERPOTION	655	
 found	SUPERPOTION	665	
+found	SUPERREPEL	299	
 found	SUPERREPEL	431	
 found	SUPERREPEL	438	
 found	SUPERREPEL	446	
 found	SUPERREPEL	496	
 found	SUPERSPLICERS	147	
+found	SUPERSPLICERS	265	
 found	SUPERSPLICERS	668	
+found	TAMATOBERRY	262	random
+found	TAMATOBERRY	267	random
+found	TAMATOBERRY	428	random
+found	TAMATOBERRY	517	random
+found	TAMATOBERRY	586	random
+found	TAMATOBERRY	730	random
+found	TANGABERRY	517	random
+found	TANGABERRY	619	random
+found	TANGABERRY	826	random
 found	THUNDERSTONE	197	
 found	THUNDERSTONE	198	
 found	TINYMUSHROOM	104	
@@ -1355,6 +1673,7 @@ found	TINYMUSHROOM	286
 found	TINYMUSHROOM	491	
 found	TM01	437	
 found	TM02	145	
+found	TM04	323	
 found	TM05	288	
 found	TM07	54	
 found	TM08	79	
@@ -1363,13 +1682,16 @@ found	TM10	8
 found	TM105	143	
 found	TM106	767	
 found	TM107	662	
+found	TM108	597	
 found	TM114	563	
+found	TM12	312	
 found	TM121	608	
 found	TM14	187	
 found	TM16	564	
 found	TM17	265	
 found	TM18	9	
 found	TM19	8	
+found	TM20	322	
 found	TM23	287	
 found	TM25	144	
 found	TM27	237	
@@ -1398,6 +1720,7 @@ found	TM62	485
 found	TM63	108	
 found	TM64	187	
 found	TM65	488	
+found	TM66	138	
 found	TM67	285	
 found	TM68	72	
 found	TM70	146	
@@ -1418,7 +1741,10 @@ found	TM91	143
 found	TM92	663	
 found	TM93	154	
 found	TM94	51	
+found	TM95	351	
 found	TM96	827	
+found	TOXICPLATE	472	
+found	TOXICPLATE	677	
 found	TWISTEDSPOON	95	
 found	ULTRABALL	294	
 found	ULTRABALL	304	
@@ -1427,6 +1753,10 @@ found	ULTRABALL	431
 found	ULTRABALL	51	
 found	ULTRABALL	528	
 found	ULTRABALL	663	
+found	ULTRABALL	780	
+found	WACANBERRY	517	random
+found	WACANBERRY	619	random
+found	WACANBERRY	826	random
 found	WAILMERPAIL	539	
 found	WATERSTONE	1	
 found	WATERSTONE	283	
@@ -1434,100 +1764,94 @@ found	WATERSTONE	51
 found	WAVEINCENSE	214	
 found	WISEGLASSES	635	
 found	XACCURACY	288	
+found	XACCURACY	298	
 found	XACCURACY	663	
 found	XDEFEND	666	
 found	XDEFEND2	265	
 found	XSPECIAL	14	
 found	XSPECIAL	670	
 found	XSPEED	173	
+found	YACHEBERRY	517	random
+found	YACHEBERRY	619	random
+found	YACHEBERRY	826	random
+found	ZAPPLATE	19	
+found	ZAPPLATE	677	
 found	ZINC	285	
 found	ZINC	293	
-gift	ABRA	510	9
-gift	B142H130	121	42
-gift	B142H130	208	42
-gift	B467H466	829	50
-gift	B51H59	121	41
-gift	B51H59	208	41
-gift	B57H9	121	42
-gift	B57H9	208	42
-gift	B71H141	121	37
-gift	B71H141	208	37
-gift	B94H65	121	42
-gift	B94H65	208	42
-gift	BELDUM	360	5
-gift	BIDOOF	311	10
-gift	CHIKORITA	239	15
-gift	CHIKORITA	472	5
-gift	CHIKORITA	757	25
-gift	CHIKORITA	77	5
-gift	CHIMCHAR	567	20
-gift	CLEFAIRY	510	14
+gift	ABRA	510	9	For 200 coins.
+gift	B27H174	51	13	On the police's side.
+gift	B32H174	428	13	On Team Rocket's side.
+gift	B41H252	6	20	On Team Rocket's quests.
+gift	B467H466	829	50	For finishing the band quest.
+gift	BELDUM	360	5	After the Violet City Gym.
+gift	CHIKORITA	239	15	After 40 fusions. Pick 1 of 3.
+gift	CHIKORITA	325	5	With 10 badges. Pick 1 of 3.
+gift	CHIKORITA	757	25	Pick 1 of 3.
+gift	CHIMCHAR	567	20	After a talk in Knot Island's Pokémon Center. Pick 1 of 3.
+gift	CLEFAIRY	510	14	For 750 coins.
 gift	CRESSELIA	821	50
-gift	CYNDAQUIL	239	15
-gift	CYNDAQUIL	472	5
-gift	CYNDAQUIL	757	25
-gift	CYNDAQUIL	77	5
+gift	CYNDAQUIL	239	15	After 40 fusions. Pick 1 of 3.
+gift	CYNDAQUIL	325	5	With 10 badges. Pick 1 of 3.
+gift	CYNDAQUIL	757	25	Pick 1 of 3.
 gift	DARKRAI	823	50
-gift	DIANCIE	51	30
-gift	DRATINI	510	21
-gift	EEVEE	509	20
-gift	EKANS	51	12
-gift	ELEKID	509	20
-gift	F130M142	108	46
-gift	F34M6	108	48
-gift	F38M18	108	45
-gift	F3M101	108	46
-gift	F52M65	108	45
+gift	DIANCIE	51	30	For finishing the island's story.
+gift	DRATINI	510	21	For 6,000 coins.
+gift	EEVEE	509	20	For finishing the walk quest.
+gift	EKANS	51	12	On Team Rocket's side. Pick 1 of 3.
+gift	ELEKID	509	20	For finishing the walk quest, if Eevee was swapped for it.
 gift	GIBLE	336	25
-gift	HITMONCHAN	191	40
-gift	HITMONLEE	191	40
-gift	HITMONTOP	191	40
-gift	HITMONTOP	314	80
+gift	HITMONCHAN	191	40	For beating the Dojo's master. Pick 1 of 3.
+gift	HITMONLEE	191	40	For beating the Dojo's master. Pick 1 of 3.
+gift	HITMONTOP	191	40	For beating the Dojo's master. Pick 1 of 3.
 gift	HONEDGE	513	10
 gift	JIRACHI	724	20
-gift	KABUTO	381	1
-gift	KOFFING	51	12
-gift	LAPRAS	665	25
-gift	LUCARIO	332	45
+gift	KOFFING	51	12	On Team Rocket's side. Pick 1 of 3.
+gift	LAPRAS	665	25	For saving all 14 workers.
+gift	LUCARIO	332	45	For the Old Pendant.
 gift	LUVDISC	81	5
-gift	MAGIKARP	379	5
-gift	MUDKIP	77	5
-gift	OMANYTE	381	1
-gift	P10122	42	25
-gift	P13415	42	25
-gift	P20276	42	25
+gift	MAGIKARP	379	5	For $500.
+gift	MAREANIE	600	30	For beating the Gym Leader there.
+gift	MUDKIP	659	5	After the Elite Four and the first 4 Johto Gyms. Pick 1 of 3.
+gift	MUDKIP	77	5	After the Elite Four and the first 4 Johto Gyms. Pick 1 of 3.
+gift	ORICORIO_4	380	15	For finishing the flower quest.
 gift	PINECO	460	10
-gift	PINSIR	510	18
-gift	PIPLUP	567	20
-gift	PORYGON	384	20
-gift	PORYGON	510	24
-gift	SCRAGGY	171	30
-gift	SCYTHER	510	18
-gift	SNORLAX	121	30
-gift	SNORLAX	208	30
-gift	SNUBBULL	51	15
-gift	SWIRLIX	29	20
-gift	TORCHIC	77	5
-gift	TORKOAL	30	20
-gift	TOTODILE	239	15
-gift	TOTODILE	472	5
-gift	TOTODILE	757	25
-gift	TOTODILE	77	5
-gift	TREECKO	77	5
-gift	TURTWIG	567	20
-gift	WOOPER	464	15
-gift	ZUBAT	51	12
+gift	PINSIR	510	18	For 4,000 coins.
+gift	PIPLUP	567	20	After a talk in Knot Island's Pokémon Center. Pick 1 of 3.
+gift	PORYGON	510	24	For 9,999 coins.
+gift	SCRAGGY	171	30	On Team Rocket's quests.
+gift	SCYTHER	510	18	For 4,000 coins.
+gift	SMEARGLE	114	40	For winning the dance.
+gift	SNUBBULL	51	15	On the police's side.
+gift	SWIRLIX	29	20	For finishing the kitchen quest.
+gift	TORCHIC	659	5	After the Elite Four and the first 4 Johto Gyms. Pick 1 of 3.
+gift	TORCHIC	77	5	After the Elite Four and the first 4 Johto Gyms. Pick 1 of 3.
+gift	TORKOAL	30	20	After the Vermillion City Gym.
+gift	TOTODILE	239	15	After 40 fusions. Pick 1 of 3.
+gift	TOTODILE	325	5	With 10 badges. Pick 1 of 3.
+gift	TOTODILE	757	25	Pick 1 of 3.
+gift	TREECKO	659	5	After the Elite Four and the first 4 Johto Gyms. Pick 1 of 3.
+gift	TREECKO	77	5	After the Elite Four and the first 4 Johto Gyms. Pick 1 of 3.
+gift	TURTWIG	567	20	After a talk in Knot Island's Pokémon Center. Pick 1 of 3.
+gift	WOOPER	464	15	For an Old Boot.
+gift	ZUBAT	51	12	On Team Rocket's side. Pick 1 of 3.
 given	ABILITYBALL	180	
+given	AGUAVBERRY	204	random
 given	ANTIDOTE	57	
 given	ARMORFOSSIL	406	
+given	ASPEARBERRY	204	random
 given	AURORATICKET	562	
 given	AURORATICKET	612	
+given	AZUREFLUTE	545	
+given	BABIRIBERRY	517	random
 given	BALMMUSHROOM	460	
 given	BANDLOGO	825	
+given	BEER	114	
+given	BEER	115	
 given	BERRYJUICE	265	
+given	BERRYJUICE	380	
 given	BICYCLE	7	
+given	BIGNUGGET	155	
 given	BIGNUGGET	334	
-given	BINDINGBAND	143	
 given	BLACKFLUTE	380	
 given	BLUEFLUTE	19	
 given	BOXLINK	129	
@@ -1540,7 +1864,6 @@ given	BOXLINK	568
 given	BOXLINK	604	
 given	BOXLINK	65	
 given	BRICKS	380	
-given	BRONZEEMBLEM	546	
 given	BUGGEM	491	
 given	BURNHEAL	173	
 given	BURNHEAL	59	
@@ -1549,11 +1872,22 @@ given	CARBOS	406
 given	CARDKEY	663	
 given	CASTELIACONE	437	
 given	CASTELIACONE	475	
+given	CHERIBERRY	204	random
+given	CHESTOBERRY	204	random
+given	CHILANBERRY	517	random
+given	CHOPLEBERRY	517	random
 given	CLAWFOSSIL	17	
 given	CLEVERWING	437	
+given	CLIMBINGGEAR	670	
+given	COBABERRY	517	random
 given	COFFEE	406	
 given	COINCASE	406	
+given	COLBURBERRY	517	random
 given	COMETSHARD	332	
+given	COMETSHARD	828	
+given	CORRUPTEDFEATHER	821	
+given	DARKSTONE	579	
+given	DAWNSTONE	249	
 given	DEBUGGER	129	
 given	DEBUGGER	138	
 given	DEBUGGER	314	
@@ -1581,7 +1915,6 @@ given	DEVONSCOPE	846
 given	DIAMOND	111	
 given	DIAMONDNECKLACE	533	
 given	DIREHIT	146	
-given	DNAREVERSER	121	
 given	DNAREVERSER	51	
 given	DNASPLICERS	171	
 given	DNASPLICERS	51	
@@ -1589,12 +1922,16 @@ given	DNASPLICERS	81
 given	DOMEFOSSIL	136	
 given	DREAMMIRROR	624	
 given	DUSKBALL	350	
+given	DUSKSTONE	249	
 given	DYNAMITE	364	
 given	ELIXIR	92	
 given	EMERGENCYWHISTLE	51	
+given	ENERGYPOWDER	113	
 given	ESCAPEROPE	181	
 given	ETHER	495	
+given	EXPALL	213	
 given	EXPSHARE	246	
+given	EXPSHARE	80	
 given	FANCYMEAL	194	
 given	FAVORITEOUTFIT	111	
 given	FAVORITEOUTFIT	136	
@@ -1612,7 +1949,9 @@ given	FAVORITEOUTFIT	478
 given	FAVORITEOUTFIT	565	
 given	FAVORITEOUTFIT	576	
 given	FAVORITEOUTFIT	846	
+given	FIGYBERRY	204	random
 given	FRESHWATER	112	
+given	FRESHWATER	113	
 given	FRESHWATER	152	
 given	FRESHWATER	221	
 given	FRESHWATER	24	
@@ -1631,15 +1970,18 @@ given	FRESHWATER	85
 given	FROSTBALL	282	
 given	FULLHEAL	692	
 given	FULLHEAL	92	
+given	FULLRESTORE	244	
 given	FULLRESTORE	349	
 given	FULLRESTORE	51	
+given	FULLRESTORE	51	random
 given	GENDERBALL	180	
 given	GENIUSWING	437	
-given	GOLDEMBLEM	546	
+given	GOLDENBANANA	565	
 given	GOLDRING	533	
 given	GOODROD	471	
 given	GREATBALL	143	
 given	GREATBALL	246	
+given	HABANBERRY	517	random
 given	HARDSTONE	580	
 given	HEALBALL	51	
 given	HEALTHWING	437	
@@ -1651,47 +1993,70 @@ given	HM01	35
 given	HM02	439	
 given	HM03	107	
 given	HM04	159	
-given	HM04	482	
 given	HM05	325	
 given	HM06	338	
 given	HM07	19	
+given	HM10	778	
+given	IAPAPABERRY	204	random
+given	INCUBATOR	247	
 given	INCUBATOR	274	
 given	INCUBATOR	744	
 given	INFINITEREVERSERS	703	
 given	INFINITESPLICERS	721	
+given	INFINITESPLICERS2	703	
 given	JAWFOSSIL	194	
+given	JETPACK	351	
+given	KASIBBERRY	517	random
+given	KEBIABERRY	517	random
 given	KRABBYLEGS	29	
 given	LAVACOOKIE	12	
 given	LAVACOOKIE	153	
 given	LAVACOOKIE	254	
-given	LEFTOVERS	466	
+given	LEAFSTONE	51	random
 given	LEMONADE	112	
 given	LEMONADE	222	
-given	LEMONADE	267	
 given	LEMONADE	413	
 given	LEMONADE	436	
 given	LEMONADE	437	
+given	LEPPABERRY	204	random
 given	LEVER	437	
 given	LIFEORB	179	
+given	LIGHTSTONE	579	
 given	LOVEBALL	462	
 given	LOVELETTER	462	
 given	LUCKYEGG	478	
 given	LUCKYEGG	562	
+given	LUMBERRY	204	random
+given	LUMBERRY	380	
 given	LUMINOUSMOSS	244	
+given	LUNARFEATHER	823	
 given	MACHETE	222	
 given	MAGICBOOTS	506	
+given	MAGICBOOTS	659	
 given	MAGICBOOTS	77	
-given	MAGNETPASS	112	
+given	MAGOBERRY	204	random
+given	MANKEYPAW	108	
 given	MANSIONKEY	561	
 given	MASTERBALL	246	
+given	MASTERBALL	247	
 given	MASTERBALL	630	
+given	MAXELIXIR	51	random
+given	MAXPOTION	51	random
 given	MAXREVIVE	246	
+given	MAXREVIVE	247	
+given	MAXREVIVE	51	random
 given	MAXREVIVE	92	
+given	METALCOAT	125	
+given	METALPOWDER	136	
+given	MOONSTONE	249	
+given	MOONSTONE	419	
 given	MOONSTONE	466	
+given	MOONSTONE	51	random
 given	MUSCLEWING	437	
 given	NANABBERRY	143	
 given	NETBALL	437	
 given	NETBALL	59	
+given	NUGGET	155	
 given	NUGGET	532	
 given	NUGGET	628	
 given	NUGGET	8	
@@ -1699,32 +2064,39 @@ given	OAKSPARCEL	81
 given	ODDKEYSTONE	400	
 given	OLDAMBER	381	
 given	OLDROD	394	
+given	ORANBERRY	380	
 given	ORANBERRY	458	
+given	PAYAPABERRY	517	random
 given	PEARL	177	
 given	PEARL	58	
 given	PEARL	59	
 given	PEARLSTRING	413	
 given	PEARLSTRING	533	
+given	PECHABERRY	204	random
 given	PECHABERRY	437	
 given	PECHABERRY	491	
 given	PERFECTBALL	180	
+given	PERSIMBERRY	204	random
 given	PINAPBERRY	143	
 given	POKEBALL	143	
 given	POKEBALL	171	
-given	POKEBALL	490	
+given	POKEBALL	659	
 given	POKEBALL	77	
-given	POKEDEX	129	
 given	POKEDOLL	524	
 given	POKEFLUTE	469	
 given	POKERADAR	8	
 given	POTION	78	
+given	PPMAX	114	
 given	PPUP	246	
 given	PRISMSCALE	563	
 given	PROTECTIVEPADS	478	
 given	RACEBIKE	478	
+given	RARECANDY	155	
 given	RARECANDY	177	
+given	RARECANDY	409	
 given	RARECANDY	464	
 given	RARECANDY	630	
+given	RAWSTBERRY	204	random
 given	RAZZBERRY	143	
 given	REDFLUTE	95	
 given	REPEL	379	
@@ -1733,6 +2105,9 @@ given	RESISTWING	437
 given	REVEALGLASS	354	
 given	REVIVALHERB	478	
 given	REVIVE	380	
+given	REVIVE	51	random
+given	RINDOBERRY	517	random
+given	ROCKETBALL	45	
 given	ROCKETBALL	51	
 given	ROCKETMEAL	141	
 given	ROCKGEM	287	
@@ -1743,18 +2118,30 @@ given	SCORCHBALL	282
 given	SCUBAGEAR	564	
 given	SHELLBELL	65	
 given	SHINYBALL	180	
+given	SHINYCHARM	43	
 given	SHINYSTONE	153	
-given	SILVEREMBLEM	546	
+given	SHINYSTONE	249	
+given	SHUCABERRY	517	random
+given	SITRUSBERRY	204	random
+given	SITRUSBERRY	380	
 given	SKULLFOSSIL	406	
 given	SLOWPOKETAIL	230	
 given	SODAPOP	112	
 given	SODAPOP	413	
 given	SODAPOP	436	
 given	SPARKBALL	282	
+given	SPRAYDUCK	600	
 given	SQUIRTBOTTLE	832	
 given	SSTICKET	11	
+given	STARDUST	247	
 given	STARDUST	660	
+given	STARDUST	828	
+given	STARPIECE	494	
+given	STARPIECE	565	
+given	STARPIECE	828	
 given	SUNSTONE	19	
+given	SUNSTONE	249	
+given	SUNSTONE	419	
 given	SUNSTONE	437	
 given	SUNSTONE	466	
 given	SUPERREPEL	287	
@@ -1767,18 +2154,25 @@ given	SWEETHEART	300
 given	SWEETHEART	444	
 given	SWIFTWING	437	
 given	SWIFTWING	517	
+given	TANGABERRY	517	random
+given	TELEPORTER	247	
+given	TM00	45	
 given	TM03	152	
 given	TM06	479	
 given	TM100	363	
 given	TM101	377	
 given	TM104	136	
+given	TM11	1	
+given	TM13	45	
 given	TM13	510	
 given	TM15	510	
 given	TM21	460	
 given	TM22	542	
+given	TM24	45	
 given	TM24	510	
 given	TM26	85	
 given	TM29	182	
+given	TM35	45	
 given	TM35	510	
 given	TM38	221	
 given	TM39	386	
@@ -1786,7 +2180,6 @@ given	TM40	387
 given	TM49	413	
 given	TM55	4	
 given	TM73	24	
-given	TM77	283	
 given	TM78	146	
 given	TM79	647	
 given	TM87	421	
@@ -1813,14 +2206,18 @@ given	ULTRABALL	143
 given	ULTRABALL	8	
 given	UPGRADE	121	
 given	VIRUSBALL	180	
+given	WACANBERRY	517	random
 given	WATERSTONE	159	
+given	WATERSTONE	51	random
 given	WATMELBERRY	437	
 given	WHITEFLUTE	1	
+given	WIKIBERRY	204	random
 given	WOODENPLANKS	79	
 given	XATTACK2	300	
 given	XATTACK3	332	
 given	XDEFEND3	274	
 given	XSPECIAL3	576	
+given	YACHEBERRY	517	random
 given	YELLOWFLUTE	472	
 lilypad	LOMBRE	445	20-30
 lilypad	LOMBRE	484	20-30
@@ -1886,7 +2283,7 @@ shop	CHOICESPECS	786	6 Tokens
 shop	CLEVERWING	240	
 shop	DIAMOND	240	40000
 shop	DIREHIT	433	
-shop	DNAREVERSER	121	200
+shop	DNAREVERSER	121		Price and stock depend on the workers saved.
 shop	DNAREVERSER	260		1
 shop	DNAREVERSER	292		1
 shop	DNAREVERSER	314		1
@@ -1899,7 +2296,7 @@ shop	DNAREVERSER	567		1
 shop	DNAREVERSER	568		1
 shop	DNAREVERSER	604		1
 shop	DNAREVERSER	81		1
-shop	DNASPLICERS	121	300
+shop	DNASPLICERS	121		Price and stock depend on the workers saved.
 shop	DNASPLICERS	260	
 shop	DNASPLICERS	292	
 shop	DNASPLICERS	314	
@@ -1915,7 +2312,7 @@ shop	DNASPLICERS	81
 shop	DRAGONSCALE	786	12 Tokens
 shop	DUBIOUSDISC	786	10 Tokens
 shop	ELECTIRIZER	786	12 Tokens
-shop	ELIXIR	247	5000
+shop	ELIXIR	247	5000 Points
 shop	ENERGYPOWDER	240	
 shop	ENERGYROOT	240	
 shop	ESCAPEROPE	260		1
@@ -1930,11 +2327,10 @@ shop	ESCAPEROPE	567		1
 shop	ESCAPEROPE	568		1
 shop	ESCAPEROPE	604		1
 shop	ESCAPEROPE	81		1
-shop	ETHER	247	1500
+shop	ETHER	247	1500 Points
 shop	EVERSTONE	435	
 shop	EVIOLITE	786	10 Tokens
-shop	EXPSHARE	121	11000
-shop	EXPSHARE	121	8000
+shop	EXPSHARE	121		Price and stock depend on the workers saved.
 shop	FAIRYGEM	515	
 shop	FASTBALL	146	
 shop	FIRECRACKER	173	
@@ -2044,7 +2440,7 @@ shop	ICEHEAL	568		1
 shop	ICEHEAL	604		1
 shop	ICEHEAL	81		1
 shop	ICESTONE	435	
-shop	INCUBATOR	247	35000
+shop	INCUBATOR	247	35000 Points
 shop	INCUBATOR	308	45000
 shop	INCUBATOR	786	2 Tokens
 shop	INCUBATOR_NORMAL	308	1800
@@ -2054,14 +2450,14 @@ shop	KINGSROCK	786	10 Tokens
 shop	LAVACOOKIE	240	
 shop	LEAFSTONE	435	
 shop	LEFTOVERS	786	10 Tokens
-shop	LINKINGCORD	247	20000
+shop	LINKINGCORD	247	20000 Points
 shop	LINKINGCORD	786	10 Tokens
 shop	LUREBALL	471	
 shop	MAGMARIZER	786	12 Tokens
 shop	MANKEYPAW	133	
-shop	MAXELIXIR	247	7500
-shop	MAXETHER	247	3000
-shop	MAXPOTION	121	1500
+shop	MAXELIXIR	247	7500 Points
+shop	MAXETHER	247	3000 Points
+shop	MAXPOTION	121		Price and stock depend on the workers saved.
 shop	MAXPOTION	260		7
 shop	MAXPOTION	292		7
 shop	MAXPOTION	314		7
@@ -2138,8 +2534,8 @@ shop	POTION	568
 shop	POTION	604	
 shop	POTION	81	
 shop	POWERHERB	240	
-shop	PPMAX	247	15000
-shop	PPUP	247	10000
+shop	PPMAX	247	15000 Points
+shop	PPUP	247	10000 Points
 shop	PREMIERBALL	251	
 shop	PRISMSCALE	786	10 Tokens
 shop	PROTEIN	433	
@@ -2219,8 +2615,7 @@ shop	SUPERREPEL	567		3
 shop	SUPERREPEL	568		3
 shop	SUPERREPEL	604		3
 shop	SUPERREPEL	81		3
-shop	SUPERSPLICERS	121	11000
-shop	SUPERSPLICERS	121	800
+shop	SUPERSPLICERS	121		Price and stock depend on the workers saved.
 shop	SUPERSPLICERS	260		4
 shop	SUPERSPLICERS	292		4
 shop	SUPERSPLICERS	314		4
@@ -2254,7 +2649,7 @@ shop	TM45	433
 shop	TOXICBALL	282	
 shop	TRADEBALL	180	
 shop	TUNNELMAIL	435	
-shop	ULTRABALL	121	800
+shop	ULTRABALL	121		Price and stock depend on the workers saved.
 shop	ULTRABALL	251	
 shop	ULTRABALL	260		4
 shop	ULTRABALL	292		4
@@ -2268,7 +2663,7 @@ shop	ULTRABALL	567		4
 shop	ULTRABALL	568		4
 shop	ULTRABALL	604		4
 shop	ULTRABALL	81		4
-shop	UPGRADE	121	2050
+shop	UPGRADE	121		Price and stock depend on the workers saved.
 shop	UPGRADE	786	5 Tokens
 shop	VIRUSBALL	180	
 shop	WATERSTONE	435	
@@ -2287,70 +2682,66 @@ shop	XSPEED	433
 shop	XSPEED2	786	1 Tokens
 shop	YELLOWFLUTE	240	
 shop	ZINC	433	
-trade	B109H81	155	
-trade	B10H19	490	
-trade	B113H118	413	
-trade	B11H21	490	
-trade	B129H74	495	
-trade	B132H52	240	
-trade	B17H2	437	
-trade	B19H1	9	
-trade	B21H60	9	
-trade	B22H5	437	
-trade	B23H10	490	
-trade	B23H13	490	
-trade	B23H48	9	
-trade	B27H41	490	
-trade	B27H48	9	
-trade	B37H100	350	
-trade	B41H10	491	
-trade	B41H13	491	
-trade	B46H10	490	
-trade	B4H54	495	
-trade	B52H39	350	
-trade	B58H79	495	
-trade	B66H109	350	
-trade	B74H129	495	
-trade	B77H100	34	
-trade	B79H46	9	
-trade	B79H58	34	
-trade	B95H43	9	
-trade	BELLSPROUT	371	
-trade	BULBASAUR	80	
-trade	CHANSEY	209	
-trade	CHARMANDER	80	
-trade	DODUO	25	
-trade	ELECTRODE	209	
-trade	ELEKID	498	
-trade	EXEGGCUTE	25	
-trade	FARFETCHD	395	
-trade	GLIGAR	482	
-trade	GROWLITHE	17	
-trade	HERACROSS	82	
-trade	LARVITAR	170	
-trade	MAGBY	498	
-trade	MAREEP	256	
-trade	MRMIME	92	
-trade	MUDKIP	137	
-trade	MUDKIP	42	
-trade	POLIWAG	12	
-trade	PONYTA	408	
-trade	PSYDUCK	20	
-trade	SEEL	17	
-trade	SEEL	209	
-trade	SKARMORY	130	
-trade	SLOWPOKE	20	
-trade	SNEASEL	239	
-trade	SQUIRTLE	80	
-trade	TORCHIC	137	
-trade	TORCHIC	42	
-trade	TREECKO	137	
-trade	TREECKO	42	
-trade	TYROGUE	392	
-trade	VOLTORB	25	
-trade	YANMA	5	
+trade	B109H81	155	type:ELECTRIC level:15
+trade	B10H19	490	level:10
+trade	B113H118	413	type:GRASS type:FAIRY
+trade	B129H74	495	type:GROUND level:15
+trade	B132H52	240	first:Trainer
+trade	B17H2	437	species:WARTORTLE
+trade	B19H1	9	level:20
+trade	B21H60	9	type:ROCK
+trade	B22H5	437	species:WARTORTLE
+trade	B23H10	490	level:10
+trade	B23H13	490	level:10
+trade	B23H48	9	type:POISON level:14
+trade	B27H48	9	type:POISON level:14
+trade	B37H100	350	move:SING level:20
+trade	B41H10	491	type:BUG
+trade	B41H13	491	type:BUG
+trade	B46H10	490	level:11
+trade	B4H54	495	type:FAIRY
+trade	B52H39	350	move:FLASH
+trade	B58H79	495	type:FAIRY
+trade	B66H109	350	move:SING level:20
+trade	B74H129	495	type:GROUND level:15
+trade	B77H100	34	catch:50
+trade	B79H46	9	type:ROCK
+trade	B79H58	34	catch:50
+trade	B95H43	9	level:17
+trade	BELLSPROUT	371	species:SPEAROW
+trade	BULBASAUR	80	type:FIRE	Which trade depends on your starter.
+trade	CHANSEY	209	species:CLEFABLE
+trade	CHARMANDER	80	type:WATER	Which trade depends on your starter.
+trade	DODUO	25	species:VOLTORB
+trade	ELECTRODE	209	species:RAICHU
+trade	ELEKID	498	species:EEVEE	Not in Reversed mode.
+trade	EXEGGCUTE	25	species:VOLTORB
+trade	FARFETCHD	395	species:SPEAROW
+trade	GROWLITHE	17	species:SHELLDER
+trade	HERACROSS	82	species:PINSIR
+trade	LARVITAR	170	species:DRATINI
+trade	MAGBY	498	species:EEVEE	Only in Reversed mode.
+trade	MAREEP	256	species:VENONAT
+trade	MRMIME	92	species:ABRA
+trade	MUDKIP	137	species:TOTODILE	After Oak's Lab gives you a Hoenn starter. Which trade depends on it.
+trade	MUDKIP	42	species:SQUIRTLE	After Oak's Lab gives you a Hoenn starter. Which trade depends on it.
+trade	POLIWAG	12	species:RATTATA	After the Cerulean City Gym.
+trade	PONYTA	408	species:RAICHU
+trade	PSYDUCK	20	species:KADABRA	Only in Reversed mode.
+trade	SEEL	17	species:DROWZEE
+trade	SEEL	209	species:PONYTA
+trade	SKARMORY	130	species:DODRIO
+trade	SLOWPOKE	20	species:MEOWTH	Not in Reversed mode.
+trade	SNEASEL	239	species:LICKITUNG
+trade	SQUIRTLE	80	type:GRASS	Which trade depends on your starter.
+trade	TORCHIC	137	species:CYNDAQUIL	After Oak's Lab gives you a Hoenn starter. Which trade depends on it.
+trade	TORCHIC	42	species:CHARMANDER	After Oak's Lab gives you a Hoenn starter. Which trade depends on it.
+trade	TREECKO	137	species:CHIKORITA	After Oak's Lab gives you a Hoenn starter. Which trade depends on it.
+trade	TREECKO	42	species:BULBASAUR	After Oak's Lab gives you a Hoenn starter. Which trade depends on it.
+trade	TYROGUE	392	species:MANKEY
+trade	VOLTORB	25	species:EKANS
+trade	YANMA	5	species:PARAS
 tutor	ANCIENTPOWER	209	
-tutor	BOUNCE	507	
 tutor	BUGBITE	511	
 tutor	CRABHAMMER	464	
 tutor	DARKPULSE	467	
@@ -2366,7 +2757,6 @@ tutor	GRAVITY	264
 tutor	GUNKSHOT	663	
 tutor	HEATWAVE	472	
 tutor	HIDDENPOWER	677	
-tutor	HYPERVOICE	17	
 tutor	ICEPUNCH	408	
 tutor	IRONDEFENSE	154	
 tutor	IRONHEAD	476	

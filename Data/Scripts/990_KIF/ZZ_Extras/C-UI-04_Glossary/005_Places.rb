@@ -1,8 +1,11 @@
 #===============================================================================
 # Glossary – places from Data/KIF/glossary.txt (made from the maps when a
 # version is released; not by hand):
-#   place  map  name  tags    (terrain tags on it)      closed  maps nobody can get to
-#   kind   id   map  extra  badges (a shop's)    kinds in GIVES (Pokémon) and SPOTS (items, moves)
+#   place  map  name  tags  rocks   (terrain tags on it, "rocks" where some can be smashed)
+#   closed  maps nobody can get to
+#   kind   id   map  extra  note    kinds in GIVES (Pokémon) and SPOTS (items, moves)
+#     extra: a level, a price, what a trade asks for, "random" for one of several
+#     note: what it waits for or costs; for a shop the badges it takes
 #===============================================================================
 module KIF
   module Glossary
@@ -20,8 +23,8 @@ module KIF
 
     def places
       return @places ||= begin
-        out = { :names => {}, :tags => {}, :closed => {}, :by => Hash.new { |h, k| h[k] = [] } }
-        lines = File.file?(DATA_FILE) ? File.binread(DATA_FILE).force_encoding("UTF-8").split(/\r?\n/) : []
+        out = { :names => {}, :tags => {}, :rocks => {}, :closed => {}, :by => Hash.new { |h, k| h[k] = [] } }
+        lines = File.file?(DATA_FILE) ? File.binread(DATA_FILE).force_encoding("UTF-8").scrub("?").split(/\r?\n/) : []
         lines.each do |l|
           next if l.start_with?("#")
           kind, a, b, c, e = l.split("\t")
@@ -29,30 +32,30 @@ module KIF
           when "place"
             out[:names][a.to_i] = b
             out[:tags][a.to_i] = c.to_s.split.map(&:to_i)
-          when "closed" then a.split.each { |m| out[:closed][m.to_i] = true }
-          else out[:by][[kind, a]] << [b.to_i, c.to_s, e.to_i]
+            out[:rocks][a.to_i] = true if e == "rocks"
+          when "closed" then a.to_s.split.each { |m| out[:closed][m.to_i] = true }
+          else out[:by][[kind, a]] << [b.to_i, c.to_s, e.to_s]
           end
         end
+        KIF.log("Glossary: no places in #{DATA_FILE}") if out[:names].empty?
         out
       end
     end
 
-    # maps PIF's files can't lead to; diving goes through the map's own data
+    # the file is gone or can't be read: no page knows where anything is
+    def places_missing?
+      return places[:names].empty?
+    end
+
     def open_map?(map)
-      return false unless places[:names][map]
-      return true unless places[:closed][map]
-      @dives ||= begin
-        d = {}
-        GameData::MapMetadata.each { |m| d[m.dive_map_id] = true if m.dive_map_id && !places[:closed][m.id] }
-        d
-      end
-      return @dives[map] ? true : false
+      return places[:names][map] && !places[:closed][map] ? true : false
     end
 
     # Some tables are for grass or water their map doesn't have
     def ground_for?(map, type)
       data = GameData::EncounterType.get(type)
       tags = (places[:tags][map] || []).map { |n| GameData::TerrainTag.try_get(n) }.compact
+      return places[:rocks][map] ? true : false if type == :RockSmash
       return tags.any?(&:can_fish) if [:water, :fishing].include?(data.type)
       return true if data.type != :land
       base = TIMES.inject(type.to_s) { |s, t| s.length > t.length ? s.delete_suffix(t) : s }
@@ -103,19 +106,43 @@ module KIF
       rows << row(_INTL("Oak's Lab"), nil, _INTL("One of the first three to pick from.")) if starters.include?(sp)
       GIVES.each do |kind, label|
         list = places[:by][[kind, sp.to_s]]
-        next if list.empty?
-        if kind_random?(kind)
-          rows << row(_INTL(label), nil, _INTL("Randomized in this save."))
-          next
-        end
-        list.each do |map, extra, _b|
+        random, list = kind_random?(kind) ? list.partition { |map, *_r| !kept?(map) } : [[], list]
+        rows << row(_INTL(label), nil, _INTL("Randomized in this save.")) unless random.empty?
+        list.each do |map, extra, note|
           text = _INTL(label)
-          text += ", " + _INTL("Lv {1}", extra) if kind != "fossil" && !extra.empty?
+          text += " " + asks_text(extra) if kind == "trade" && !extra.empty?
+          text += ", " + _INTL("Lv {1}", extra) if !%w[fossil trade].include?(kind) && !extra.empty?
           text += ": " + GameData::Item.get(extra.to_sym).name if kind == "fossil" && GameData::Item.exists?(extra.to_sym)
+          text += ". " + _INTL(note) unless note.empty?
           rows << row(place(map), nil, text)
         end
       end
       return rows.uniq
+    end
+
+    # Pinkan Island stays as it is while the Randomizer module is on
+    def kept?(map)
+      return rand_on? && KIF::Rand.pinkan?(map)
+    end
+
+    # what a trade wants, from "type:GRASS level:14"
+    def asks_text(asks)
+      type = []
+      noun = _INTL("any Pokémon")
+      more = ""
+      asks.split.each do |ask|
+        what, x = ask.split(":")
+        case what
+        when "species" then noun = GameData::Species.get(x.to_sym).name
+        when "type" then type << GameData::Type.get(x.to_sym).name
+        when "level" then more = _INTL(" at Lv {1} or higher", x)
+        when "move" then more = _INTL(" that knows {1}", GameData::Move.get(x.to_sym).name) + more
+        when "catch" then more = _INTL(" with a catch rate of {1} or less", x)
+        when "first" then noun = _INTL("the first Pokémon in your party")
+        end
+      end
+      noun = _INTL("any {1} type", type.join("/")) unless type.empty?
+      return _INTL("for {1}", noun + more)
     end
 
     # Would the randomizer give something else there? (007_RandItems)
@@ -150,7 +177,7 @@ module KIF
         next if list.empty?
         random, list = list.partition { |map, *_r| item_random?(item, kind, map) }
         rows << row(_INTL(label), nil, _INTL("Randomized in this save.")) unless random.empty?
-        list.each { |map, price, badges| rows << row(place(map), price_text(price), sold_text(label, badges)) }
+        list.each { |map, extra, note| rows << (kind == "shop" ? row(place(map), price_text(extra), sold_text(label, note)) : row(place(map), nil, extra == "random" ? _INTL("{1}, one of several at random", _INTL(label)) : _INTL(label))) }
       end
       reward = QUEST_REWARDS.find { |q| q.item == id }
       rows << row(_INTL("Hotel quest reward"), nil, item_random?(item, "given") ? _INTL("Randomized in this save.") : (reward.nb_quests == 1 ? _INTL("After 1 quest. Ask in a hotel.") : _INTL("After {1} quests. Ask in a hotel.", reward.nb_quests))) if reward
@@ -158,15 +185,19 @@ module KIF
       return rows.uniq + (item.is_machine? ? [] : holder_rows(id))
     end
 
-    def sold_text(label, badges)
-      return _INTL(label) if badges == 0
+    def sold_text(label, note)
+      return _INTL(label) if note.empty?
+      return _INTL(label) + ". " + _INTL(note) if note !~ /\A\d+\z/
+      badges = note.to_i
       return badges == 1 ? _INTL("{1} once you have a badge", _INTL(label)) : _INTL("{1} once you have {2} badges", _INTL(label), badges)
     end
 
     # "600", or "6 Tokens" in a shop that takes something else
     def price_text(price)
       return nil if price.empty?
-      return price =~ /\A\d+\z/ ? "$" + money(price) : price
+      return "$" + money(price) if price =~ /\A\d+\z/
+      n, coin = price.split(" ", 2)
+      return money(n) + " " + _INTL(n == "1" ? coin.chomp("s") : coin)
     end
 
     # wild Pokémon that can hold it (50 / 5 / 1 in 100, as the game rolls it)
@@ -186,8 +217,17 @@ module KIF
       return n.to_i.to_s.reverse.scan(/\d{1,3}/).join(",").reverse
     end
 
+    # the two tutors of rare moves (FusionTutorService): map => teaches the legendary ones
+    RARE_TUTORS = { 765 => false, 766 => true }.freeze
+
     def tutor_rows(move)
-      return places[:by][["tutor", move.to_s]].map { |map, _x, _b| row(place(map), nil, _INTL("Move tutor")) }.uniq
+      rows = places[:by][["tutor", move.to_s]].map { |map, *_r| row(place(map), nil, _INTL("Move tutor")) }.uniq
+      RARE_TUTORS.each do |map, legendary|
+        all = FusionTutorService.new(nil)
+        all.setShowList(true)
+        rows << row(place(map), nil, _INTL("Rare move tutor, for some Pokémon")) if open_map?(map) && all.getCompatibleMoves(legendary).include?(move)
+      end
+      return rows
     end
   end
 end

@@ -31,7 +31,7 @@ module KIF
     def table(map)
       plain = $game_switches[SWITCH_MODERN_MODE] ? GameData::EncounterModern : GameData::Encounter
       # as getEncounterMode, but for that map and not for where the player is
-      area = wild_random? && $game_switches[SWITCH_RANDOM_WILD_AREA] && !Settings::PINKAN_ISLAND_MAPS.include?(map)
+      area = wild_random? && $game_switches[SWITCH_RANDOM_WILD_AREA] && !kept?(map)
       mode = area ? GameData::EncounterRandom : plain
       version = $PokemonGlobal.encounter_version
       return mode.get(map, version) || GameData::Encounter.get(map, version)
@@ -44,10 +44,20 @@ module KIF
     end
 
     # Species as met: the randomizer's swap on top, except on Pinkan Island
-    def met_species(sp, map)
+    def met_species(sp, map, type)
       sp = GameData::Species.get(sp).species
-      return sp if !wild_random? || !$game_switches[SWITCH_WILD_RANDOM_GLOBAL] || Settings::PINKAN_ISLAND_MAPS.include?(map)
-      KIF::Rand.ensure_dex if rand_on?
+      return sp if !wild_random? || kept?(map)
+      if rand_on?
+        KIF::Rand.ensure_dex
+        return $game_switches[SWITCH_WILD_RANDOM_GLOBAL] ? swapped(sp) : sp
+      end
+      # PIF alone: grass, caves and surfing swap (getRegularEncounter), then
+      # every battle does while set battles are random (pbWildBattle)
+      sp = swapped(sp) if $game_switches[SWITCH_WILD_RANDOM_GLOBAL] && [:land, :cave, :water].include?(GameData::EncounterType.get(type).type)
+      return statics_random? && GameData::Species.get(sp).id_number <= NB_POKEMON ? swapped(sp) : sp
+    end
+
+    def swapped(sp)
       to = getRandomizedTo(sp)
       return to ? GameData::Species.get(to).species : sp
     end
@@ -70,12 +80,13 @@ module KIF
           data = table(map)
           next unless data
           data.types.each do |type, list|
-            next if !list || list.empty? || data.step_chances[type] == 0 || !ground_for?(map, type)
+            next if !list || list.empty? || !ground_for?(map, type)
+            next if data.step_chances[type] == 0 && GameData::EncounterType.get(type).trigger_chance > 0   # rods have no steps
             total = list.sum { |e| e[0] }.to_f
             chances = Hash.new(0)
             levels = {}
             list.each do |chance, sp, lo, hi|
-              sp = met_species(sp, map)
+              sp = met_species(sp, map, type)
               lo, hi = met_level(lo, map), met_level(hi || lo, map)
               chances[sp] += chance
               old = levels[sp]
@@ -133,13 +144,36 @@ module KIF
         by_place = (wild[sp] || []).sort_by { |s| [-s.chance, s.map] }.group_by { |s| [place(s.map), s.method, s.times] }
         by_place.values.map(&:first).each { |s| rows << row(place(s.map), nil, spot_text(s)) }
       end
-      unless wild_random?
-        Settings::POKE_RADAR_ENCOUNTERS.each do |map, pc, who, lo, hi|
-          rows << row(place(map), nil, _INTL("Poké Radar, {1}, {2}%", level_text(lo, hi || lo), pc)) if who == sp && open_map?(map)
-        end
-        Settings::ROAMING_SPECIES.each { |who, lv, *_r| rows << row(_INTL("Roaming"), nil, _INTL("{1}. Moves between routes.", level_text(lv, lv))) if who == sp }
+      Settings::POKE_RADAR_ENCOUNTERS.each do |map, pc, who, lo, hi|
+        next unless open_map?(map) && radar_species(who, map) == sp
+        rows << row(place(map), nil, _INTL("Poké Radar, {1}, {2}%. Only in strongly shaking grass, once every other Pokémon there has been seen.", level_text(lo, hi || lo), pc))
       end
+      Settings::ROAMING_SPECIES.each { |r| rows << roaming_row(r) if r[0] == sp } unless wild_random?
       return rows + given_rows(sp)
+    end
+
+    # the radar's own Pokémon as this save has them; nil when they are rolled each time
+    def radar_species(sp, map)
+      return sp unless rand_on? && wild_random?
+      return nil if wild_rolled?
+      # radar_rare notes in the save what it gave: reading here must not
+      data = KIF::Rand.data
+      old = data[:rares_seen]
+      data[:rares_seen] = {}
+      begin
+        return KIF::Rand.radar_rare(sp, map)
+      ensure
+        old ? data[:rares_seen] = old : data.delete(:rares_seen)
+      end
+    end
+
+    ROAM_METHODS = { 0 => "in grass, caves or while surfing", 1 => "in grass or caves", 2 => "while surfing", 3 => "while fishing", 4 => "while surfing or fishing" }.freeze
+
+    def roaming_row(roamer)
+      _sp, lv, switch, method, _bgm, areas = roamer
+      text = areas == Settings::SEVII_ROAMING ? _INTL("Lv {1}. Moves around the Sevii Islands, met {2}.", lv, _INTL(ROAM_METHODS[method])) : _INTL("Lv {1}. Moves between routes in Johto, met {2}.", lv, _INTL(ROAM_METHODS[method]))
+      text += " " + _INTL("Not roaming yet.") if switch > 0 && !$game_switches[switch]
+      return row(_INTL("Roaming"), nil, text)
     end
   end
 end

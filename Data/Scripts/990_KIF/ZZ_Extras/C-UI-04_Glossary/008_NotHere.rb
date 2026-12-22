@@ -1,6 +1,6 @@
 #===============================================================================
-# Glossary - Pokémon this game doesn't have, so that looking one up says so
-# instead of finding nothing. A Pokémon a mod adds wins over its name here.
+# Glossary - Pokémon and items this game doesn't have, so that looking one up
+# says so instead of finding nothing. One a mod adds wins over its name here.
 #===============================================================================
 module KIF
   module Glossary
@@ -33,7 +33,12 @@ module KIF
       "Glimmet|Glimmora|Greavard|Houndstone|Flamigo|Cetoddle|Cetitan|Veluza|Dondozo|Tatsugiri|Great Tusk|Scream Tail|Brute Bonnet|Flutter Mane|Slither Wing|" \
       "Sandy Shocks|Iron Treads|Iron Bundle|Iron Hands|Iron Jugulis|Iron Moth|Iron Thorns|Frigibax|Arctibax|Baxcalibur|Gimmighoul|Gholdengo|Wo-Chien|" \
       "Chien-Pao|Ting-Lu|Chi-Yu|Roaring Moon|Iron Valiant|Koraidon|Miraidon|Walking Wake|Iron Leaves|Poltchageist|Sinistcha|Okidogi|Munkidori|Fezandipiti|" \
-      "Ogerpon|Gouging Fire|Raging Bolt|Iron Boulder|Iron Crown|Terapagos|Pecharunt|"
+      "Ogerpon|Gouging Fire|Raging Bolt|Iron Boulder|Iron Crown|Terapagos|Pecharunt|" \
+      "Sweet Apple|Tart Apple|Syrupy Apple|Black Augurite|Peat Block|Auspicious Armor|Malicious Armor|Galarica Cuff|Galarica Wreath|Cracked Pot|Chipped Pot|" \
+      "Unremarkable Teacup|Masterpiece Teacup|Metal Alloy|Leader's Crest|Gimmighoul Coin|Scroll of Darkness|Scroll of Waters|Rusted Sword|Rusted Shield|" \
+      "Ability Patch|Ability Shield|Clear Amulet|Covert Cloak|Heavy-Duty Boots|Booster Energy|Loaded Dice|Punching Glove|Mirror Herb|Throat Spray|" \
+      "Blunder Policy|Room Service|Eject Pack|Utility Umbrella|Fairy Feather|Dynamax Candy|Bottle Cap|Gold Bottle Cap|Roseli Berry|Kee Berry|Maranga Berry|" \
+      "Beast Ball|Sachet"
     ).split("|").freeze
   end
 end

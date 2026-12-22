@@ -55,8 +55,10 @@ module KIF
     # One name
     #---------------------------------------------------------------------------
     def services_page(e, out)
-      service(e.id)[:rows].each do |r|
-        next if (r[:needs] && r[:needs].any? { |f| !KIF::Modules.active?(f) }) || (r[:if] && !r[:if].call)
+      rows = service(e.id)[:rows]
+      off = rows.any? { |r| r[:setting] } ? off_settings : []
+      rows.each do |r|
+        next if (r[:needs] && r[:needs].any? { |f| !KIF::Modules.active?(f) }) || (r[:if] && !r[:if].call) || off.include?(r[:setting])
         if r[:setting]
           s = entries(:settings).find { |x| x.id[1] == r[:setting] }
           out[:rows] << row(_INTL(r[:head]), nil, r[:text] ? KIF::Keys.fill(_INTL(r[:text])) : setting_line(r[:setting]), r[:text] ? :checked : :text, [s]) if s
@@ -76,6 +78,17 @@ module KIF
         out[:rows] << row(_INTL(r[:head]), nil, KIF::Keys.fill(text), :checked)
       end
       out[:rows].concat(kuray_shop_rows) if e.id == :kurayshop
+      out[:rows] << off_row if out[:rows].empty?
+    end
+
+    def off_row
+      return row(_INTL("Off"), nil, _INTL("Its module is Off. Turn it on in Options > Modules."), :data)
+    end
+
+    # Settings the player can't see now: their module is Off
+    def off_settings
+      names = proc { |all| KIF::SettingsScreen.collect(all).flat_map { |x| [x[:name]] + x[:children].map { |c| c[:opt].name.to_s.strip } } }
+      return names.call(true) - names.call(false)
     end
 
     def kuray_shop_rows
@@ -88,9 +101,10 @@ module KIF
 
     def setting_line(name)
       t = KIF::SettingsScreen::DESCRIPTIONS[name]
+      on = t.is_a?(Array) && t.length == 2   # [Off, On]
       t = (t.is_a?(Array) ? t[-1] : t).to_s
       first = t[/\A.*?[.!?](?=\s|\z)/m] || t
-      return KIF::Keys.fill(first.gsub(/\s+/, " "))
+      return (on ? _INTL("On:") + " " : "") + KIF::Keys.fill(first.gsub(/\s+/, " "))
     end
 
     def settings_page(e, out)
@@ -107,6 +121,10 @@ module KIF
         text.each_with_index { |l, i| out[:rows] << row(names[i] || e.name, !names.empty? && now == i ? _INTL("Now") : nil, KIF::Keys.fill(l.to_s), :text) unless l.to_s.empty? }
       else
         out[:intro] = KIF::Keys.fill(text.to_s)
+      end
+      if off_settings.include?(name)
+        out[:rows] << off_row
+        return
       end
       cap = name == "Level Cap" ? KIF::LevelCap.cap : nil
       out[:rows] << row(_INTL("Cap now"), _INTL("Lv {1}", cap), "", :data) if cap
@@ -297,7 +315,7 @@ module KIF
       elsif abs.empty? && items.empty? && moves.empty?
         out[:rows].concat(chart_rows(species, worn, types)) unless types.empty?
       end
-      picks.uniq.each { |e| out[:rows] << row(e.name, nil, _INTL("Open its own page."), :data, [e]) }
+      picks.uniq.each { |e| out[:rows] << (e.id.is_a?(Array) && e.kind == :services ? row(e.name, nil, _INTL("Not in this game."), :checked) : row(e.name, nil, _INTL("Open its own page."), :data, [e])) }
     end
 
     def titled(name, rows)

@@ -28,7 +28,8 @@ module KIF
     FILLER = %w[a an and any are at be can catch change changes check code coded could did do does effect effects find for from
                 game get gets give has have how i if in interact interacts into is it its kif learn like make me my nah of on
                 or own pokemon pokémon same should stack stacks that the them there they this to twice two use vs want way
-                what when where which who will with work works would you your double dual already benefit base see].freeze
+                what when where which who will with work works would you your double dual already benefit base see
+                best training money sell nurse lost store phone calc].freeze
     MAX_PICKS = 4
 
     @index = nil
@@ -65,6 +66,8 @@ module KIF
       SETTING_WORDS.each { |n, words| (e = lists[:settings].find { |x| x.id[1] == n }) && words.each { |w| (keys[squash(w)] ||= []) << e } }
       GameData::Nature.each { |n| (keys[squash(n.name)] ||= []) << lists[:services].find { |e| e.id == :nature } }
       NOT_HERE.each { |n| keys[squash(n)] ||= [Entry.new(:services, [:not_here, n], n)] }
+      bike = lists[:items].find { |e| e.id == :BICYCLE }
+      keys["bike"] ||= [bike] if bike
       keys.delete("")
       words = {}
       KINDS.each { |k| lists[k].each { |e| plain(e.name).split(" ").each { |w| words[w] = true } } }
@@ -130,6 +133,7 @@ module KIF
     # letters to change; two swapped ones ("fier") count as one
     def typos(a, b)
       d = KIF::API.distance(a, b)
+      return 9 if d < 3 && a.delete("^0-9") != b.delete("^0-9")   # TM125 isn't a typo of TM105
       return d == 2 && a.length == b.length && a.chars.sort == b.chars.sort ? 1 : d
     end
 
@@ -141,7 +145,7 @@ module KIF
         next if (key.length - word.length).abs > limit || key.length < 4
         next if key[0] != word[0] && key[1] != word[1]
         d = typos(key, word)
-        next if d > limit
+        next if d > limit || (d > 1 && list[0].id.is_a?(Array) && list[0].kind == :services)   # Viridian isn't Virizion
         best = [d, list] if !best || d < best[0]
         break if d <= 1
       end
@@ -154,7 +158,9 @@ module KIF
       return [] if plain(text).empty?
       picks, left = names_in(text)
       out = []
-      out << picks if !picks.empty? && left.empty?
+      # a help page has nothing to add up with a name: "evolve haunter" is Haunter
+      real = picks.reject { |e| e.kind == :services }
+      joint = real.empty? ? picks.first(1) : real
       typed = squash(text)
       starts = []
       inside = []
@@ -168,14 +174,16 @@ module KIF
       end
       service_words = typed.length > 2 ? entries(:services).select { |e| service(e.id)[:words].any? { |w| squash(w).start_with?(typed) } } : []
       starts = starts.sort_by.with_index { |r, i| [r[0].name.length, i] } if typed.length > 2
+      out.concat(starts) if !index[:keys][typed] && picks.length == 1 && typed.length > 3   # "goom" is Goomy, not a typo of Gloom
+      out << joint if !picks.empty? && left.empty?
       out.concat(index[:keys][typed].map { |e| [e] }) if index[:keys][typed]
       out.concat(service_words.map { |e| [e] }).concat(starts).concat(inside)
-      out.concat([picks]) if picks.length > 1
+      out << joint if joint.length > 1
       out.concat(picks.map { |e| [e] })
       out.concat(by_words(text).map { |e| [e] })
       # the last word is still being typed: "moon spirit cle"
       if picks.length.between?(1, MAX_PICKS - 1) && left.length == 1 && left[0].length > 2
-        KINDS.each { |k| entries(k).each { |e| out << (picks + [e]) if squash(e.name).start_with?(left[0]) } }
+        KINDS.each { |k| entries(k).each { |e| out << (real + [e]) if squash(e.name).start_with?(left[0]) } }
       end
       # what a setting's description says, when nothing has that name
       out.concat(settings_about(text).map { |e| [e] }) if out.length < 8

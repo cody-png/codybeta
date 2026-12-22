@@ -461,7 +461,7 @@ Only on saves started as randomized saves: **Options > Game > Randomizer** (Rand
 
 ## Elsewhere in the game
 
-- **Glossary** (pause menu, or X in the Pokédex list): look up Pokémon, abilities, moves, items, types, services (natures, abilities, fossils and more) and settings.
+- **Glossary** (pause menu, or X in the Pokédex list): look up Pokémon, abilities, moves, items, types, settings and help pages (missing sprites, fusing, breeding, multiplayer, being stuck in the story and more).
   - Search forgives typos and half-typed words, and takes several names at once: "snorlax thick fat", "electric ground".
   - Places follow your save, with its mode and randomizer. If the randomizer rolls Pokémon as you play, it says so instead of guessing.
   - Battle numbers are measured in a hidden test battle with the game's own rules, mods included. Each answer says where it comes from.

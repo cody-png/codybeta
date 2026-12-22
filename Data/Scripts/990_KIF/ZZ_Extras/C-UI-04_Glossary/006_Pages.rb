@@ -423,13 +423,19 @@ module KIF
       return rows.map { |r| r = r.dup; r.head = "#{name}: #{r.head}"; r }
     end
 
+    # Elite Redux's Color Change picks the holder's type before each hit, which the comparison doesn't do
+    def same_damage(ability)
+      er = [ability].flatten.include?(:COLORCHANGE) && defined?(::KIFER::ERVersions) && ::KIFER::ERVersions.on?
+      return er ? _INTL("It can't be worked out here: the type changes before each hit.") : _INTL(SAME_DAMAGE)
+    end
+
     # facts of 004_Battle as rows
     def battle_rows(species, types, ability, item)
       return guarded("a battle answer") do
         list = Battle.facts(species, types, ability, item).map { |f| fact_row(f) }
         # alone, its description is on the page already
         alone = !species && (types || []).empty? && [ability, item].flatten.compact.length < 2
-        list << row(_INTL("Damage"), nil, _INTL(SAME_DAMAGE)) if list.empty? && !alone
+        list << row(_INTL("Damage"), nil, same_damage(ability)) if list.empty? && !alone
         list
       end
     end
@@ -487,7 +493,7 @@ module KIF
       if ability || item
         rows.concat(guarded("a move's answer") do
           list = Battle.move_facts(species, species ? [] : picked, ability, item, m.id).map { |f| fact_row(f) }
-          list << row(_INTL("{1}: damage", m.name), nil, _INTL(SAME_DAMAGE)) if list.empty? && !source && data.category != 2
+          list << row(_INTL("{1}: damage", m.name), nil, same_damage(ability)) if list.empty? && !source && data.category != 2
           list << row(m.name, nil, _INTL("It does no damage, so there is no number to compare.")) if list.empty? && data.category == 2
           list
         end)

@@ -8,7 +8,7 @@
 module KIF
   module Glossary
     # version: a number, or one for each starter the player can pick (variable 7).
-    # gym: what variable 152 is there. note: what the row says after the place.
+    # nil: only the battle makes the team. gym: what variable 152 is there. note: what the row says after the place.
     Fight = Struct.new(:type, :who, :version, :map, :gym, :head, :note)
     STARTER_CHOICE = 7
     RIVAL_NAME = 12
@@ -48,10 +48,12 @@ module KIF
       boss[:fights] = [Fight.new(:ROCKETBOSS, "Giovanni", 0, 457, -1), Fight.new(:ROCKETBOSS, "Giovanni", 4, 757, -1, nil, "A double battle, with your rival at your side."), *boss[:fights],
                        Fight.new(:ROCKETBOSS, "Giovanni", 5, 755, -1, nil, "One of your Pokémon against all three.")]
       rocket = "Team Rocket"
-      list + [["Jessie", rocket, :TEAMROCKET_F, 753], ["James", rocket, :TEAMROCKET_M, 753], ["Archer", rocket, :ROCKETEXEC_Archer, 755], ["Ariana", rocket, :ROCKETEXEC_Ariana, 625],
+      list += [["Jessie", rocket, :TEAMROCKET_F, 753], ["James", rocket, :TEAMROCKET_M, 753], ["Archer", rocket, :ROCKETEXEC_Archer, 755], ["Ariana", rocket, :ROCKETEXEC_Ariana, 625],
               ["Eusine", "Looking for Suicune", :MYSTICALMAN, 338], ["Cynthia", "Champion of Sinnoh", :CHAMPION_Sinnoh, 782], ["Gold", "Trainer on Mt. Silver", :POKEMONTRAINER_Gold, 784]].map do |name, role, type, map|
         { :id => type, :name => name, :role => role, :words => [], :fights => [Fight.new(type, name, 0, map, -1)] }
       end
+      list.find { |t| t[:name] == "Eusine" }[:fights] << Fight.new(:MYSTICALMAN, "Eusine", nil, 237, -1, nil, "Only if you trade with him in Goldenrod Tunnel. He uses the Pokémon you gave him.")
+      list
     end.freeze
 
     # words that mean several of them
@@ -113,6 +115,7 @@ module KIF
       ask = f.head == "Rematch" ? t[:ask] : nil
       note = ask ? _INTL(ask[2] ? GOLD_BEATEN : CHAMPION_NOW, t[:name], _INTL(ask[1]), place(ask[0])) : [f.head && fight_place(f) + ".", f.note && _INTL(f.note)].compact.join(" ")
       rows = [row(f.head ? _INTL(f.head) : fight_place(f), nil, note)]
+      return rows unless f.version
       if KIF::Endgame.on? && KIF::Endgame::MAPS.include?(f.map)
         return rows << row(_INTL("Endgame Challenge"), nil, _INTL("It is On, so the team is another one, at your highest level (60 or more)."))
       end
@@ -122,7 +125,18 @@ module KIF
       if randomized && f.gym != -1 && $game_switches[SWITCH_RANDOMIZE_GYMS_SEPARATELY] && $game_switches[SWITCH_GYM_RANDOM_EACH_BATTLE]
         return rows << row(_INTL("{1} Pokémon", party.length), level_text(*party.map(&:level).minmax), _INTL("Random, and new ones every battle."))
       end
+      rows[0].text = [note, _INTL("This is one of his teams here: it depends on the starter you pick.")].reject(&:empty?).join(" ") if !rival_starter? && by_starter?(f, randomized)
       return rows + party.each_with_index.map { |pk, i| team_row(pk, i == starter) }
+    end
+
+    # each version is shuffled on its own
+    def by_starter?(f, randomized)
+      return false unless f.version.is_a?(Array)
+      return randomized || f.version.map { |v| trainer_data(f, v).pokemon }.uniq.length > 1
+    end
+
+    def trainer_data(f, version)
+      return getTrainersDataMode.try_get(f.type, f.who, version) || GameData::Trainer.try_get(f.type, f.who, version)
     end
 
     def rival_starter?
@@ -140,8 +154,7 @@ module KIF
       choice = $game_variables[STARTER_CHOICE]
       version = f.version.is_a?(Array) ? f.version[choice.is_a?(Integer) ? choice.clamp(0, 2) : 0] : f.version
       return as_in_battle(f) do
-        data = getTrainersDataMode.try_get(f.type, f.who, version) || GameData::Trainer.try_get(f.type, f.who, version)
-        starter = data.pokemon.index { |pk| GameData::Species.get(pk[:species]).species == Settings::RIVAL_STARTER_PLACEHOLDER_SPECIES }
+        starter = trainer_data(f, version).pokemon.index { |pk| GameData::Species.get(pk[:species]).species == Settings::RIVAL_STARTER_PLACEHOLDER_SPECIES }
         [pbLoadTrainer(f.type, f.who, version).party, starter]
       end
     end

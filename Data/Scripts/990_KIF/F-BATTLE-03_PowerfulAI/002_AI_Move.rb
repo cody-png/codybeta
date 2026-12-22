@@ -423,6 +423,7 @@ class PokeBattle_AI
 			end
 			# Prefer flinching external effects (note that move effects which cause
 			if ((!target.hasActiveAbility?(:INNERFOCUS) && !target.hasActiveAbility?(:SHIELDDUST)) || mold_broken) &&
+				!KIF::HeldItems.works?(target, :COVERTCLOAK) &&
 				target.effects[PBEffects::Substitute]==0 &&
 				((aspeed>ospeed) ^ (@battle.field.effects[PBEffects::TrickRoom]>0))
 				canFlinch = false

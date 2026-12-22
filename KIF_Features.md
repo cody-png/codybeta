@@ -19,7 +19,7 @@ Every feature belongs to a module. Each module can be:
 | Battles & Challenges | Battle format, damage variance, Battle AI, Challenges, battle mechanics, level caps, EXP/EV/IV modes, Rocket mode, catching extras, Gym Leader teams, trainers keeping their rolled teams |
 | Randomizer | The randomizer (incl. Entrances) and gym leader teams. Off plays a randomized save without the randomizer until it's turned back on |
 | Pokémon & Fusion | Fusion rules and base stats, the fusion builder (pick the fusion's head and body, types and moves when fusing, and change the types later from the Summary), breeding, evolution lock, item effects, gender, move learning, Tutor.net, type overrides |
-| Kuray Shop | The Kuray Shop in the pause menu, Streamer's Dream |
+| Kuray Shop | The Kuray Shop and the Held Items shop in the pause menu, the held items sold there, Streamer's Dream |
 | K-Eggs | K-Eggs (sold in the Kuray Shop) |
 | PC & Saves | PC extras (Kuray Actions), quicksave, eggs hatching into the PC |
 | Import & Export | Exporting Pokémon to files and importing them back |
@@ -295,7 +295,16 @@ All options in this menu are per-save.
 - **Kuray QoL** - Off / On *(On)*. Adds three entries to the pause menu (they can't be used in the Elite Four, Mt. Silver and a few story areas):
   - **PC:** open the PC anywhere.
   - **Heal Pokémon.**
-  - **Kuray Shop:** TMs, PP and Power items, Rare Candy, Master Ball, the Transgender and Mist Stones, Devolution Spray, Rocket Balls, K-Eggs, the Mint (changes a Pokémon's nature to one you choose) and more.
+  - **Kuray Shop:** TMs, PP and Power items, Rare Candy, Master Ball, the Transgender and Mist Stones, Devolution Spray, Rocket Balls, K-Eggs, the Mint (changes a Pokémon's nature to one you choose), Scope Lens, Razor Claw and more.
+  - **Held Items:** a second shop with held items PIF doesn't have, 6000 each:
+    - Heavy-Duty Boots: entry hazards don't affect the holder. A Poison type still clears Toxic Spikes.
+    - Covert Cloak: protects the holder from the added effects of moves.
+    - Clear Amulet: other Pokémon can't lower the holder's stats.
+    - This Gun I Found: ball and bomb moves do 1.2x damage.
+    - Punching Glove: punching moves do 1.1x damage and make no contact.
+    - Loaded Dice: moves that hit 2 to 5 times hit 4 or 5 times.
+    - Throat Spray: Sp. Atk +1 after a sound move. Used up.
+    - Blunder Policy: Speed +2 when a move misses. Used up.
 - **Hatch to PC Prompt** - Off / On *(On)*. When an Egg hatches, asks whether to send the baby to the PC.
 - **Kuray's Shenanigans** - On / Off *(On)*. Easter eggs around the secret "pizza" gender (a 1 in 256 roll). A pizza Pokémon shows a pizza icon in battle, its Attract works on anyone, and the Transgender Stone can make or remove pizza.
 

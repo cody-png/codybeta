@@ -598,7 +598,7 @@ class PokeBattle_AI
 				end	
 			end	
 			hazarddamage=0
-			if pokmon.takesIndirectDamage?
+			if pokmon.takesIndirectDamage? && !KIF::HeldItems.works?(pokmon, :HEAVYDUTYBOOTS)
 				if !pokmon.airborne? && pokmon.pbOwnSide.effects[PBEffects::Spikes] > 0   # KIF port: only when Spikes are down
 					spikesDiv = [8, 6, 4][pokmon.pbOwnSide.effects[PBEffects::Spikes] - 1]
 					hazarddamage += pokmon.totalhp/spikesDiv

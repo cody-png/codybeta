@@ -15,7 +15,10 @@ module KIF
     # settings Options only builds at times
     ONLY_WHEN = { "Randomizer" => "Only on a randomized save.", "Click to move" => "Only while Mouse is On.", "Touch controls" => "Only on phones.",
                   "Tap to move" => "Only on phones, while Touch controls is On.", "Mod tools" => "Only while Mod Dev mode is On." }.freeze
-    NOT_COUNTED = "Not counted: effects on entry, after a hit, at the end of a turn and in doubles, stat changes, critical hit chance, the number of hits, move order, and moves that fail because of it."
+    NOT_COUNTED = "Not counted: effects on entry, after a hit, at the end of a turn and in doubles, stat changes, critical hit chance, the number of hits, move order, moves that fail because of it, and what depends on the foe's ability, item or moves."
+    # moves whose type isn't the one they are listed with, by function code
+    OTHER_TYPE = { "090" => "It comes from the user's IVs.", "169" => "It's the user's first type.",
+                   "002" => "None in battle. It hits every type the same." }.freeze
 
     module_function
 
@@ -396,12 +399,14 @@ module KIF
           out[:rows] << row(_INTL("Can it have {1}?", a.name), nil, sps.map { |n, own| "#{n}: #{_INTL(own[a.id] || 'Not one of its abilities.')}" }.join(" "))
         end
       end
+      out[:rows].concat(retype_rows(abs.map(&:id), species, worn, species ? (mons.length > 1 ? _INTL("the fusion") : who) : types.map(&:name).first(2).join("/"))) if ability.is_a?(Array)
       moves.each { |m| out[:rows].concat(move_rows(m, species, who, mons, types, ability, item)) }
       if (ability || item) && moves.empty? && (abs.length < 2 || many_abilities?)
         out[:rows].concat(battle_rows(species, own, ability, item))
       elsif abs.empty? && items.empty? && moves.empty?
         out[:rows].concat(chart_rows(species, worn, types)) unless types.empty?
       end
+      out[:rows] << row(_INTL("Together"), nil, _INTL("There is nothing to work out for these names together.")) if out[:rows].empty?
       picks.uniq.each { |e| out[:rows] << (e.id.is_a?(Array) && e.kind == :services ? row(e.name, nil, _INTL("Not in this game.")) : row(e.name, nil, _INTL("Open its own page."), [e])) }
     end
 
@@ -414,9 +419,43 @@ module KIF
       return guarded("a battle answer") do
         list = Battle.facts(species, types, ability, item).map { |f| fact_row(f) }
         # alone, its description is on the page already
-        list << row(_INTL("Plain hits"), nil, _INTL("One hit's damage, Speed and the statuses it blocks are the same with and without it.") + " " + _INTL(NOT_COUNTED)) if list.empty? && (species || !(types || []).empty?)
+        alone = !species && (types || []).empty? && [ability, item].flatten.compact.length < 2
+        list << row(_INTL("Plain hits"), nil, _INTL("One hit's damage, Speed and the statuses it blocks are the same with and without it.") + " " + _INTL(NOT_COUNTED)) if list.empty? && !alone
         list
       end
+    end
+
+    # Two abilities that both change a move's type, on one Pokémon: what the moves
+    # become, and how that does on the picked type or Pokémon (foe)
+    def retype_rows(ids, species, types, foe)
+      return guarded("a move's new type") do
+        ids = ids.uniq
+        next [] if ids.count { |a| !Battle.retyped([a]).empty? } < 2
+        # by the one that comes first: it can be the only one that counts
+        found = ids.map { |a| [a, Battle.retyped([a] + (ids - [a]), species, types)] }
+        found = found.first(1) if found.map { |_a, r| r.map { |(flags, new), (from, _n)| [flags, Array(new).sort, from] }.sort }.uniq.length == 1
+        found.flat_map do |a, result|
+          first = found.length > 1 ? _INTL("With {1} first.", GameData::Ability.get(a).name) : nil
+          result.flat_map do |(flags, new), (from, n)|
+            what = moves_of(from, new, flags == "k")
+            out = [row(_INTL("Type"), nil, [first, _INTL("{1} become {2}.", what, Battle.type_names(new))].compact.join(" "))]
+            out << row(_INTL("Against {1}", foe), times(n), [first, what + ".", _INTL("Abilities and items not counted.")].compact.join(" ")) unless foe.to_s.empty?
+            out
+          end
+        end
+      end
+    end
+
+    # "Normal moves", "All moves except Fire"
+    def moves_of(types, new, sound)
+      left = type_ids - types - [new]
+      return sound ? _INTL("All sound moves") : _INTL("All moves") if left.empty?
+      return sound ? _INTL("All sound moves except {1}", names_of(left)) : _INTL("All moves except {1}", names_of(left)) if types.length > 9
+      return sound ? _INTL("{1} sound moves", names_of(types)) : _INTL("{1} moves", names_of(types))
+    end
+
+    def names_of(types)
+      return types.map { |t| GameData::Type.get(t).name }.join(", ")
     end
 
     def fact_row(f)
@@ -433,24 +472,35 @@ module KIF
         can = KIF::TMSearch.learners(m.id).include?(sp.species)
         rows << row(p.name, nil, can ? learn_text(sp, m.id) : _INTL("Can't learn it."))
       end
+      picked = types.map(&:id).first(2)
+      source = OTHER_TYPE[data.function_code]
+      source = nil if data.function_code == "169" && (ability || item) && (species || !picked.empty?)   # its user is known
       if ability || item
         rows.concat(guarded("a move's answer") do
-          list = Battle.move_facts(species, species ? [] : types.map(&:id).first(2), ability, item, m.id).map { |f| fact_row(f) }
-          list << row(m.name, nil, _INTL("One hit does the same damage with and without it.") + " " + _INTL(NOT_COUNTED)) if list.empty? && data.category != 2
+          list = Battle.move_facts(species, species ? [] : picked, ability, item, m.id).map { |f| fact_row(f) }
+          list << row(m.name, nil, _INTL("One hit does the same damage with and without it.") + " " + _INTL(NOT_COUNTED)) if list.empty? && !source && data.category != 2
+          list << row(m.name, nil, _INTL("It does no damage, so there is no number to compare.") + " " + _INTL(NOT_COUNTED)) if list.empty? && data.category == 2
           list
         end)
-      elsif data.category != 2
-        target = types.map(&:id).first(2)
-        if !target.empty? || species
-          rows.concat(guarded("a matchup") do
-            n = Battle.matchup(data.type, species, target, m.id)
-            foe = !types.empty? ? types.map(&:name).first(2).join("/") : mons.length > 1 ? _INTL("the fusion") : who
-            text = _INTL("{1} type. Abilities and items not counted.", GameData::Type.get(data.type).name)
-            text = "#{who}. #{text}" if types.empty? && mons.length > 1
-            [row(_INTL("Against {1}", foe), times(n), text)]
-          end)
-        end
+      elsif !source && (species || !picked.empty?)
+        rows.concat(guarded("a matchup") do
+          foe = !types.empty? ? types.map(&:name).first(2).join("/") : mons.length > 1 ? _INTL("the fusion") : who
+          if data.category == 2
+            immune = Battle.immune?(m.id, species, picked)
+            next [] if immune.nil?
+            n = immune ? 0 : nil
+            text = immune ? _INTL("It has no effect.") : _INTL("It isn't immune to {1}.", m.name)
+          else
+            n = Battle.matchup(data.type, species, picked, m.id)
+            text = _INTL("{1} type.", GameData::Type.get(data.type).name)
+            text += " " + _INTL("Its damage is the same unless the foe is immune.") if n.nil?
+          end
+          text += " " + _INTL("Abilities and items not counted.")
+          text = "#{who}. #{text}" if types.empty? && mons.length > 1
+          [row(_INTL("Against {1}", foe), n && times(n), text)]
+        end)
       end
+      rows << row(_INTL("Type"), nil, [_INTL(source), (ability || item) && data.function_code != "002" ? _INTL("Boosts to a single type aren't shown.") : nil].compact.join(" "), [data.function_code == "090" ? entry(:services, :hiddenpower) : nil].compact) if source
       return rows
     end
 

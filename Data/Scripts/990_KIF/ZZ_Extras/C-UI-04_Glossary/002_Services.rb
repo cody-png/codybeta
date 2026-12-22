@@ -253,6 +253,7 @@ module KIF
       { :id => :coop, :name => "Battling together", :words => ["battle together", "fight together", "battle friend", "battle with a friend", "catch co-op", "giovanni co-op", "rival co-op", "co-op battle", "co-op rules", "volcano", "sync", "sync settings", "settings match", "desync", "weather sync"], :rows => [
         { :head => "Start", :text => "Both pick Fight together and stay on the same map. The friend can't be in a menu or talking.", :needs => %w[F-NET-01_Multiplayer] },
         { :head => "Battles", :text => "A double with one Pokémon from each team, a triple with three players. Foes come from whoever starts it.", :needs => %w[F-NET-01_Multiplayer] },
+        { :head => "First rival battle", :text => "Works together too, once both are in Oak's Lab with a Pokémon.", :needs => %w[F-NET-01_Multiplayer] },
         { :head => "Co-op: bigger trainer teams", :text => "On: trainers bring twice the Pokémon for two players, three times for three. The host's setting counts.", :setting => "Co-op: bigger trainer teams" },
         { :head => "Catching", :text => "You can throw with two wild Pokémon out. You keep what you catch.", :needs => %w[F-NET-01_Multiplayer] },
         { :head => "Co-op: second ball", :text => "If the first ball catches it, the second goes at the other wild Pokémon or back to the Bag.", :setting => "Co-op: second ball" },

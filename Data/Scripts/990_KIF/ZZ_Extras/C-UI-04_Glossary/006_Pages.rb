@@ -2,13 +2,20 @@
 # Glossary – what a page says. page(picks) returns
 #   { :title, :kind, :icons => [species], :intro => text, :rows => [Row] }
 # Row: head, value ("x1.5" or nil), text, link (picks another
-# page opens with, or [:open, section] for a setting), good (value's colour).
+# page opens with, [:open, section] for a setting or [:dex, species] for the
+# game's own Pokédex entry), good (value's colour).
 #===============================================================================
 module KIF
   module Glossary
     Row = Struct.new(:head, :value, :text, :link, :good)
     EVO_TEXT = { :AttackGreater => "Lv {1}, Attack above Defense", :DefenseGreater => "Lv {1}, Defense above Attack",
-                 :AtkDefEqual => "Lv {1}, Attack equal to Defense" }.freeze
+                 :AtkDefEqual => "Lv {1}, Attack equal to Defense", :Ninjask => "Lv {1}",
+                 :Shedinja => "Lv {1}, as an extra Pokémon when it becomes Ninjask. Needs a free party slot and a Poké Ball, which is used up.",
+                 :Silcoon => "Lv {1}, for half of them", :Cascoon => "Lv {1}, for half of them" }.freeze
+    # settings Options only builds at times
+    ONLY_WHEN = { "Randomizer" => "Only on a randomized save.", "Click to move" => "Only while Mouse is On.", "Touch controls" => "Only on phones.",
+                  "Tap to move" => "Only on phones, while Touch controls is On.", "Mod tools" => "Only while Mod Dev mode is On." }.freeze
+    NOT_COUNTED = "Not counted: effects on entry, after a hit, at the end of a turn and in doubles, stat changes, critical hit chance, the number of hits, move order, and moves that fail because of it."
 
     module_function
 
@@ -21,7 +28,10 @@ module KIF
       @wild = nil
       @machines = nil
       @all_times = nil
+      @options = nil
+      @tutors = {}
       @pages = {}
+      Battle.forget
     end
 
     def page(picks)
@@ -53,14 +63,18 @@ module KIF
     #---------------------------------------------------------------------------
     # One name
     #---------------------------------------------------------------------------
+    # A help page's rows that count now: their module is on, their :if holds
+    def help_rows(id)
+      return service(id)[:rows].reject do |r|
+        (r[:needs] && r[:needs].any? { |f| !KIF::Modules.active?(f) }) || (r[:if] && !r[:if].call) || (r[:setting] && setting_off?(r[:setting]))
+      end
+    end
+
     def services_page(e, out)
-      rows = service(e.id)[:rows]
-      off = rows.any? { |r| r[:setting] } ? off_settings : []
-      rows.each do |r|
-        next if (r[:needs] && r[:needs].any? { |f| !KIF::Modules.active?(f) }) || (r[:if] && !r[:if].call) || off.include?(r[:setting])
+      help_rows(e.id).each do |r|
         if r[:setting]
-          s = entries(:settings).find { |x| x.id[1] == r[:setting] }
-          out[:rows] << row(_INTL(r[:head]), nil, r[:text] ? KIF::Keys.fill(_INTL(r[:text])) : setting_line(r[:setting]), [s]) if s
+          s = entries(:settings).find { |x| x.id[1] == r[:setting] }   # nil while Options hides it
+          out[:rows] << row(_INTL(r[:head]), nil, r[:text] ? KIF::Keys.fill(_INTL(r[:text])) : setting_line(r[:setting]), [s].compact)
           next
         end
         item, kind = service_item(r)
@@ -84,10 +98,19 @@ module KIF
       return row(_INTL("Off"), nil, _INTL("Its module is Off. Turn it on in Options > Modules."))
     end
 
-    # Settings the player can't see now: their module is Off
-    def off_settings
-      names = proc { |all| KIF::SettingsScreen.collect(all).flat_map { |x| [x[:name]] + x[:children].map { |c| c[:opt].name.to_s.strip } } }
-      return names.call(true) - names.call(false)
+    # {name => [option, its feature or module]}, sub-settings too, as Options has
+    # them (PIF's first); made once per visit
+    def options
+      @options ||= begin
+        list = guarded("the settings") { KIF::SettingsScreen.pif_items(false)[0] + KIF::SettingsScreen.collect(true) }.grep(Hash)
+        list.flat_map { |x| [x] + x[:children] }.each_with_object({}) { |x, out| out[x[:opt].name.to_s.strip] ||= [x[:opt], x[:key]] }
+      end
+      return @options
+    end
+
+    # its module is Off (a Hidden one still works)
+    def setting_off?(name)
+      return !KIF::Modules.active?(options[name].to_a[1])
     end
 
     def kuray_shop_rows
@@ -98,36 +121,60 @@ module KIF
       end
     end
 
+    # What Options says about a setting: [text, or one for each choice; the
+    # choices; the chosen one's number]
+    def setting_says(name)
+      opt = options[name].to_a[0]
+      choices = opt && KIF::SettingsScreen.choices?(opt) ? opt.values.map(&:to_s) : []
+      text = KIF::SettingsScreen::DESCRIPTIONS[name]
+      text = nil if opt && text.is_a?(Array) && text.length != choices.length
+      text = text.reverse if text.is_a?(Array) && opt && opt.instance_variable_get(:@kif_bool_flip)   # written On-first
+      text ||= opt.description if opt
+      text = setting_text(name) if text.to_s.empty?   # a mod's
+      return [text, choices, opt && (opt.get rescue nil)]
+    end
+
+    # One line: what On does, or what the choice made now does
     def setting_line(name)
-      t = KIF::SettingsScreen::DESCRIPTIONS[name]
-      on = t.is_a?(Array) && t.length == 2   # [Off, On]
-      t = (t.is_a?(Array) ? t[-1] : t).to_s
-      first = t[/\A.*?[.!?](?=\s|\z)/m] || t
-      return (on ? _INTL("On:") + " " : "") + KIF::Keys.fill(first.gsub(/\s+/, " "))
+      text, choices, now = setting_says(name)
+      if text.is_a?(Array)
+        at = choices.map(&:downcase) == %w[off on] || choices == [_INTL("Off"), _INTL("On")] ? 1 : now.to_i
+        at = 1 if text[at].to_s.chomp(".") == choices[at]   # "Off." says nothing: what the first choice does
+        head = choices[at]
+        text = text[at]
+      end
+      text = ONLY_WHEN[name] if text.to_s.empty?
+      text = KIF::Keys.fill(_INTL(text.to_s))
+      first = text[/\A.*?(?<!e\.g)[.!?](?=\s|\z)/m] || text
+      return (head ? "#{head}: " : "") + first.gsub(/\s+/, " ")
     end
 
     def settings_page(e, out)
       section, name = e.id
-      sec = KIF::SettingsScreen::SECTIONS.find { |x| x[0] == section }
-      text = KIF::SettingsScreen::DESCRIPTIONS[name]
-      it = guarded("a setting") { KIF::SettingsScreen.collect(true) + KIF::SettingsScreen.pif_items(false)[0] }.find { |x| x.is_a?(Hash) && x[:name] == name }
-      opt = it && it[:opt]
-      text ||= opt.description if opt
-      text = text.reverse if text.is_a?(Array) && opt && opt.instance_variable_get(:@kif_bool_flip)   # written On-first
+      mod = section == :mods
+      text, choices, now = mod ? [setting_text(name), [], nil] : setting_says(name)
+      opt, key = mod ? nil : options[name]
       if text.is_a?(Array)
-        names = opt && KIF::SettingsScreen.choices?(opt) && opt.values.length == text.length ? opt.values : []
-        now = opt ? (opt.get rescue nil) : nil
-        text.each_with_index { |l, i| out[:rows] << row(names[i] || e.name, !names.empty? && now == i ? _INTL("Now") : nil, KIF::Keys.fill(l.to_s)) unless l.to_s.empty? }
+        text.each_with_index { |l, i| out[:rows] << row(choices[i] || e.name, choices[i] && now == i ? _INTL("Now") : nil, KIF::Keys.fill(_INTL(l.to_s))) unless l.to_s.empty? }
       else
-        out[:intro] = KIF::Keys.fill(text.to_s)
+        out[:intro] = KIF::Keys.fill(_INTL(text.to_s))
       end
-      if off_settings.include?(name)
-        out[:rows] << off_row
-        return
-      end
+      return out[:rows] << off_row if !mod && setting_off?(name)
+      out[:rows] << row(_INTL("Now"), (now.to_i + opt.optstart.to_i).to_s, "") if opt.is_a?(SliderOption) || opt.is_a?(NumberOption)
       cap = name == "Level Cap" ? KIF::LevelCap.cap : nil
       out[:rows] << row(_INTL("Cap now"), _INTL("Lv {1}", cap), "") if cap
-      out[:rows] << row(_INTL("Open in Settings"), nil, _INTL("Options > {1}", _INTL(sec[1])), [:open, section])
+      if !KIF::Modules.visible?(key)
+        out[:rows] << row(_INTL("Hidden from Options"), nil, _INTL("It still works. To change it, set its module to On in Options > Modules."))
+      elsif mod || (opt && !KIF::SettingsScreen.hidden_row?(name))
+        sec = KIF::SettingsScreen::SECTIONS.find { |x| x[0] == section }
+        out[:rows] << row(_INTL("Open in Settings"), nil, _INTL("Options > {1}", _INTL(sec[1])), [:open, section])
+      else
+        out[:rows] << row(_INTL("Not in Options now"), nil, _INTL(ONLY_WHEN[name] || "It depends on another setting, or another one replaced it."))
+      end
+    end
+
+    def no_place
+      return places_missing? ? _INTL("Place data is missing. Update or reinstall the game.") : _INTL("No known place.")
     end
 
     def pokemon_page(e, out)
@@ -135,8 +182,9 @@ module KIF
       types = [sp.type1, sp.type2].uniq
       out[:rows] << row(_INTL("Type"), nil, types.map { |t| GameData::Type.get(t).name }.join(" / "), types.map { |t| entry(:types, t) }.compact)
       out[:rows] << row(_INTL("Base stats"), nil, stats_text(sp.base_stats))
+      out[:rows].concat(dex_rows(sp))
       found = guarded("where a Pokémon is") { where_rows(e.id) } + evolution_rows(sp)
-      found << row(_INTL("Where"), nil, _INTL("No known place.")) if found.empty?
+      found << row(_INTL("Where"), nil, no_place) if found.empty? || places_missing?
       out[:rows].concat(found)
       abilities_of(sp).each do |a, text|
         ab = GameData::Ability.try_get(a)
@@ -148,7 +196,21 @@ module KIF
         out[:rows] << row(it.name, nil, _INTL("Wild ones can hold it."), [Entry.new(:items, it.id, it.name)]) if it
       end
       out[:rows] << row(_INTL("Egg groups"), nil, sp.egg_groups.map { |x| GameData::EggGroup.get(x).name }.join(", "))
-      out[:rows] << row(_INTL("Pokédex number"), nil, sp.id_number.to_s)
+    end
+
+    # what the player's Pokédex has of it
+    def dex_rows(sp)
+      seen = $Trainer.seen?(sp.id)
+      state = $Trainer.owned?(sp.id) ? _INTL("Caught.") : seen ? _INTL("Seen, not caught.") : _INTL("Not seen yet.")
+      rows = [row(_INTL("Pokédex number"), nil, "#{sp.id_number}. #{state}")]
+      rows << row(_INTL("Open Pokédex entry"), nil, _INTL("The game's own page, with its sprites."), [:dex, sp.id]) if seen && $Trainer.has_pokedex
+      return rows
+    end
+
+    # a [:dex, species] row: the game's own entry, as from the Pokédex list
+    def dex_entry(id)
+      sp = GameData::Species.get(id)
+      PokemonPokedexInfoScreen.new(PokemonPokedexInfo_Scene.new).pbStartScreen([[sp.id_number, sp.name, 0, 0, sp.id_number, 0]], 0, -1)
     end
 
     def stats_text(s)
@@ -160,7 +222,7 @@ module KIF
     def fusion_rows(head, body)
       mon = Pokemon.new(GameData::Species.get("B#{body.id_number}H#{head.id_number}".to_sym).id, 50, $Trainer, false)
       t = [mon.type1, mon.type2].uniq
-      return [row(_INTL("{1} head, {2} body", head.name, body.name), nil, "#{t.map { |x| GameData::Type.get(x).name }.join(' / ')}. #{stats_text(mon.kif_effective_base_stats)} " + _INTL("Number {1}.", mon.species_data.id_number), t.map { |x| entry(:types, x) }.compact)]
+      return [row(_INTL("{1} head, {2} body", mon_name(head), mon_name(body)), nil, "#{t.map { |x| GameData::Type.get(x).name }.join(' / ')}. #{stats_text(mon.kif_effective_base_stats)} " + _INTL("Number {1}.", mon.species_data.id_number), t.map { |x| entry(:types, x) }.compact)]
     end
 
     def evolution_rows(sp)
@@ -168,11 +230,11 @@ module KIF
       from = sp.get_previous_species
       if from && from != sp.species && (f = GameData::Species.try_get(from))
         how = f.get_evolutions(true).select { |x| x[0] == sp.species }.map { |x| evo_text(x[1], x[2]) }.uniq
-        rows << row(_INTL("Evolves from {1}", f.name), nil, how.empty? ? _INTL("Breed it to get {1}.", f.name) : how.join(", "), [Entry.new(:pokemon, f.id, f.name)])
+        rows << row(_INTL("Evolves from {1}", mon_name(f)), nil, how.empty? ? _INTL("Breed it to get {1}.", mon_name(f)) : how.join(", "), [Entry.new(:pokemon, f.id, mon_name(f))])
       end
       sp.get_evolutions(true).group_by { |x| x[0] }.each do |to, list|
         t = GameData::Species.try_get(to)
-        rows << row(_INTL("Evolves into {1}", t.name), nil, list.map { |x| evo_text(x[1], x[2]) }.uniq.join(", "), [Entry.new(:pokemon, t.id, t.name)]) if t
+        rows << row(_INTL("Evolves into {1}", mon_name(t)), nil, list.map { |x| evo_text(x[1], x[2]) }.uniq.join(", "), [Entry.new(:pokemon, t.id, mon_name(t))]) if t
       end
       return rows
     end
@@ -197,6 +259,7 @@ module KIF
     def abilities_page(e, out)
       ab = GameData::Ability.get(e.id)
       out[:intro] = ab.description
+      help_rows(:ability_facts).each { |r| out[:rows] << row(_INTL("In this game"), nil, _INTL(r[:text])) if r[:head].upcase.to_sym == ab.id }
       out[:rows].concat(battle_rows(nil, nil, ab.id, nil))
       have = entries(:pokemon).map do |p|
         text = abilities_of(GameData::Species.get(p.id))[ab.id]
@@ -210,19 +273,20 @@ module KIF
       m = GameData::Move.get(e.id)
       out[:intro] = m.description
       out[:rows] << row(_INTL("Type"), nil, "#{GameData::Type.get(m.type).name}, #{[_INTL('Physical'), _INTL('Special'), _INTL('Status')][m.category]}", [entry(:types, m.type)].compact)
-      power = m.base_damage > 1 ? m.base_damage : (m.base_damage == 1 ? _INTL("varies") : _INTL("none"))
-      out[:rows] << row(_INTL("Numbers"), nil, _INTL("Power {1}, accuracy {2}, PP {3}", power, m.accuracy == 0 ? _INTL("never misses") : m.accuracy, m.total_pp))
+      power = m.base_damage > 1 ? _INTL("Power {1}", m.base_damage) : (m.base_damage == 1 ? _INTL("Power varies") : _INTL("No power"))
+      out[:rows] << row(_INTL("Numbers"), nil, [power, m.accuracy == 0 ? _INTL("never misses") : _INTL("accuracy {1}", m.accuracy), _INTL("PP {1}", m.total_pp)].join(", "))
       machines_for(m.id).each { |it| out[:rows] << row(it.name, nil, machine_text(it.id), [Entry.new(:items, it.id, it.name)]) }
       out[:rows].concat(tutor_rows(m.id))
-      KIF::TMSearch.learners(m.id).map { |sp| GameData::Species.get(GameData::Species.get(sp).species) }.uniq(&:name).each do |s|
-        out[:rows] << row(s.name, nil, learn_text(s, m.id), [Entry.new(:pokemon, s.id, s.name)])
-      end
+      list = KIF::TMSearch.learners(m.id).map { |sp| GameData::Species.get(GameData::Species.get(sp).species) }.uniq { |s| mon_name(s) }
+      list, never = list.partition { |s| !learn_ways(s, m.id).empty? }
+      list.each { |s| out[:rows] << row(mon_name(s), nil, learn_text(s, m.id), [Entry.new(:pokemon, s.id, mon_name(s))]) }
+      out[:rows] << row(_INTL("{1} Pokémon", never.length), nil, _INTL("Could learn it, but no known place teaches it.")) unless never.empty?
     end
 
     # where a TM is, the first places
     def machine_text(id)
       list = item_rows(id).first(3).map { |r| [r.head, r.value, r.text].compact.reject(&:empty?).join(", ").chomp(".") }
-      return list.empty? ? _INTL("No known place.") : list.join(". ") + "."
+      return list.empty? ? no_place : list.join(". ") + "."
     end
 
     def machines_for(move)
@@ -235,10 +299,22 @@ module KIF
     end
 
     def learn_text(sp, move)
-      ways = sp.moves.select { |lv, m| m == move }.map { |lv, _m| lv == 0 ? _INTL("on evolving") : _INTL("at Lv {1}", lv) }.uniq
-      ways << (machines_for(move).empty? ? _INTL("from a tutor") : _INTL("by TM or tutor")) if sp.tutor_moves.include?(move)
+      ways = learn_ways(sp, move)
+      return ways.empty? ? _INTL("Could learn it, but no known place teaches it.") : _INTL("Learns it {1}.", ways.join(", "))
+    end
+
+    def learn_ways(sp, move)
+      levels = sp.moves.select { |_lv, m| m == move }.map { |lv, _m| lv }.uniq
+      ways = levels.include?(0) ? [_INTL("on evolving")] : []
+      levels = (levels - [0]).map(&:to_s)
+      ways << _INTL("at Lv {1}", levels.length > 1 ? _INTL("{1} and {2}", levels[0...-1].join(", "), levels[-1]) : levels[0]) unless levels.empty?
+      if sp.tutor_moves.include?(move)
+        tm = !machines_for(move).empty?
+        tutor = places_missing? || !((@tutors ||= {})[move] ||= tutor_rows(move)).empty?
+        ways << (tm ? (tutor ? _INTL("by TM or tutor") : _INTL("by TM")) : _INTL("from a tutor")) if tm || tutor
+      end
       ways << _INTL("as an Egg move") if sp.egg_moves.include?(move)
-      return ways.empty? ? _INTL("Learns it.") : _INTL("Learns it {1}.", ways.join(", "))
+      return ways
     end
 
     def items_page(e, out)
@@ -252,20 +328,25 @@ module KIF
       end
       spots = item_rows(it.id)
       out[:rows].concat(spots)
-      out[:rows] << row(_INTL("Where"), nil, _INTL("No known place.")) if spots.empty?
+      out[:rows] << row(_INTL("Where"), nil, no_place) if spots.empty? || places_missing?
+      out[:rows] << row(_INTL("Item number"), nil, it.id_number.to_s)
     end
 
     def types_page(e, out)
-      groups = lambda do |head, mods|
-        [[4.0, "x4"], [2.0, "x2"], [0.5, "x0.5"], [0.25, "x0.25"], [0.0, "None"]].each do |n, label|
-          list = mods.select { |_t, v| v == n }.map { |t, _v| GameData::Type.get(t).name }
-          out[:rows] << row(head, _INTL(label), list.join(", ")) unless list.empty?
-        end
-      end
-      guarded("a type chart") do
-        groups.call(_INTL("Its moves against"), type_ids.map { |t| [t, Battle.matchup(e.id, nil, [t])] })
-        groups.call(_INTL("Hit by"), type_ids.map { |t| [t, Battle.matchup(t, nil, [e.id])] })
-      end
+      out[:rows].concat(guarded("a type chart") do
+        type_rows(_INTL("Damage to"), type_ids.map { |t| [t, Battle.matchup(e.id, nil, [t])] }.reject { |_t, n| n == 1 }) +
+          type_rows(_INTL("Damage from"), type_ids.map { |t| [t, Battle.matchup(t, nil, [e.id])] }.reject { |_t, n| n == 1 })
+      end)
+    end
+
+    # [[type, multiplier]] as a row for each multiplier
+    def type_rows(head, list)
+      return list.group_by { |_t, n| n }.sort_by { |n, _l| -n }.map { |n, l| row(head, times(n), l.map { |t, _n| GameData::Type.get(t).name }.join(", ")) }
+    end
+
+    # "x0" where it stands before a word: "None Damage taken" doesn't read
+    def times(n)
+      return n == 0 ? "x0" : Battle.times(n)
     end
 
     #---------------------------------------------------------------------------
@@ -275,6 +356,7 @@ module KIF
       by = KINDS.map { |k| [k, picks.select { |e| e.kind == k }] }.to_h
       mons, types, abs, items, moves = by[:pokemon], by[:types], by[:abilities], by[:items], by[:moves]
       species = nil
+      who = mons.map(&:name)[0]
       if mons.length >= 2
         a, b = mons.first(2).map { |m| GameData::Species.get(m.id) }
         fused = [[a, b], [b, a]].uniq.map { |head, body| [head, body, GameData::Species.get("B#{body.id_number}H#{head.id_number}".to_sym)] }
@@ -282,12 +364,19 @@ module KIF
         [[a, b], [b, a]].each do |from, to|
           list = from.get_evolutions(true).select { |x| x[0] == to.species }
           next if list.empty?
-          out[:rows] << row(_INTL("Evolution"), nil, _INTL("{1} into {2}: {3}", from.name, to.name, list.map { |x| evo_text(x[1], x[2]) }.uniq.join(", ")))
+          out[:rows] << row(_INTL("Evolution"), nil, _INTL("{1} into {2}: {3}", mon_name(from), mon_name(to), list.map { |x| evo_text(x[1], x[2]) }.uniq.join(", ")))
         end
         species = fused[0][2].id
+        who = _INTL("{1} head, {2} body", mon_name(a), mon_name(b))
         out[:rows] << row(_INTL("Only two fuse"), nil, _INTL("The first two were used.")) if mons.length > 2
       elsif mons.length == 1
         species = mons[0].id
+      end
+      out[:rows] << row(_INTL("Two types at most"), nil, _INTL("The first two were used.")) if types.length > 2
+      out[:rows] << row(_INTL("Answers below"), nil, _INTL("For {1}.", who)) if mons.length > 1 && picks.any? { |e| [:types, :abilities, :items, :moves].include?(e.kind) }
+      # next to an ability or item a Pokémon keeps its own types; a move is used against them
+      if species && !types.empty? && !(abs.empty? && items.empty?)
+        out[:rows] << row(types.map(&:name).join(", "), nil, _INTL("Not used: {1} has its own types.", mons.length > 1 ? _INTL("the fusion") : who))
       end
       worn = types.map(&:id).first(2)
       own = species ? [] : worn   # with a Pokémon, its own types count
@@ -302,13 +391,12 @@ module KIF
       end
       out[:rows] << row(_INTL("One held item"), nil, _INTL("A Pokémon holds one item. {1} was used.", items[0].name)) if items.length > 1
       if species && abs.length > 0 && (abs.length == 1 || many_abilities?)
-        sps = mons.first(2).map { |m| GameData::Species.get(m.id) }
+        sps = mons.uniq.first(2).map { |m| [m.name, abilities_of(GameData::Species.get(m.id))] }
         abs.uniq.each do |a|
-          has = sps.any? { |s| abilities_of(s)[a.id] }
-          out[:rows] << row(_INTL("Can it have {1}?", a.name), nil, has ? _INTL("Yes, it's one of its abilities.") : _INTL("Not by itself: it isn't one of its abilities."))
+          out[:rows] << row(_INTL("Can it have {1}?", a.name), nil, sps.map { |n, own| "#{n}: #{_INTL(own[a.id] || 'Not one of its abilities.')}" }.join(" "))
         end
       end
-      moves.each { |m| out[:rows].concat(move_rows(m, species, mons, types, ability, item)) }
+      moves.each { |m| out[:rows].concat(move_rows(m, species, who, mons, types, ability, item)) }
       if (ability || item) && moves.empty? && (abs.length < 2 || many_abilities?)
         out[:rows].concat(battle_rows(species, own, ability, item))
       elsif abs.empty? && items.empty? && moves.empty?
@@ -326,7 +414,7 @@ module KIF
       return guarded("a battle answer") do
         list = Battle.facts(species, types, ability, item).map { |f| fact_row(f) }
         # alone, its description is on the page already
-        list << row(_INTL("Plain hits"), nil, _INTL("The same with and without it.")) if list.empty? && (species || !(types || []).empty?)
+        list << row(_INTL("Plain hits"), nil, _INTL("One hit's damage, Speed and the statuses it blocks are the same with and without it.") + " " + _INTL(NOT_COUNTED)) if list.empty? && (species || !(types || []).empty?)
         list
       end
     end
@@ -334,11 +422,10 @@ module KIF
     def fact_row(f)
       cond, head, value, text, good = f
       text = [cond && cond[0].upcase + cond[1..-1] + ".", text].compact.join(" ")
-      text += " " + _INTL("Without it, a burn halves this.") if cond == _INTL("while burned") && head == _INTL("Damage")
-      return row(head, value, text, nil, good)
+      return row(head, value == _INTL("None") ? times(0) : value, text, nil, good)
     end
 
-    def move_rows(m, species, mons, types, ability, item)
+    def move_rows(m, species, who, mons, types, ability, item)
       rows = []
       data = GameData::Move.get(m.id)
       mons.each do |p|
@@ -349,7 +436,7 @@ module KIF
       if ability || item
         rows.concat(guarded("a move's answer") do
           list = Battle.move_facts(species, species ? [] : types.map(&:id).first(2), ability, item, m.id).map { |f| fact_row(f) }
-          list << row(m.name, nil, _INTL("Its damage is the same with and without it.")) if list.empty? && data.category != 2
+          list << row(m.name, nil, _INTL("One hit does the same damage with and without it.") + " " + _INTL(NOT_COUNTED)) if list.empty? && data.category != 2
           list
         end)
       elsif data.category != 2
@@ -357,8 +444,10 @@ module KIF
         if !target.empty? || species
           rows.concat(guarded("a matchup") do
             n = Battle.matchup(data.type, species, target, m.id)
-            who = types.empty? ? mons.map(&:name).first(2).join("/") : types.map(&:name).first(2).join("/")
-            [row(_INTL("Against {1}", who), Battle.times(n), _INTL("{1} type. Abilities and items not counted.", GameData::Type.get(data.type).name))]
+            foe = !types.empty? ? types.map(&:name).first(2).join("/") : mons.length > 1 ? _INTL("the fusion") : who
+            text = _INTL("{1} type. Abilities and items not counted.", GameData::Type.get(data.type).name)
+            text = "#{who}. #{text}" if types.empty? && mons.length > 1
+            [row(_INTL("Against {1}", foe), times(n), text)]
           end)
         end
       end
@@ -369,13 +458,9 @@ module KIF
     def chart_rows(species, worn, types)
       return guarded("a type chart") do
         if species
-          worn.map { |t| row(_INTL("Hit by {1}", GameData::Type.get(t).name), Battle.times(Battle.matchup(t, species, nil)), _INTL("Abilities and items not counted.")) }
+          worn.map { |t| row(_INTL("Hit by {1}", GameData::Type.get(t).name), times(Battle.matchup(t, species, nil)), _INTL("Abilities and items not counted.")) }
         else
-          mods = type_ids.map { |t| [t, Battle.matchup(t, nil, worn)] }
-          [4.0, 2.0, 1.0, 0.5, 0.25, 0.0].map do |n|
-            list = mods.select { |_t, v| v == n }.map { |t, _v| GameData::Type.get(t).name }
-            row(_INTL("Damage taken"), Battle.times(n), list.join(", ")) unless list.empty?
-          end.compact
+          type_rows(_INTL("Damage taken"), type_ids.map { |t| [t, Battle.matchup(t, nil, worn)] })
         end
       end
     end

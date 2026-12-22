@@ -41,7 +41,7 @@ module KIF
     end
 
     # Every setting the player can see now, in menu order:
-    # [{opt:, scope:, name:, mod:, children: [{opt:, scope:}]}]
+    # [{opt:, scope:, name:, mod:, key: (feature or module), children: [{opt:, scope:, key:}]}]
     # all: also the settings of modules that are Off/Hidden (to see where a
     # module's settings would go)
     def collect(all = false)
@@ -66,10 +66,10 @@ module KIF
           opt = normalize_bool_option(opt)
           name = opt.name.to_s
           if name.start_with?(" ") && parent
-            parent[:children] << { :opt => opt, :scope => scope }
+            parent[:children] << { :opt => opt, :scope => scope, :key => key || mod }
             next
           end
-          parent = { :opt => opt, :scope => scope, :name => name.strip, :mod => mod, :children => [] }
+          parent = { :opt => opt, :scope => scope, :name => name.strip, :mod => mod, :key => key || mod, :children => [] }
           out << parent
         end
       end

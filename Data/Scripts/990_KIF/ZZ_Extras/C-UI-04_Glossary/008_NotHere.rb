@@ -36,8 +36,8 @@ module KIF
       "Ogerpon|Gouging Fire|Raging Bolt|Iron Boulder|Iron Crown|Terapagos|Pecharunt|" \
       "Sweet Apple|Tart Apple|Syrupy Apple|Black Augurite|Peat Block|Auspicious Armor|Malicious Armor|Galarica Cuff|Galarica Wreath|Cracked Pot|Chipped Pot|" \
       "Unremarkable Teacup|Masterpiece Teacup|Metal Alloy|Leader's Crest|Gimmighoul Coin|Scroll of Darkness|Scroll of Waters|Rusted Sword|Rusted Shield|" \
-      "Ability Patch|Ability Shield|Clear Amulet|Covert Cloak|Heavy-Duty Boots|Booster Energy|Loaded Dice|Punching Glove|Mirror Herb|Throat Spray|" \
-      "Blunder Policy|Room Service|Eject Pack|Utility Umbrella|Fairy Feather|Dynamax Candy|Bottle Cap|Gold Bottle Cap|Roseli Berry|Kee Berry|Maranga Berry|" \
+      "Ability Patch|Ability Shield|Booster Energy|Mirror Herb|" \
+      "Room Service|Eject Pack|Utility Umbrella|Fairy Feather|Dynamax Candy|Bottle Cap|Gold Bottle Cap|Roseli Berry|Kee Berry|Maranga Berry|" \
       "Beast Ball|Sachet"
     ).split("|").freeze
   end

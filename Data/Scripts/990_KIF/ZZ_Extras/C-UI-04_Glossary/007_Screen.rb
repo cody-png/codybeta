@@ -588,6 +588,7 @@ module KIF
         y = PAGE_Y
         titles = wrap(page[:title], R - X - 8, PF::TITLE, 2)
         titles.each { |l| UI.text(b, X + 4, y, 0, 26, fit(l, R - X - 8, PF::TITLE), UI::TXT, PF::TITLE); y += 26 }
+        y += 4 unless page[:intro].to_s.empty?
         intro = page[:intro].to_s.empty? ? [] : wrap(page[:intro], R - X - 8, PF::TEXT)
         if intro.length > 4   # all of it if the tallest row still fits below
           tallest = page[:tallest] ||= list.map { |r| row_height(r) }.max

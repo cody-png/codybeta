@@ -362,7 +362,7 @@ module KIF
     end
 
     #---------------------------------------------------------------------------
-    # Two to four names
+    # Two names or more
     #---------------------------------------------------------------------------
     def together(picks, out)
       by = KINDS.map { |k| [k, picks.select { |e| e.kind == k }] }.to_h
@@ -388,7 +388,7 @@ module KIF
       out[:rows] << row(_INTL("Answers below"), nil, _INTL("For {1}.", who)) if mons.length > 1 && picks.any? { |e| [:types, :abilities, :items, :moves].include?(e.kind) }
       # next to an ability or item a Pokémon keeps its own types; a move is used against them
       if species && !types.empty? && !(abs.empty? && items.empty?)
-        out[:rows] << row(types.map(&:name).join(", "), nil, _INTL("Not used: {1} has its own types.", mons.length > 1 ? _INTL("the fusion") : who))
+        out[:rows] << row(types.map(&:name).uniq.join(", "), nil, _INTL("Not used: {1} has its own types.", mons.length > 1 ? _INTL("the fusion") : who))
       end
       worn = types.map(&:id).first(2)
       own = species ? [] : worn   # with a Pokémon, its own types count
@@ -411,7 +411,7 @@ module KIF
       out[:rows].concat(retype_rows(abs.map(&:id), species, worn, species ? (mons.length > 1 ? _INTL("the fusion") : who) : types.map(&:name).first(2).join("/"))) if ability.is_a?(Array)
       moves.each { |m| out[:rows].concat(move_rows(m, species, who, mons, types, ability, item)) }
       if (ability || item) && moves.empty? && (abs.length < 2 || many_abilities?)
-        out[:rows].concat(battle_rows(species, own, ability, item))
+        out[:rows].concat(battle_rows(species, own, ability, item) + in_all_rows(species, own, ability, item))
       elsif abs.empty? && items.empty? && moves.empty?
         out[:rows].concat(chart_rows(species, worn, types)) unless types.empty?
       end
@@ -437,6 +437,18 @@ module KIF
         alone = !species && (types || []).empty? && [ability, item].flatten.compact.length < 2
         list << row(_INTL("Damage"), nil, same_damage(ability)) if list.empty? && !alone
         list
+      end
+    end
+
+    # "x3 In all: Fairy hits, its own type's bonus included."
+    def in_all_rows(species, types, ability, item, id = nil)
+      return [] if !species && (types || []).empty?
+      return guarded("a battle answer") do
+        Battle.in_all(species, types, ability, item, id).map do |t, kind, n|
+          name = GameData::Type.get(t).name
+          hits = kind ? _INTL("{1} {2} hits", name, _INTL(kind).downcase) : _INTL("{1} hits", name)
+          row(_INTL("In all"), times(n), _INTL("{1}, its own type's bonus included.", hits), nil, n >= 1)
+        end
       end
     end
 
@@ -495,6 +507,7 @@ module KIF
           list = Battle.move_facts(species, species ? [] : picked, ability, item, m.id).map { |f| fact_row(f) }
           list << row(_INTL("{1}: damage", m.name), nil, same_damage(ability)) if list.empty? && !source && data.category != 2
           list << row(m.name, nil, _INTL("It does no damage, so there is no number to compare.")) if list.empty? && data.category == 2
+          list += in_all_rows(species, species ? [] : picked, ability, item, m.id) unless source || data.category == 2
           list
         end)
       elsif !source && (species || !picked.empty?)
@@ -523,7 +536,7 @@ module KIF
     def chart_rows(species, worn, types)
       return guarded("a type chart") do
         if species
-          worn.map { |t| row(_INTL("Hit by {1}", GameData::Type.get(t).name), times(Battle.matchup(t, species, nil)), _INTL("Abilities and items not counted.")) }
+          worn.uniq.map { |t| row(_INTL("Hit by {1}", GameData::Type.get(t).name), times(Battle.matchup(t, species, nil)), _INTL("Abilities and items not counted.")) }
         else
           type_rows(_INTL("Damage taken"), type_ids.map { |t| [t, Battle.matchup(t, nil, worn)] })
         end

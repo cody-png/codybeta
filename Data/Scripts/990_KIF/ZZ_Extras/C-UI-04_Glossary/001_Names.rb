@@ -1,8 +1,8 @@
 #===============================================================================
 # C-UI-04 – Glossary (player request, 2026-12-21)
 # Pause menu > Glossary, or the shortcut on the Pokédex list: look up a Pokémon,
-# ability, move, item, type, service or setting, or put up to four of them
-# together ("Grass Pelt + Grass", "Light Ball + Pikachu + Raichu").
+# ability, move, item, type, service or setting, or put up to five of them
+# together ("Grass Pelt + Grass", "double Moon Spirit double Fairy").
 #
 #   001_Names    every name, and finding names in what was typed
 #   002_Services help pages (kit test 471 checks the places against the maps)
@@ -31,8 +31,12 @@ module KIF
                 game get gets give has have how i if in interact interacts into is it its kif learn like make me my nah of on
                 or own pokemon pokémon same should stack stacks that the them there they this to twice two use vs want way
                 what when where which who will with work works would you your double dual already benefit base see
-                best training money sell nurse lost store phone calc].freeze
-    MAX_PICKS = 4
+                best training money sell nurse lost store phone calc quadruple quad 2x 3x 4x x2 x3 x4].freeze
+    # "double moon spirit", "moon spirit x2": an ability or type more than once
+    HOW_MANY = { "double" => 2, "dual" => 2, "two" => 2, "twice" => 2, "2x" => 2, "x2" => 2, "triple" => 3, "3x" => 3, "x3" => 3,
+              "quadruple" => 4, "quad" => 4, "4x" => 4, "x4" => 4 }.freeze
+    HOW_MANY_AFTER = %w[twice x2 x3 x4].freeze
+    MAX_PICKS = 5   # different names: four abilities (Elite Redux) and a type
     ALONE = [:services, :settings, :trainers].freeze   # these pages don't add up with another name
     # names in the data that several Pokémon share
     FORMS = { :NIDORANfE => "Female", :NIDORANmA => "Male", :ORICORIO_1 => "Baile", :ORICORIO_2 => "Pom-Pom", :ORICORIO_3 => "Pa'u", :ORICORIO_4 => "Sensu",
@@ -223,19 +227,46 @@ module KIF
           end
         end
       end
+      times = times_in(words, found, taken)
       left = words.each_index.reject { |i| taken[i] || FILLER.include?(words[i]) || KIND_WORDS[words[i]] }.map { |i| words[i] }
-      picks = found.compact.first(MAX_PICKS)
-      meant_types(picks) unless hint.include?(:moves)
+      at = found.each_index.select { |i| found[i] }
+      picks = at.map { |i| found[i] }
+      meant_types(picks, at.map { |i| times[i] }) unless hint.include?(:moves)
+      names = picks.uniq.first(MAX_PICKS)
+      picks = picks.zip(at).select { |e, _i| names.include?(e) }.flat_map { |e, i| [e] * ([:abilities, :types].include?(e.kind) && times[i] || 1) }
       return [picks, left]
     end
 
+    # {first word of a name => how many of it}, from a word before it or after it
+    def times_in(words, found, taken)
+      out = {}
+      used = {}
+      n = proc do |i|
+        next if i < 0 || used[i] || !HOW_MANY[words[i]]
+        # "triple" alone is also a help page
+        next if taken[i] && !(taken[i][1] == 1 && found[i] && found[i].kind == :services)
+        HOW_MANY[words[i]]
+      end
+      found.each_index do |i|
+        next unless found[i] && !ALONE.include?(found[i].kind)
+        past = i + taken[i][1]
+        spot = [i - 1, past].find { |k| n.call(k) && (k < i || HOW_MANY_AFTER.include?(words[k])) }
+        next unless spot
+        out[i] = n.call(spot)
+        used[spot] = true
+        found[spot] = nil
+      end
+      return out
+    end
+
     # "shadow ball psychic": beside a move or a type, a name that is both is the type
-    def meant_types(picks)
+    # "double psychic" too, as a move can't be there twice
+    def meant_types(picks, times = [])
       types = picks.map { |e| e.kind == :moves ? index[:keys][squash(e.name)].find { |x| x.kind == :types } : nil }
       picks.each_index do |i|
         next unless types[i]
         # of two such names the first stays a move: "psychic psychic"
-        picks[i] = types[i] if picks.each_index.any? { |k| k != i && (k < i || !types[k]) && [:moves, :types].include?(picks[k].kind) }
+        picks[i] = types[i] if times[i] || picks.each_index.any? { |k| k != i && (k < i || !types[k]) && [:moves, :types].include?(picks[k].kind) }
       end
     end
 
@@ -299,10 +330,12 @@ module KIF
       out.concat(starts.map(&:first))
       out.concat(rest.select { |_e, s| s.include?(typed) }.map(&:first)) if typed.length > 2
       out << joint if joint.length > 1
+      out << joint.uniq if joint.uniq.length < joint.length   # "does moon spirit double fairy damage"
       out.concat(left.empty? ? picks + by_words(text) : by_words(text) + picks)
       # the last word is still being typed: "moon spirit cle"
-      if picks.length.between?(1, MAX_PICKS - 1) && left.length == 1 && left[0].length > 2
-        idx[:names].each { |e, s, _w| out << (ALONE.include?(e.kind) ? [e] : real + [e]) if s.start_with?(left[0]) }
+      if picks.uniq.length.between?(1, MAX_PICKS - 1) && left.length == 1 && left[0].length > 2
+        n = HOW_MANY[plain(text).split(" ")[-2]] || 1
+        idx[:names].each { |e, s, _w| out << (ALONE.include?(e.kind) ? [e] : real + [e] * ([:abilities, :types].include?(e.kind) ? n : 1)) if s.start_with?(left[0]) }
       end
       # what a setting's description says, when nothing has that name
       out.concat(settings_about(text)) if out.length < 8
@@ -346,7 +379,7 @@ module KIF
     end
 
     def title(picks)
-      return picks.map(&:name).join(" + ")
+      return picks.uniq.map { |e| (n = picks.count(e)) > 1 ? "#{e.name} x#{n}" : e.name }.join(" + ")
     end
   end
 end

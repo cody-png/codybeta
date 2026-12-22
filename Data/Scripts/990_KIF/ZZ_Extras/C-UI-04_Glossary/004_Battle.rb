@@ -132,6 +132,9 @@ module KIF
         def types=(types)
           @holder.instance_variable_set(:@type1, types[0])
           @holder.instance_variable_set(:@type2, types[1] || types[0])
+          # the same type twice, as picked while fusing (F-FUSION-04)
+          twice = types.length > 1 && types[0] == types[1] ? types[0] : nil
+          @holder.define_singleton_method(:kif_doubled_type) { twice } if @holder.respond_to?(:kif_doubled_type)
         end
 
         # no types, no ability (nor any a mod adds), no item
@@ -443,13 +446,39 @@ module KIF
             list = list.reject { |k, _v| higher[k] }
             higher.values.map { |v| v[1] }.uniq.each { |n| out << [_INTL(words), _INTL("Damage"), times(n), _INTL("Moves that use its higher attacking stat."), n >= 1] }
           end
-          out.concat(say(list, now, words ? _INTL(words) : nil, cond[:plain], guard))
+          out.concat(say(list, now, words ? _INTL(words) : nil, cond[:plain], guard, plain))
         end
         measure = proc { bench.hits(true).merge([:speed] => bench.speed) }
         out.concat(foe_facts(bench, plain, measure) { |list, now| say(list, now, nil, true, guard) })
         no, yes = bench.both({}, nobody ? :statuses : nil) { bench.statuses }
         out << [nil, _INTL("Status"), nil, _INTL("Stops {1}.", (no - yes).map { |s| _INTL(STATUSES[s]) }.join(", ")), true] unless (no - yes).empty?
         return out
+      end
+
+      # A holder with types: what its hits of those types do with everything
+      # counted, against a hit without a type: [[type, "Physical", "Special" or nil, times]].
+      # Only where the ability or item is part of it; id: for one move
+      def in_all(species, types, ability, item, id = nil)
+        bench = Bench.new(species, types, ability, item)
+        return [] if bench.nobody
+        moves = id ? { nil => PokeBattle_Move.from_pokemon_move(bench.battle, Pokemon::Move.new(id)) } : { "Physical" => bench.plain_move(:physical), "Special" => bench.plain_move(:special) }
+        types = [bench.holder.type1, bench.holder.type2].uniq
+        types &= [GameData::Move.get(id).type] if id
+        return types.flat_map do |t|
+          found = moves.map do |kind, move|
+            hit = proc { |x| move.instance_variable_set(:@type, x); bench.hit(move, bench.holder, bench.foe) }
+            n = [{}, { :stats => true }].map do |cond|
+              none = bench.both(cond) { hit.call(:QMARKS) }[0]
+              own, all = bench.both(cond) { hit.call(t) }
+              next if none[0] == 0 || own[3] != t || all[3] != t || none[3] != :QMARKS
+              [own, all].map { |h| (h[0] * h[1] / h[2] / (none[0] * none[1] / none[2])).round(2) }
+            end
+            # what its own stats decide has no number without a Pokémon
+            next if n.include?(nil) || n[0][0] == n[0][1] || n[0][1] == 0 || (bench.free && (n[0][1] - n[1][1]).abs > 0.015)
+            [t, kind, n[0][1]]
+          end.compact
+          found.length == 2 && found[0][2] == found[1][2] ? [[t, nil, found[0][2]]] : found
+        end
       end
 
       # {hit => what changed} for what a holder without a Pokémon can't have a
@@ -573,7 +602,7 @@ module KIF
       end
 
       # {hit => [label, times, type, note]} in as few lines as it takes
-      def say(list, all, words, plain, guard)
+      def say(list, all, words, plain, guard, base = nil)
         out = []
         speed = list.delete([:speed])
         out << [words, _INTL("Speed"), times(speed[1]), speed[3], speed[1] >= 1] if speed
@@ -583,16 +612,17 @@ module KIF
           pairs.map(&:first).group_by { |k| k[1] }.group_by { |_t, keys| keys.map { |k| k[2] } }.each do |kinds, rows|
             hits = guard && side == :take && v[1] == 0 && rows.length == types.length ? _INTL("Hits that aren't super effective.") : which(kinds, rows.map(&:first), types, plain, side)
             text = [hits, v[2] && (hits || words ? _INTL("They become {1}.", type_names(v[2])) : _INTL("Its hits become {1}.", type_names(v[2]))), v[1] == 99.0 ? _INTL("Normally they have no effect.") : nil, v[3]].compact.join(" ")
-            head, value, good = verdict(side, v, kinds)
+            head, value, good = verdict(side, v, kinds, base && pairs.any? { |k, _v| base[k] && base[k][1] != 1.0 })
             out << [words, head, value, text.empty? ? nil : text, good]
           end
         end
         return out
       end
 
-      # [head, value, good?]; no value where only the type changed
-      def verdict(side, v, kinds)
-        return [_INTL("Type"), nil, nil] if v[1] == 1.0 && v[2]
+      # [head, value, good?]; no value where only the type changed, but x1 where
+      # the plain line has another number
+      def verdict(side, v, kinds, other = false)
+        return [_INTL("Type"), nil, nil] if v[1] == 1.0 && v[2] && !other
         label = _INTL(v[0])
         special = { "Attack" => "Sp. Atk", "Defense" => "Sp. Def" }[v[0]]
         if special && kinds.include?(:special)

@@ -479,7 +479,7 @@ These features have no option of their own.
   - Trainers: the teams of the Gym Leaders, the Elite Four, your rival and the story's bosses, as your save's mode and settings make them.
   - Settings: what each choice does, the one you have now, and a row that opens it in Options.
   - Battle numbers are measured in a hidden test battle with the game's own rules, mods included.
-  - Z or Shift (X on a controller) on a name keeps it, so you can pick another one and see them together, up to four.
+  - Z or Shift (X on a controller) on a name keeps it, so you can pick another one and see them together, up to five.
   - Mods can add help pages with `KIF::Glossary.add_help`. The mods you have installed and their settings are in the search too.
   - Part of the Information module.
 - **PC > a Pokémon > Kuray Actions** (also in the party menu):

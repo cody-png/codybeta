@@ -149,7 +149,7 @@ module KIF
     def item_random?(item, kind, map = nil)
       on = proc { |sw| $game_switches && $game_switches[sw] }
       return false unless on[SWITCH_RANDOM_ITEMS_GENERAL]
-      return false if kind != "shop" && map && Settings::PINKAN_ISLAND_MAPS.include?(map)
+      return false if kind != "shop" && kept?(map)
       if rand_on?
         return false unless KIF::Rand.item_randomizable?(item)
         return KIF::Rand.item_part_on?(item, kind.to_sym) ? true : false unless kind == "shop"

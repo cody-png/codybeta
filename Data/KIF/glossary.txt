@@ -918,9 +918,9 @@ egg	BONSLY	214		For a Heart Scale.
 egg	BULBASAUR	43		After the Celadon City Gym. 1 of 3, by your starter.
 egg	CHARMANDER	43		After the Celadon City Gym. 1 of 3, by your starter.
 egg	CLEFFA	214		For 5 Pretty Wings.
-egg	DIALGA	590	
+egg	DIALGA	590		For bringing Arceus there.
 egg	ELEKID	214		For Honey.
-egg	GIRATINA	590	
+egg	GIRATINA	590		For bringing Arceus there.
 egg	GOOMY	444	
 egg	HAPPINY	214		For a Heart Scale.
 egg	HAWLUCHA	108	
@@ -928,7 +928,7 @@ egg	IGGLYBUFF	214		For 5 Pretty Wings.
 egg	MAGBY	214		For Honey.
 egg	MANTYKE	214		For a Heart Scale.
 egg	NOIBAT	350	
-egg	PALKIA	590	
+egg	PALKIA	590		For bringing Arceus there.
 egg	PAWNIARD	532		For 5 Heart Scales.
 egg	PICHU	214		For 5 Pretty Wings.
 egg	RALTS	300	
@@ -1789,11 +1789,11 @@ gift	CHIKORITA	325	5	With 10 badges. Pick 1 of 3.
 gift	CHIKORITA	757	25	Pick 1 of 3.
 gift	CHIMCHAR	567	20	After a talk in Knot Island's Pokémon Center. Pick 1 of 3.
 gift	CLEFAIRY	510	14	For 750 coins.
-gift	CRESSELIA	821	50
+gift	CRESSELIA	821	50	For finishing the Lunar Feather quest.
 gift	CYNDAQUIL	239	15	After 40 fusions. Pick 1 of 3.
 gift	CYNDAQUIL	325	5	With 10 badges. Pick 1 of 3.
 gift	CYNDAQUIL	757	25	Pick 1 of 3.
-gift	DARKRAI	823	50
+gift	DARKRAI	823	50	For finishing the Lunar Feather quest.
 gift	DIANCIE	51	30	For finishing the island's story.
 gift	DRATINI	510	21	For 6,000 coins.
 gift	EEVEE	509	20	For finishing the walk quest.
@@ -1804,7 +1804,7 @@ gift	HITMONCHAN	191	40	For beating the Dojo's master. Pick 1 of 3.
 gift	HITMONLEE	191	40	For beating the Dojo's master. Pick 1 of 3.
 gift	HITMONTOP	191	40	For beating the Dojo's master. Pick 1 of 3.
 gift	HONEDGE	513	10
-gift	JIRACHI	724	20
+gift	JIRACHI	724	20	After its battle there.
 gift	KOFFING	51	12	On Team Rocket's side. Pick 1 of 3.
 gift	LAPRAS	665	25	For saving all 14 workers.
 gift	LUCARIO	332	45	For the Old Pendant.
@@ -1814,7 +1814,7 @@ gift	MAREANIE	600	30	For beating the Gym Leader there.
 gift	MUDKIP	659	5	After the Elite Four and the first 4 Johto Gyms. Pick 1 of 3.
 gift	MUDKIP	77	5	After the Elite Four and the first 4 Johto Gyms. Pick 1 of 3.
 gift	ORICORIO_4	380	15	For finishing the flower quest.
-gift	PINECO	460	10
+gift	PINECO	460	10	For showing a Bug type that doesn't evolve.
 gift	PINSIR	510	18	For 4,000 coins.
 gift	PIPLUP	567	20	After a talk in Knot Island's Pokémon Center. Pick 1 of 3.
 gift	PORYGON	510	24	For 9,999 coins.
@@ -2709,9 +2709,9 @@ trade	B79H46	9	type:ROCK
 trade	B79H58	34	catch:50
 trade	B95H43	9	level:17
 trade	BELLSPROUT	371	species:SPEAROW
-trade	BULBASAUR	80	type:FIRE	Which trade depends on your starter.
+trade	BULBASAUR	80	type:FIRE	After a trade in the Viridian, Pewter, Vermillion or Celadon Pokémon Center. Which one depends on your starter.
 trade	CHANSEY	209	species:CLEFABLE
-trade	CHARMANDER	80	type:WATER	Which trade depends on your starter.
+trade	CHARMANDER	80	type:WATER	After a trade in the Viridian, Pewter, Vermillion or Celadon Pokémon Center. Which one depends on your starter.
 trade	DODUO	25	species:VOLTORB
 trade	ELECTRODE	209	species:RAICHU
 trade	ELEKID	498	species:EEVEE	Not in Reversed mode.
@@ -2733,7 +2733,7 @@ trade	SEEL	209	species:PONYTA
 trade	SKARMORY	130	species:DODRIO
 trade	SLOWPOKE	20	species:MEOWTH	Not in Reversed mode.
 trade	SNEASEL	239	species:LICKITUNG
-trade	SQUIRTLE	80	type:GRASS	Which trade depends on your starter.
+trade	SQUIRTLE	80	type:GRASS	After a trade in the Viridian, Pewter, Vermillion or Celadon Pokémon Center. Which one depends on your starter.
 trade	TORCHIC	137	species:CYNDAQUIL	After Oak's Lab gives you a Hoenn starter. Which trade depends on it.
 trade	TORCHIC	42	species:CHARMANDER	After Oak's Lab gives you a Hoenn starter. Which trade depends on it.
 trade	TREECKO	137	species:CHIKORITA	After Oak's Lab gives you a Hoenn starter. Which trade depends on it.

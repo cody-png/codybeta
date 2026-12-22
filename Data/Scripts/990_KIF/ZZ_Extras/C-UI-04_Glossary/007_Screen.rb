@@ -2,7 +2,7 @@
 # Glossary – the screen, in the KIF Settings look: kinds at the left, names at
 # the right, search on top. Left/Right: another kind. Search by keyboard or, on
 # a controller, PIF's letter board. ACTION on a name keeps it and goes back to
-# the lists for a second one.
+# the lists for a second one. The mouse selects by pointing.
 #===============================================================================
 module KIF
   module Glossary
@@ -28,7 +28,9 @@ module KIF
       MAX_TYPED = 40
       KIND_COLOR = { :services => Color.new(208, 104, 160), :pokemon => Color.new(232, 96, 88), :abilities => Color.new(150, 112, 210),
                      :moves => Color.new(232, 150, 48), :items => Color.new(80, 160, 96), :types => Color.new(60, 150, 200),
-                     :settings => Color.new(120, 130, 146) }.freeze
+                     :settings => Color.new(120, 130, 146), :trainers => Color.new(214, 200, 84) }.freeze
+      ALONE = [:services, :settings, :trainers].freeze   # these pages don't add up with another name
+      MAX_FOUND = 40
 
       def initialize
         G.open_book
@@ -39,7 +41,7 @@ module KIF
         @found = nil     # search results, nil = the lists
         @typed = ""
         @fsel = 0
-        @told = false
+        @told = []       # kinds the randomizer question was answered for
         @bitmaps = {}
       end
 
@@ -70,6 +72,7 @@ module KIF
 
       def tick
         return click if KIF::Mouse.clicked?
+        point if KIF::Mouse.moved
         return type_keys if @typing
         return page_keys unless @stack.empty?
         return list_keys
@@ -92,19 +95,41 @@ module KIF
           @kind = k
           pbPlayCursorSE
           draw
-        elsif @stack.empty?
-          h = @found ? FOUND_H : LIST_H
-          i = (0...shown_rows).find { |n| over.call(X, LIST_Y + n * h, R - X, h) }
-          return nil unless i && rows[top + i]
+        elsif (i = pointed)
           stop_typing
-          self.index = top + i
-          open_row(index)
-        elsif (hit = (@hits || []).find { |_i, y, h| over.call(X, y, R - X, h) })
-          list = G.page(@stack[-1][0])[:rows]
-          page_to(hit[0], list)
-          follow(list[hit[0]]) if list[hit[0]].link
+          select_pointed(i)
+          if @stack.empty? then open_row(i)
+          elsif (r = G.page(@stack[-1][0])[:rows][i]).link.to_a.empty?
+            pbPlayCursorSE
+            draw
+          else follow(r)
+          end
         end
         return nil
+      end
+
+      def point
+        i = pointed
+        return if i.nil? || i == (@stack.empty? ? index : @stack[-1][1])
+        select_pointed(i)
+        pbPlayCursorSE
+        draw
+      end
+
+      # the number of the row under the pointer, or nil
+      def pointed
+        over = proc { |y, h| KIF::Mouse.over_rect?(X, y, R - X, h, @vp) }
+        return (@hits || []).find { |_i, y, h| over.call(y, h) }.to_a[0] unless @stack.empty?
+        h = @found ? FOUND_H : LIST_H
+        i = (0...shown_rows).find { |n| over.call(LIST_Y + n * h, h) }
+        return i && rows[top + i] ? top + i : nil
+      end
+
+      # The rows stay where they are, so they don't run from the pointer
+      def select_pointed(i)
+        return @stack[-1][1, 2] = [i, @hits[0][0]] unless @stack.empty?
+        @still = [rows, top]
+        self.index = i
       end
 
       #-------------------------------------------------------------------------
@@ -118,7 +143,7 @@ module KIF
         (@list_rows ||= {})[kind] ||= G.entries(kind).map { |e| [e] }
       end
 
-      def index; @found ? @fsel : @sel[kind]; end
+      def index; return (@found ? @fsel : @sel[kind]).clamp(0, [rows.length - 1, 0].max); end
 
       def index=(i)
         @found ? @fsel = i : @sel[kind] = i
@@ -131,6 +156,7 @@ module KIF
         i = wrap && by.abs == 1 ? i % n : i.clamp(0, n - 1)
         return if i == index
         self.index = i
+        @still = nil
         pbPlayCursorSE
         draw
       end
@@ -171,19 +197,19 @@ module KIF
       def open_row(i)
         picks = rows[i]
         return unless picks
-        picks = (@held + picks).uniq { |e| [e.kind, e.id] }.first(G::MAX_PICKS) if picks.length == 1
-        @held = []
-        open_page(picks)
+        join = picks.length == 1 && !@held.empty? && !ALONE.include?(picks[0].kind)
+        open_page(join ? (@held + picks).uniq { |e| [e.kind, e.id] } : picks, join)
       end
 
-      def open_page(picks)
+      # held: the kept names are on this page, so they are used up
+      def open_page(picks, held = false)
         return if spoils?(picks)
+        @held = [] if held
         pbPlayDecisionSE
         @stack << [picks, 0]
         draw
       end
 
-      # A randomized save: say so once before a page gives a place away
       # Messages and other screens are drawn at 99999, under this one: it steps
       # aside for them
       def aside
@@ -193,20 +219,30 @@ module KIF
         @vp.visible = true if @vp
       end
 
+      # A randomized save: ask once before a page gives away where Pokémon are,
+      # and once for trainers' teams. Several names together show neither.
       def spoils?(picks)
-        return false if @told || !G.wild_random? || picks.none? { |e| e.kind == :pokemon }
-        ok = aside { pbConfirmMessage(_INTL("This save is randomized. Show where wild Pokémon are?")) }
-        @told = true if ok
+        kind = picks[0].kind
+        return false if picks.length > 1 || @told.include?(kind)
+        if kind == :pokemon && G.wild_random? && !G.wild_rolled?
+          ask = _INTL("This save's wild Pokémon are randomized. This page shows where they are. Open it?")
+        elsif kind == :trainers && $game_switches[SWITCH_RANDOM_TRAINERS]
+          ask = _INTL("This save's trainers are randomized. This page shows their teams. Open it?")
+        else return false
+        end
+        ok = aside { pbConfirmMessage(ask) }
+        @told << kind if ok
         draw
         return !ok
       end
 
+      def keeps?(picks)
+        return !picks.to_a.empty? && picks.none? { |e| ALONE.include?(e.kind) } && (@held + picks).length < G::MAX_PICKS
+      end
+
       # Keep a name and pick the next one from the lists
       def keep(picks)
-        return pbPlayBuzzerSE if !picks || picks.empty?
-        if picks.any? { |e| [:services, :settings].include?(e.kind) } || (@held + picks).length >= G::MAX_PICKS
-          return pbPlayBuzzerSE
-        end
+        return pbPlayBuzzerSE unless keeps?(picks)
         pbPlayDecisionSE
         @held = (@held + picks).uniq { |e| [e.kind, e.id] }
         @found = nil
@@ -223,8 +259,11 @@ module KIF
         @typing = true
         @typed = ""
         @found = []
+        @more = false
         @fsel = 0
         @blink = 0
+        @speed_key = $CanToggle   # its keys (A and Space) are letters now
+        pbDisallowSpeedup
         Input.text_input = true if Input.respond_to?(:text_input=)
         Input.gets if Input.respond_to?(:gets)   # drop the key that opened it
         draw
@@ -233,6 +272,7 @@ module KIF
       def stop_typing
         return unless @typing
         @typing = false
+        $CanToggle = @speed_key
         Input.text_input = false if Input.respond_to?(:text_input=)
       end
 
@@ -243,7 +283,8 @@ module KIF
       def type_keys
         @blink = (@blink + 1) % 40
         text = Input.respond_to?(:gets) ? PF.utf8(Input.gets.to_s).gsub(/[[:cntrl:]]/, "") : ""
-        if Input.triggerex?(:RETURN) || Input.triggerex?(:KP_ENTER) || Input.trigger?(Input::DOWN)
+        if Input.triggerex?(:RETURN) || Input.triggerex?(:KP_ENTER) || Input.triggerex?(:DOWN) ||
+           (Input.trigger?(Input::DOWN) && !typed_key?(Input::DOWN, []))
           done_typing
         elsif Input.triggerex?(:ESCAPE)
           done_typing(true)
@@ -262,7 +303,9 @@ module KIF
       def type(text)
         @typed = text
         @fsel = 0
-        @found = G.search(text)
+        found = G.search(text, MAX_FOUND + 1)
+        @more = found.length > MAX_FOUND
+        @found = found.first(MAX_FOUND)
         draw
       end
 
@@ -309,29 +352,35 @@ module KIF
       def page_to(i, list)
         i = i.clamp(0, [list.length - 1, 0].max)
         return if i == @stack[-1][1]
-        @stack[-1][1] = i
+        @stack[-1][1, 2] = [i, nil]
         pbPlayCursorSE
         draw
       end
 
       def follow(r)
         return pbPlayBuzzerSE if !r || !r.link || r.link.empty?
-        return open_page(r.link) unless r.link[0] == :open
+        return open_page(r.link) unless [:open, :dex].include?(r.link[0])
         pbPlayDecisionSE
-        pbFadeOutIn { aside { KifSettingsScreen.new(false, r.link[1]).main } }
-        G.open_book   # a changed setting can change an answer
+        if r.link[0] == :dex
+          pbFadeOutIn { aside { G.dex_entry(r.link[1]) } }
+        else
+          pbFadeOutIn { aside { KifSettingsScreen.new(false, r.link[1]).main } }
+          G.open_book   # a changed setting can change an answer, and which settings there are
+          @list_rows = nil
+          @stack.each { |s| s[2] = nil }
+        end
         draw
       end
 
       #-------------------------------------------------------------------------
       # Drawing
       #-------------------------------------------------------------------------
-      def shown_rows; return @found ? FOUND_ROWS : ROWS; end
+      # one less when the line about more results is there
+      def shown_rows; return @found ? FOUND_ROWS - (@more ? 1 : 0) : ROWS; end
 
       def top
-        n = rows.length
-        k = shown_rows
-        return n <= k ? 0 : (index - k / 2).clamp(0, n - k)
+        t = @still && @still[0].equal?(rows) ? @still[1] : index - shown_rows / 2
+        return t.clamp(0, [rows.length - shown_rows, 0].max)
       end
 
       def search_x; return 22 + PF.width(PF::TITLE, _INTL("Glossary")); end
@@ -376,14 +425,45 @@ module KIF
         if page
           page[:icons].first(2).each_with_index { |sp, i| b.blt(6 + (page[:icons].length > 1 ? i * 62 : 32), 256, icon(sp), Rect.new(0, 0, 64, 64)) }
         elsif !@held.empty?
-          wrap(_INTL("{1} and...", G.title(@held)), SIDE_W - 16, PF::TEXT).first(5).each_with_index { |l, i| PF.draw(b, 14, 236 + i * 20, l, PF::TEXT, UI::ACC) }
+          wrap(_INTL("{1} and...", G.title(@held)), SIDE_W - 16, PF::TEXT, 4).each_with_index { |l, i| PF.draw(b, 14, 262 + i * 20, l, PF::TEXT, UI::ACC) }
+        elsif now == :pokemon
+          # the Pokédex's own numbers (fusions too), and what the marks mean
+          @counts ||= [$Trainer.pokedex.seen_count, $Trainer.pokedex.owned_count]
+          UI.text(b, 14, 282, 0, 22, _INTL("Pokédex"), UI::ACC)
+          seen_mark(b, 14, 308)
+          UI.text(b, 34, 304, 0, 22, _INTL("Seen {1}", @counts[0]), UI::DIM)
+          caught_mark(b, 14, 330)
+          UI.text(b, 34, 326, 0, 22, _INTL("Caught {1}", @counts[1]), UI::DIM)
         end
+      end
+
+      # As in the Pokédex list: a Poké Ball is caught, a white dot seen
+      def mark(b, species, x, y)
+        if $Trainer.owned?(species) then caught_mark(b, x, y)
+        elsif $Trainer.seen?(species) then seen_mark(b, x, y)
+        end
+      end
+
+      def seen_mark(b, x, y); UI.rrect(b, x, y, x + 13, y + 13, 7, UI::TXT); end
+
+      def caught_mark(b, x, y)
+        ball = @bitmaps[:caught] ||= picture("Graphics/Pictures/Pokedex/icon_own", 28)
+        b.stretch_blt(Rect.new(x, y, 14, 14), ball, ball.rect)
+      end
+
+      # the first size x size pixels of a picture
+      def picture(file, size)
+        pic = AnimatedBitmap.new(file)
+        b = Bitmap.new(size, size)
+        b.blt(0, 0, pic.bitmap, b.rect)
+        pic.dispose
+        return b
       end
 
       def icon(species)
         return @bitmaps[species] ||= begin
           file = GameData::Species.icon_filename(GameData::Species.get(species).id)
-          file ? AnimatedBitmap.new(file).bitmap.clone : Bitmap.new(64, 64)
+          file ? picture(file, 64) : Bitmap.new(64, 64)
         end
       rescue StandardError
         return @bitmaps[species] = Bitmap.new(64, 64)
@@ -402,7 +482,8 @@ module KIF
           y = LIST_Y + i * LIST_H
           on = t + i == index
           UI.rbox(b, X, y, R, y + 20, 4, UI::SEL, UI::SELB) if on
-          UI.text(b, TEXT_X, y, 0, 20, fit(picks[0].name, TEXT_W), on ? UI::TXT : UI::DIM)
+          UI.text(b, TEXT_X, y, 0, 20, fit(picks[0].name, TEXT_W - 20), on ? UI::TXT : UI::DIM)
+          mark(b, picks[0].id, R - 22, y + 3) if kind == :pokemon
         end
         scroll_mark(b, LIST_Y, ROWS * LIST_H, t, ROWS, list.length)
         UI.rbox(b, X, INFO_Y, R, BOTTOM, 6, UI::PANEL)
@@ -411,10 +492,23 @@ module KIF
           UI.text(b, TEXT_X - 2, INFO_Y + 4, 0, 22, fit(e.name, TEXT_W), UI::TXT)
           pic = e.kind == :pokemon
           b.blt(R - 70, INFO_Y + 6, icon(e.id), Rect.new(0, 0, 64, 64)) if pic
-          wrap(G.summary(e), TEXT_W - (pic ? 60 : 0), PF::TEXT).first(2).each_with_index { |l, i| PF.draw(b, TEXT_X - 2, INFO_Y + 29 + i * 20, l, PF::TEXT, UI::DIM) }
+          wrap(G.summary(e), TEXT_W - (pic ? 60 : 0), PF::TEXT, 2).each_with_index { |l, i| PF.draw(b, TEXT_X - 2, INFO_Y + 29 + i * 20, l, PF::TEXT, UI::DIM) }
         end
-        UI.footer(b, [[:lr, _INTL("Kind")], [k(Input::USE), _INTL("Open")], [k(Input::ACTION), _INTL("Add another")],
-                      [k(Input::SPECIAL), _INTL("Search")], [k(Input::BACK), _INTL("Back")]])
+        UI.footer(b, [[:lr, _INTL("Kind")]] + hints(list[index], !@held.empty?))
+      end
+
+      # what the buttons do with that row or page
+      def hints(picks, drops = false, open = true)
+        keys = []
+        keys << [k(Input::USE), _INTL("Open")] if picks && open
+        keys << [k(Input::ACTION), _INTL("Add another")] if keeps?(picks)
+        return keys + [[k(Input::SPECIAL), _INTL("Search")], [k(Input::BACK), drops ? _INTL("Drop names") : _INTL("Back")]]
+      end
+
+      def typing_hints
+        done = @typed.strip.empty? ? [] : [_INTL("Results")]
+        return done.map { |l| ["Enter", l] } + [["Esc", _INTL("Cancel")]] unless KIF::Keys.pad? || KIF.mobile?
+        return [[k(Input::USE), _INTL("Letters")]] + done.map { |l| ["Down", l] } + [[k(Input::BACK), _INTL("Cancel")]]
       end
 
       def scroll_mark(b, y, h, at, shown, total)
@@ -433,28 +527,35 @@ module KIF
           UI.text(b, TEXT_X, 42, 0, 24, _INTL("Nothing has that name."), UI::DIM)
         end
         t = top
-        list[t, FOUND_ROWS].to_a.each_with_index do |picks, i|
+        list[t, shown_rows].to_a.each_with_index do |picks, i|
           y = LIST_Y + i * FOUND_H
           on = t + i == index
           UI.rbox(b, X, y, R, y + 25, 4, on ? UI::SEL : UI::PANEL, on ? UI::SELB : nil)
           many = picks.length > 1
           b.fill_rect(X + 10, y + 7, 4, 12, many ? UI::OWN : KIND_COLOR[picks[0].kind])
           label = many ? _INTL("Together") : picks[0].kind == :services && picks[0].id.is_a?(Array) ? _INTL("Not in this game") : _INTL(G::KIND_NAMES[picks[0].kind])
-          UI.text(b, X + 22, y, 0, 25, fit(G.title(picks), R - X - 44 - PF.width(PF::TEXT, label)), UI::TXT)
+          room = R - X - 44 - PF.width(PF::TEXT, label)
+          if !many && picks[0].kind == :pokemon
+            mark(b, picks[0].id, X + 13 + room, y + 6)
+            room -= 16
+          end
+          UI.text(b, X + 22, y, 0, 25, fit(G.title(picks), room), UI::TXT)
           UI.text(b, R - 11, y, 0, 25, label, UI::DIM, PF::TEXT, 1)
         end
-        scroll_mark(b, LIST_Y, FOUND_ROWS * FOUND_H, t, FOUND_ROWS, list.length)
-        UI.footer(b, @typing ? [["Enter", _INTL("Results")], ["Esc", _INTL("Cancel")]] :
-                               [[:ud, _INTL("Select")], [k(Input::USE), _INTL("Open")], [k(Input::SPECIAL), _INTL("Search")], [k(Input::BACK), _INTL("Back")]])
+        scroll_mark(b, LIST_Y, shown_rows * FOUND_H, t, shown_rows, list.length)
+        UI.text(b, TEXT_X, LIST_Y + shown_rows * FOUND_H, 0, 25, _INTL("First {1} shown. Type more to narrow it.", MAX_FOUND), UI::DIM) if @more
+        UI.footer(b, @typing ? typing_hints : hints(list[index]))
       end
 
-      def wrap(str, width, font)
+      # max: the most lines; what doesn't fit ends in "..."
+      def wrap(str, width, font, max = nil)
         lines = [""]
         str.to_s.split(/\s+/).each do |w|
           line = lines[-1].empty? ? w : "#{lines[-1]} #{w}"
           PF.width(font, line) > width && !lines[-1].empty? ? lines << w : lines[-1] = line
         end
-        return lines
+        return lines if max.nil? || lines.length <= max
+        return lines[0, max - 1] << fit(lines[max - 1, 2].join(" "), width, font)
       end
 
       def row_lines(r)
@@ -466,16 +567,21 @@ module KIF
       end
 
       def draw_page(b)
-        picks, at = @stack[-1]
+        picks, at, first = @stack[-1]
         page = G.page(picks)
+        list = page[:rows]
+        at = @stack[-1][1] = at.clamp(0, list.length - 1)   # a page can get shorter: a module turned Off
         y = PAGE_Y
-        titles = wrap(page[:title], R - X - 8, PF::TITLE).first(2)
+        titles = wrap(page[:title], R - X - 8, PF::TITLE, 2)
         titles.each { |l| UI.text(b, X + 4, y, 0, 26, fit(l, R - X - 8, PF::TITLE), UI::TXT, PF::TITLE); y += 26 }
         intro = page[:intro].to_s.empty? ? [] : wrap(page[:intro], R - X - 8, PF::TEXT)
-        intro.first(4).each { |l| PF.draw(b, X + 4, y + 2, l, PF::TEXT, UI::DIM); y += 20 }
+        if intro.length > 4   # all of it if the tallest row still fits below
+          tallest = page[:tallest] ||= list.map { |r| row_height(r) }.max
+          intro = wrap(page[:intro], R - X - 8, PF::TEXT, [(BOTTOM - y - 6 - tallest) / 20, 4].max)
+        end
+        intro.each { |l| PF.draw(b, X + 4, y + 2, l, PF::TEXT, UI::DIM); y += 20 }
         y += 6
-        list = page[:rows]
-        first = first_row(list, at, BOTTOM - y)
+        first = first_row(list, at, BOTTOM - y) unless first && first <= at
         from = y
         @hits = []
         list[first..-1].to_a.each_with_index do |r, i|
@@ -487,10 +593,7 @@ module KIF
         end
         scroll_mark(b, from, BOTTOM - from, first, @hits.length, list.length)
         r = list[at]
-        keys = []
-        keys << [k(Input::USE), _INTL("Open")] if r && r.link && !r.link.empty?
-        keys << [k(Input::ACTION), _INTL("Add another")] unless [:services, :settings].include?(page[:kind]) || picks.length >= G::MAX_PICKS
-        UI.footer(b, keys + [[k(Input::SPECIAL), _INTL("Search")], [k(Input::BACK), _INTL("Back")]])
+        UI.footer(b, hints(picks, false, r && !r.link.to_a.empty?))
       end
 
       # the first row to draw so that the chosen one is whole
@@ -538,13 +641,26 @@ module KIF
         sp = GameData::Species.get(e.id)
         [sp.type1, sp.type2].uniq.map { |t| GameData::Type.get(t).name }.join(" / ")
       when :types then _INTL("What it hits and what hits it.")
-      when :services then service(e.id)[:rows].map { |r| _INTL(r[:head]) }.join(", ")
+      when :services then (list = help_rows(e.id)).empty? ? _INTL("Off") : list.map { |r| _INTL(r[:head]) }.join(", ")
+      when :trainers then trainer_summary(e.id)
       else ""
       end.to_s
     end
 
+    # from the pause menu or the Pokédex: an error closes the Glossary, not the game
     def self.open
-      pbFadeOutIn { Screen.new.main }
+      failed = nil
+      pbFadeOutIn do
+        begin
+          Screen.new.main
+        rescue StandardError => e
+          failed = e
+        end
+      end
+      return unless failed
+      KIF.log("Glossary closed by an error (#{failed.class}: #{failed.message})")
+      KIF.log(failed.backtrace.first(3).join(" | ")) if failed.backtrace
+      pbMessage(_INTL("The Glossary had an error and closed. Details are in Logs/KIF_log.txt."))
     end
   end
 end
@@ -553,8 +669,8 @@ KIF::PauseMenu.add(:kif_glossary, "Glossary", icon: "menuIcons/POKEDEX", order: 
   handler: proc { |_scene| pbPlayDecisionSE; KIF::Glossary.open; nil })
 
 #-------------------------------------------------------------------------------
-# The Pokédex list: X opens the Glossary (C, Z, D and Back are PIF's; the
-# Encounter List mod has Y)
+# The Pokédex list: Input::X opens the Glossary (A or Space, Y on a controller;
+# the Encounter List mod has Input::Y)
 #-------------------------------------------------------------------------------
 class PokemonPokedex_Scene
   alias kif_glossary_pbUpdate pbUpdate unless method_defined?(:kif_glossary_pbUpdate)
@@ -563,9 +679,21 @@ class PokemonPokedex_Scene
     if @sprites && @sprites["pokedex"] && @sprites["pokedex"].active && Input.trigger?(Input::X) &&
        !(@sprites["searchbg"] && @sprites["searchbg"].visible)
       pbPlayDecisionSE
+      Input.update   # the same key changes the game speed at the next Graphics.update
       KIF::Glossary.open
       Input.update   # the key that closed it isn't the list's too
     end
     return kif_glossary_pbUpdate(*args)
+  end
+
+  alias kif_glossary_pbRefresh pbRefresh unless method_defined?(:kif_glossary_pbRefresh)
+
+  # The search panel clears this bitmap, so the hint is only on the list
+  def pbRefresh(*args)
+    ret = kif_glossary_pbRefresh(*args)
+    b = @sprites["overlay"].bitmap
+    w = KIF::PixelUI.key(b, 8, 6, KIF::Keys.short(Input::X))
+    KIF::PixelUI.text(b, 13 + w, 2, 0, 22, _INTL("Glossary"), KIF::PixelUI::TXT, KIF::PixelFont::TEXT, 0, true)
+    return ret
   end
 end

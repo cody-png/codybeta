@@ -461,14 +461,18 @@ Only on saves started as randomized saves: **Options > Game > Randomizer** (Rand
 
 ## Elsewhere in the game
 
-- **Glossary** (pause menu, or X in the Pokédex list): look up Pokémon, abilities, moves, items, types, settings and help pages (missing sprites, fusing, breeding, multiplayer, being stuck in the story and more).
-  - Search forgives typos and half-typed words, and takes several names at once: "snorlax thick fat", "electric ground".
-  - Places follow your save, with its mode and randomizer. If the randomizer rolls Pokémon as you play, it says so instead of guessing.
-  - Battle numbers are measured in a hidden test battle with the game's own rules, mods included.
-  - ACTION on a name keeps it, so you can pick a second one and see both together.
-  - Part of the Information module.
 These features have no option of their own.
 
+- **Glossary** (pause menu, or A or Space in the Pokédex list, Y on a controller): look up Pokémon, abilities, moves, items, types, settings, trainers and help pages (missing sprites, fusing, breeding, multiplayer, being stuck in the story and more).
+  - Search forgives typos and half-typed words, and takes several names at once: "snorlax thick fat", "electric ground". Pokémon and items this game doesn't have say so.
+  - Places follow your save, with its mode and randomizer. If the randomizer rolls Pokémon as you play, it says so instead of guessing. On a randomized save it asks once before it shows where wild Pokémon are, and once before trainers' teams.
+  - Pokémon: where to find them (grass, water, rods, Poké Radar, roaming, gifts and trades with what they ask for), base stats, evolutions and abilities. A Poké Ball marks the ones you caught, a white dot the ones you saw. A seen Pokémon's page opens its Pokédex entry.
+  - Trainers: the teams of the Gym Leaders, the Elite Four, your rival and the story's bosses, as your save's mode and settings make them.
+  - Settings: what each choice does, the one you have now, and a row that opens it in Options.
+  - Battle numbers are measured in a hidden test battle with the game's own rules, mods included.
+  - Z or Shift (X on a controller) on a name keeps it, so you can pick another one and see them together, up to four.
+  - Mods can add help pages with `KIF::Glossary.add_help`. The mods you have installed and their settings are in the search too.
+  - Part of the Information module.
 - **PC > a Pokémon > Kuray Actions** (also in the party menu):
   - Export, Export All Pokémon.
   - Lock / Unlock Evolution.

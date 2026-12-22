@@ -411,7 +411,7 @@ module KIF
       out[:rows].concat(retype_rows(abs.map(&:id), species, worn, species ? (mons.length > 1 ? _INTL("the fusion") : who) : types.map(&:name).first(2).join("/"))) if ability.is_a?(Array)
       moves.each { |m| out[:rows].concat(move_rows(m, species, who, mons, types, ability, item)) }
       if (ability || item) && moves.empty? && (abs.length < 2 || many_abilities?)
-        out[:rows].concat(battle_rows(species, own, ability, item) + in_all_rows(species, own, ability, item))
+        out[:rows].concat(in_all_rows(species, own, ability, item) + battle_rows(species, own, ability, item))
       elsif abs.empty? && items.empty? && moves.empty?
         out[:rows].concat(chart_rows(species, worn, types)) unless types.empty?
       end
@@ -507,7 +507,7 @@ module KIF
           list = Battle.move_facts(species, species ? [] : picked, ability, item, m.id).map { |f| fact_row(f) }
           list << row(_INTL("{1}: damage", m.name), nil, same_damage(ability)) if list.empty? && !source && data.category != 2
           list << row(m.name, nil, _INTL("It does no damage, so there is no number to compare.")) if list.empty? && data.category == 2
-          list += in_all_rows(species, species ? [] : picked, ability, item, m.id) unless source || data.category == 2
+          list = in_all_rows(species, species ? [] : picked, ability, item, m.id) + list unless source || data.category == 2
           list
         end)
       elsif !source && (species || !picked.empty?)

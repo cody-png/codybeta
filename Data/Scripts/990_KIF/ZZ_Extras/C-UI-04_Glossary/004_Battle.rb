@@ -27,6 +27,8 @@ module KIF
         :poison => ["while poisoned", { :status => :POISON }], :burn => ["while burned", { :status => :BURN }],
         :paralysis => ["while paralyzed", { :status => :PARALYSIS }],
         :super => ["on super effective hits", { :mod => 2, :plain => true }], :resist => ["on not very effective hits", { :mod => 0.5, :plain => true }],
+        :moved => ["after it has moved this turn", { :moved => true, :plain => true }],
+        :own => ["if it has the move's type", { :own => true }],   # one move and no Pokémon; #hits has its own
         :crit => ["on critical hits", { :crit => true, :plain => true }],
         :weak => ["with moves of 60 power or less", { :power => 60, :plain => true }],
         :punch => ["with punching moves", { :flags => "j", :plain => true }], :bite => ["with biting moves", { :flags => "i", :plain => true }],
@@ -34,12 +36,20 @@ module KIF
         :bomb => ["with bomb moves", { :flags => "n", :plain => true }]
       }.freeze
       # what is changed for the foe: id => [text, the word in it, change]; what
-      # differs in the same way shares a line. :gender is the holder's (0) or the other (1)
+      # differs in the same way shares a line. :gender is the holder's (0) or the other (1);
+      # :like is what a line must differ from as well
       FOES = TYPES.map { |t| [:"foe_#{t}", ["against {1} types", t, { :type => t }]] }.to_h.merge(
         { :SLEEP => "asleep", :POISON => "poisoned", :BURN => "burned", :PARALYSIS => "paralyzed", :FROZEN => "frozen" }.map { |s, w| [:"foe_#{s}_status", ["against a foe that is {1}", w, { :status => s }]] }.to_h,
-        :foe_half => ["against a foe that is {1}", "at half HP", { :hp => 0.5 }], :foe_out => ["against a foe that is {1}", "switching out", { :out => true }],
+        :foe_half => ["against a foe that is {1}", "at half HP", { :hp => 0.5 }],
+        :foe_in => ["against a foe that {1}", "just switched in", { :in => true }], :foe_moved => ["against a foe that {1}", "already moved", { :moved => true }],
+        :foe_def => ["against a foe whose {1} is lower", "Defense", { :def => 100 }], :foe_spdef => ["against a foe whose {1} is lower", "Sp. Def", { :spdef => 100 }],
+        :foe_def_status => ["against a foe with a status whose {1} is lower", "Defense", { :def => 100, :status => :POISON, :like => [:foe_def, :foe_POISON_status] }],
+        :foe_spdef_status => ["against a foe with a status whose {1} is lower", "Sp. Def", { :spdef => 100, :status => :POISON, :like => [:foe_spdef, :foe_POISON_status] }],
         :foe_same => ["against a foe of the {1} gender", "same", { :gender => 0 }], :foe_other => ["against a foe of the {1} gender", "opposite", { :gender => 1 }]
       ).freeze
+
+      # a holder whose stats aren't all the same, to see what looks at them
+      STATS = { :@attack => 200, :@spatk => 260, :@defense => 180, :@spdef => 230, :@speed => 300 }.freeze
 
       class Scene < ::PokeBattle_DebugSceneNoLogging
         def method_missing(*); nil; end
@@ -48,7 +58,7 @@ module KIF
 
       # One battle; holder: species and/or types, ability and item
       class Bench
-        attr_reader :battle, :holder, :foe
+        attr_reader :battle, :holder, :foe, :nobody
 
         def initialize(species, types, ability, item)
           type = GameData::TrainerType.exists?(:YOUNGSTER) ? :YOUNGSTER : GameData::TrainerType.keys.first
@@ -68,10 +78,46 @@ module KIF
           @ability, @item = Array(ability), item
           @maxhp = @holder.totalhp
           bench = self
+          @nobody = species.nil? && (types.nil? || types.empty?)
+          @stab = []
+          @known = []
+          @alike = {}
+          [@holder, @foe].each { |b| remember(b) }
+          @holder.define_singleton_method(:pbHasType?) { |t| bench.own?(t) || (t != :QMARKS && super(t)) } if @nobody
           @holder.define_singleton_method(:gender) { 0 } unless species
           @foe.define_singleton_method(:gender) { bench.foe_gender }
           @battle.choices[0] = [:UseMove, 0, nil, 1, 0]
           @battle.choices[1] = [:UseMove, 0, nil, 0, 0]
+        end
+
+        # A holder without types gets no same-type bonus, not even for a hit
+        # without a type; a hit of "its own type" has the bonus whatever it becomes
+        def own?(type)
+          return @stab.include?(type)
+        end
+
+        # The battle code asks for abilities many times a hit: the same answer
+        # until something changes (forget), or a mod takes them off for a moment
+        def remember(battler)
+          tables = @known
+          [:abilityActive?, :hasActiveAbility?].each do |m|
+            known = {}
+            main = innates = nil
+            tables << known
+            battler.define_singleton_method(m) do |*a|
+              known.clear unless main.equal?(@ability_id) && innates.equal?(@innate_ids)
+              main = @ability_id
+              innates = @innate_ids
+              key = a.length == 1 ? a[0] : a
+              ret = known[key]
+              ret = known[key] = super(*a) if ret.nil?
+              ret
+            end
+          end
+        end
+
+        def forget
+          @known.each(&:clear)
         end
 
         def types=(types)
@@ -89,6 +135,8 @@ module KIF
         # More than one ability only where a mod allows it (KIF-ER's innates);
         # the Pokémon's own innates stay out of the comparison
         def wear(abilities, item, who = @holder)
+          forget
+          @worn = [abilities, item]
           who.instance_variable_set(:@ability_id, abilities[0])
           who.instance_variable_set(:@innate_ids, abilities.drop(1))
           who.instance_variable_set(:@item_id, item)
@@ -96,6 +144,7 @@ module KIF
 
         def set(cond)
           @cond = cond
+          forget
           @battle.field.weather = cond[:weather] || :None
           @battle.field.weatherDuration = 5
           @battle.field.terrain = cond[:terrain] || :None
@@ -103,9 +152,12 @@ module KIF
           @holder.instance_variable_set(:@hp, [(@maxhp * (cond[:hp] || 1)).floor, 1].max)
           @holder.instance_variable_set(:@status, cond[:status] || :NONE)
           foe = cond[:foe] || {}
+          STATS.each { |k, v| @holder.instance_variable_set(k, cond[:stats] ? v : 200) } if @nobody
+          @holder.instance_variable_set(:@lastRoundMoved, cond[:moved] ? @battle.turnCount : -1)
           { :@type1 => foe[:type] || :QMARKS, :@type2 => foe[:type] || :QMARKS, :@status => foe[:status] || :NONE,
-            :@hp => (@foe.totalhp * (foe[:hp] || 1)).floor }.each { |k, v| @foe.instance_variable_set(k, v) }
-          @battle.choices[1][0] = foe[:out] ? :SwitchOut : :UseMove
+            :@defense => foe[:def] || 200, :@spdef => foe[:spdef] || 200, :@turnCount => foe[:in] ? 0 : 2,
+            :@lastRoundMoved => foe[:moved] ? @battle.turnCount : -1, :@hp => (@foe.totalhp * (foe[:hp] || 1)).floor }.each { |k, v| @foe.instance_variable_set(k, v) }
+          @battle.choices[1][0] = foe[:in] ? :SwitchOut : :UseMove
         end
 
         # none, unless a condition is about it
@@ -128,21 +180,24 @@ module KIF
         end
 
         # [power, attack, defense, type, a Gem or Berry is used up]; 0 power =
-        # the hit does nothing
-        def hit(move, user, target)
+        # the hit does nothing; own = the move has the holder's type; mods keeps the
+        # matchup for the other kinds of hit of the same type
+        def hit(move, user, target, own = @cond[:own], mods = {})
           user.effects[PBEffects::GemConsumed] = nil
           target.damageState.reset
           target.damageState.initialHP = target.hp
           @battle.moldBreaker = user.hasMoldBreaker?
           move.calcType = move.pbCalcType(user)
-          mod = move.pbCalcTypeMod(move.calcType, user, target)
+          @stab = own ? Array(types_of(move)) : []
+          mod = mods[types_of(move)] ||= move.pbCalcTypeMod(move.calcType, user, target)
           mod = Effectiveness::NORMAL_EFFECTIVE * @cond[:mod] if @cond[:mod]
-          # super effective hits have a line of their own
+          # how it does against a type has a line of its own (matchups)
           mod = Effectiveness::NORMAL_EFFECTIVE if @cond[:foe] && user.equal?(@holder) && !Effectiveness.ineffective?(mod)
           target.damageState.typeMod = mod
           target.damageState.critical = @cond[:crit] ? true : false
-          return [0.0, 1.0, 1.0, types_of(move)] if Effectiveness.ineffective?(mod) || in_the_air?(move, target) || stopped?(move, user, target)
-          return [1.0, 1.0, 1.0, types_of(move)] if move.is_a?(PokeBattle_FixedDamageMove)   # nothing changes a set amount
+          return [0.0, 1.0, 1.0, types_of(move)] if Effectiveness.ineffective?(mod) || stopped?(move, user, target) || in_the_air?(move, user, target)
+          target.damageState.typeMod = mod   # the check above has set the real one
+          return [1.0, 1.0, 1.0, types_of(move)] if move.respond_to?(:pbFixedDamage)   # nothing changes a set amount
           base = move.pbBaseDamage(move.baseDamage, user, target)
           m = { :base_damage_multiplier => 1.0, :attack_multiplier => 1.0, :defense_multiplier => 1.0, :final_damage_multiplier => 1.0 }
           atk = move.pbGetAttackStats(user, target)[0]
@@ -151,38 +206,50 @@ module KIF
           return [base * m[:base_damage_multiplier] * m[:final_damage_multiplier], atk * m[:attack_multiplier], dfn * m[:defense_multiplier], types_of(move),
                   user.effects[PBEffects::GemConsumed] || target.damageState.berryWeakened ? true : nil]
         ensure
+          @stab = []
           @battle.moldBreaker = false
         end
 
-        # as pbSuccessCheckAgainstTarget has it (009_Battler_UseMove_SuccessChecks.rb)
-        def in_the_air?(move, target)
-          return move.damagingMove? && move.calcType == :GROUND && target.airborne? && !move.hitsFlyingTargets?
+        # the game's own check, which a mod can let a move past (Bone Zone)
+        def in_the_air?(move, user, target)
+          return move.damagingMove? && move.calcType == :GROUND && target.airborne? && !move.hitsFlyingTargets? &&
+                 !user.pbSuccessCheckAgainstTarget(move, user, target)
         end
 
         # An ability that stops a hit can also gain from it (Flash Fire): undone
         def stopped?(move, user, target)
           return false unless move.pbImmunityByAbility(user, target)
           hp = target.hp
-          item, status = target.item_id, target.status
+          keep = [:@item_id, :@status, :@turnCount, :@lastRoundMoved].map { |v| [v, target.instance_variable_get(v)] }.to_h
           target.pbInitEffects(false)
-          target.turnCount = 2
-          { :@hp => target.equal?(@holder) ? [(@maxhp * (@cond[:hp] || 1)).floor, 1].max : hp, :@item_id => item, :@status => status }.each { |k, v| target.instance_variable_set(k, v) }
+          keep.merge(:@hp => target.equal?(@holder) ? [(@maxhp * (@cond[:hp] || 1)).floor, 1].max : hp).each { |k, v| target.instance_variable_set(k, v) }
+          forget
           return true
         end
 
         # {[:deal or :take, type, kind] => hit}
+        # shortcut: under a condition, contact counts as no difference for a type
+        # that has none without the condition and where a typeless hit has none;
+        # upgrade if something needs all three (a condition, a type and contact)
         def hits(plain)
+          skip = @cond.empty? ? nil : @alike[@worn]
           @moves ||= HITS.keys.map { |k| [k, plain_move(k)] }
           out = {}
           types = plain ? [:QMARKS] : [:QMARKS] + TYPES
           { :deal => [@holder, @foe], :take => [@foe, @holder] }.each do |side, (user, target)|
             types.each do |t|
+              mods = {}
               @moves.each do |kind, move|
+                if skip && kind == :physical && t != :QMARKS && skip[[side, t]] && out[[side, :QMARKS, :contact]] == out[[side, :QMARKS, kind]]
+                  out[[side, t, kind]] = out[[side, t, :contact]]
+                  next
+                end
                 { :@type => t, :@baseDamage => @cond[:power] || 80, :@flags => HITS[kind][1] + @cond[:flags].to_s }.each { |k, v| move.instance_variable_set(k, v) }
-                out[[side, t, kind]] = hit(move, user, target)
+                out[[side, t, kind]] = hit(move, user, target, @nobody && side == :deal && t == :QMARKS, mods)
               end
             end
           end
+          @alike[@worn] = out.keys.select { |k| k[2] == :contact }.map { |k| [k[0, 2], out[k] == out[k[0, 2] + [:physical]]] }.to_h if @cond.empty?
           return out
         end
 
@@ -209,18 +276,30 @@ module KIF
           return @cond[:weather] && @battle.pbWeather == :None
         end
 
-        # {[move type, foe's type] => effectiveness} of the holder's hits, for
-        # what lets a type hit one it normally can't
-        def chart
-          move = plain_move(:contact)
+        # {[move type, foe's type] => [effectiveness such a move normally has, the
+        # one with the ability and item]} of the holder's hits, where they differ;
+        # a real move only counts as what it becomes
+        def matchups(real = nil)
+          set({})
+          wear(@ability, @item)
+          move = real || plain_move(:contact)
+          types = real ? [move.calcType = move.pbCalcType(@holder)] : TYPES.select { |t| GameData::Type.exists?(t) }
+          now = chart(move, types, !real)
+          wear([], nil)
+          kept = !real && @nobody && Battle.kept
+          was = kept ? kept[:chart] ||= chart(move, types, true) : chart(move, types, !real)
+          return now.reject { |k, v| was[k] == v }.map { |k, v| [k, [was[k], v]] }.to_h
+        end
+
+        def chart(move, types, plain)
           out = {}
           TYPES.each do |foe|
             next unless GameData::Type.exists?(foe)
             @foe.instance_variable_set(:@type1, foe)
             @foe.instance_variable_set(:@type2, foe)
-            TYPES.each do |t|
-              next unless GameData::Type.exists?(t)
-              move.instance_variable_set(:@type, t)
+            forget
+            types.each do |t|
+              move.instance_variable_set(:@type, t) if plain
               out[[t, foe]] = move.pbCalcTypeMod(t, @holder, @foe) / Effectiveness::NORMAL_EFFECTIVE.to_f
             end
           end
@@ -281,65 +360,95 @@ module KIF
       # listed for what differs from the plain hit
       def facts(species, types, ability, item)
         bench = Bench.new(species, types, ability, item)
-        nobody = species.nil? && (types.nil? || types.empty?)
+        nobody = bench.nobody
         guard = nobody && Array(ability).include?(:WONDERGUARD)
         out = []
         plain = half = a0 = b0 = sick = nil
         CONDITIONS.each do |id, (words, cond)|
-          a, b = bench.both(cond, nobody ? id : nil) { [bench.hits(cond[:plain]), bench.speed] }
+          next if cond[:own]
+          a, b = bench.both(cond, nobody ? id : nil) { bench.hits(cond[:plain]).merge([:speed] => bench.speed) }
           if bench.weather_off?
             out << [nil, _INTL("Weather"), nil, _INTL("It has no effect while this Pokémon is in battle."), nil] if out.none? { |f| f[1] == _INTL("Weather") }
             next
           end
-          now = ratios(a[0], b[0], nobody)
-          now[[:speed]] = ["Speed", (b[1].to_f / a[1]).round(2)]
+          now = ratios(a, b, nobody)
           a0 ||= a
           b0 ||= b
           plain ||= now
-          sick = [a[0], b[0]] if id == :poison
-          burn_notes(now, a[0], b[0], *sick) if id == :burn
-          now[[:speed]] << nil << _INTL("Without it, paralysis makes this {1}.", times((a[1].to_f / a0[1]).round(2))) if id == :paralysis
-          list = id == :none ? now.reject { |k, v| same?(v) } : now.reject { |k, v| v == plain[k] || (k == [:speed] && (v[1] - plain[k][1]).abs < 0.04) }
+          sick = [a, b] if id == :poison
+          burn_notes(now, a, b, *sick) if id == :burn
+          now[[:speed]] << nil << _INTL("Without it, paralysis makes this {1}.", times((a[[:speed]].to_f / a0[[:speed]]).round(2))) if id == :paralysis
+          if id == :none && nobody
+            by_stats = own_stats(bench, now, proc { bench.hits(true) })
+            out.concat(say(by_stats, now, nil, false, false).map { |f| no_number(f, _INTL("How much depends on its own stats.")) })
+          end
+          list = id == :none ? now.reject { |k, v| same?(v) || by_stats && by_stats[k] } : now.reject { |k, v| v == plain[k] || (k == [:speed] && (v[1] - plain[k][1]).abs < 0.04) }
           # a hit that changes type only misses out on what the old type got
-          list = list.reject { |k, v| v[2] && b[0][k] == b0[0][k] } unless id == :none
+          list = list.reject { |k, v| v[2] && b[k] == b0[k] } unless id == :none
           # off the ground: it only misses what the terrain does for one on it
           if cond[:terrain]
             hits = list.length
-            list = list.reject { |k, _v| k != [:speed] && b[0][k] == b0[0][k] }
+            list = list.reject { |k, _v| k != [:speed] && b[k] == b0[k] }
             out << [nil, _INTL("Terrain"), nil, _INTL("It isn't on the ground, so terrain doesn't boost its moves or protect it."), nil] if list.length < hits && out.none? { |f| f[1] == _INTL("Terrain") }
           end
           half = list if id == :half
           list = list.reject { |k, v| half[k] == v } if id == :low && half
           out.concat(say(list, now, words ? _INTL(words) : nil, cond[:plain], guard))
         end
-        out.concat(by_foe do |id, cond|
-          a, b = bench.both(cond, nobody ? id : nil) { [bench.hits(true), bench.speed] }
-          now = ratios(a[0], b[0], nobody)
-          now[[:speed]] = ["Speed", (b[1].to_f / a[1]).round(2)]
-          say(now.reject { |k, v| v == plain[k] || same?(v) && plain[k].nil? }, now, nil, true, guard)
-        end)
-        old, new = bench.both({}, nobody ? :chart : nil) { bench.chart }
-        new.reject { |k, v| old[k] == v }.group_by { |k, v| [k[1], old[k], v] }.each do |(foe, was, is), list|
-          names = list.map { |(t, _f), _v| GameData::Type.get(t).name }.join(", ")
-          text = was == 0 ? _INTL("{1} hits. Normally they have no effect.", names) : _INTL("{1} hits. Normally {2}.", names, times(was).downcase)
-          out << [nil, _INTL("Against {1}", GameData::Type.get(foe).name), times(is), text, is >= was]
-        end
+        measure = proc { bench.hits(true).merge([:speed] => bench.speed) }
+        out.concat(foe_facts(bench, plain, measure) { |list, now| say(list, now, nil, true, guard) })
         no, yes = bench.both({}, nobody ? :statuses : nil) { bench.statuses }
         out << [nil, _INTL("Status"), nil, _INTL("Stops {1}.", (no - yes).map { |s| _INTL(STATUSES[s]) }.join(", ")), true] unless (no - yes).empty?
         return out
       end
 
-      # The lines the block finds for each kind of foe, with "against ..." in front
-      def by_foe
+      # {hit => what changed} for what a holder without a Pokémon can't have a
+      # number for, as its stats decide it
+      def own_stats(bench, now, measure)
+        found = ratios(*bench.both({ :stats => true }, now.length > 2 ? :stats : nil, &measure))
+        plain = proc { |k| now.key?(k) && found.key?(k) && (now[k][1] - found[k][1]).abs > 0.015 }
+        return now.keys.map { |k| [k, k[1] ? [k[0], :QMARKS, k[2]] : k] }.select { |_k, q| q != [:speed] && plain.call(q) }.map { |k, q| [k, found[q]] }.to_h
+      end
+
+      def no_number(f, why)
+        return [f[0], f[1], nil, [f[3], why].compact.join(" "), nil]
+      end
+
+      # What only shows against some foes, for plain hits (facts) and for one move
+      # (real): the lines the block makes of what isn't as in base, with
+      # "against ..." in front, then the matchups that change
+      def foe_facts(bench, base, measure, real = nil)
         found = {}
+        seen = {}
         FOES.each do |id, (words, word, foe)|
           next if foe[:type] && !GameData::Type.exists?(foe[:type])
           word = foe[:type] ? GameData::Type.get(foe[:type]).name : _INTL(word)
-          yield(id, { :foe => foe }).each { |f| (found[[words, f.drop(1)]] ||= []) << word }
+          a, b = bench.both({ :foe => foe }, !real && bench.nobody ? id : nil, &measure)
+          now = seen[id] = ratios(a, b, bench.nobody)
+          as = [base] + seen.values_at(*foe[:like])
+          list = now.reject { |k, v| as.any? { |x| x[k] == v } || (same?(v) && base[k].nil?) }
+          yield(list, now).each do |f|
+            # the number is only this foe's
+            f = no_number(f, _INTL("How much depends on the foe's stats.")) if foe[:def] || foe[:spdef]
+            (found[[words, f.drop(1)]] ||= []) << word
+          end
         end
         # the same for a foe of any type: only the typeless one differs
         found.reject! { |(words, _rest), list| words == FOES[:foe_FIRE][0] && list.length == Glossary.type_ids.length }
-        return found.map { |(words, rest), list| [_INTL(words, listed(list, _INTL("{1} or {2}")))] + rest }
+        out = found.map { |(words, rest), list| [_INTL(words, listed(list, _INTL("{1} or {2}")))] + rest }
+        bench.matchups(real).group_by { |k, v| [k[1], *v] }.each do |(foe, was, is), list|
+          if real
+            next if was == 0 || is == 0   # among the lines above
+            new = bench.types_of(real)
+            text = _INTL("When it uses {1}.", real.name) + " " +
+                   (new == GameData::Move.get(real.id).type ? _INTL("Normally {1}.", times(was)) : _INTL("It becomes {1}, normally {2}.", type_names(new), times(was)))
+          else
+            names = list.map { |(t, _f), _v| GameData::Type.get(t).name }.join(", ")
+            text = was == 0 ? _INTL("{1} hits. Normally they have no effect.", names) : _INTL("{1} hits. Normally {2}.", names, times(was).downcase)
+          end
+          out << [nil, _INTL("Against {1}", GameData::Type.get(foe).name), times(is), text, is >= was]
+        end
+        return out
       end
 
       def listed(names, last)
@@ -358,7 +467,7 @@ module KIF
       # Whether a type or Pokémon is immune to a status move; nil where the move
       # isn't for a foe or does nothing to one without types either
       def immune?(id, species, types)
-        return nil if GameData::Target.get(GameData::Move.get(id).target).num_targets == 0 || Bench.new(nil, nil, nil, nil).blocked?(id)
+        return nil if !GameData::Target.get(GameData::Move.get(id).target).targets_foe || Bench.new(nil, nil, nil, nil).blocked?(id)
         return Bench.new(species, types, nil, nil).blocked?(id)
       end
 
@@ -367,12 +476,15 @@ module KIF
       end
 
       # each hit as [what changed, times, new type, note], without those that do
-      # nothing either way; nobody = a holder without types, whose own-type hits
-      # are the typeless ones
+      # nothing either way
       def ratios(without, with, nobody = false)
         out = {}
         with.each do |key, w|
           o = without[key]
+          if key == [:speed]
+            out[key] = ["Speed", (w.to_f / o).round(2)]
+            next
+          end
           side = key[0]
           changed = w[3] != o[3] ? w[3] : nil
           if o[0] == 0 || w[0] == 0
@@ -380,7 +492,6 @@ module KIF
             next
           end
           power, atk, dfn = w[0] / o[0], w[1] / o[1].to_f, w[2] / o[2].to_f
-          power *= 1.5 if nobody && changed && side == :deal && o[3] == :QMARKS   # its same-type bonus isn't lost, there was no type
           total = power * atk / dfn
           out[key] = if side == :take && dfn != 1 && power == 1 && atk == 1 then ["Defense", dfn.round(2), changed]
                      elsif side == :deal && atk != 1 && power == 1 && dfn == 1 then ["Attack", atk.round(2), changed]
@@ -415,7 +526,7 @@ module KIF
           # types hit by the same kinds of hit share a line
           pairs.map(&:first).group_by { |k| k[1] }.group_by { |_t, keys| keys.map { |k| k[2] } }.each do |kinds, rows|
             hits = guard && side == :take && v[1] == 0 && rows.length == types.length ? _INTL("Hits that aren't super effective.") : which(kinds, rows.map(&:first), types, plain, side)
-            text = [hits, v[2] && _INTL("They become {1}.", type_names(v[2])), v[1] == 99.0 ? _INTL("Normally they have no effect.") : nil, v[3]].compact.join(" ")
+            text = [hits, v[2] && (hits || words ? _INTL("They become {1}.", type_names(v[2])) : _INTL("Its hits become {1}.", type_names(v[2]))), v[1] == 99.0 ? _INTL("Normally they have no effect.") : nil, v[3]].compact.join(" ")
             head, value, good = verdict(side, v, kinds)
             out << [words, head, value, text.empty? ? nil : text, good]
           end
@@ -470,15 +581,19 @@ module KIF
       def move_facts(species, types, ability, item, id)
         bench = Bench.new(species, types, ability, item)
         move = PokeBattle_Move.from_pokemon_move(bench.battle, Pokemon::Move.new(id))
-        # Hidden Power's comes from the Pokémon: none of its own here
-        move.define_singleton_method(:pbBaseType) { |_user| :QMARKS } if move.function == "090"
+        # Hidden Power's comes from the Pokémon, Natural Gift's from its Berry: none here
+        move.define_singleton_method(:pbBaseType) { |_user| :QMARKS } if ["090", "096"].include?(move.function)
         out = []
-        typed = species || (types && !types.empty?)
         base = {}
         half = {}
         sick = {}
-        # Fling has no power to compare with when nothing is held
-        failed = !item.nil? && move.function == "0F7"
+        heal = nil
+        # Fling and Natural Gift have no power to compare with when nothing is held
+        failed = !item.nil? && ["0F7", "096"].include?(move.function)
+        measure = {}
+        { :deal => [bench.holder, bench.foe], :take => [bench.foe, bench.holder] }.each do |side, (user, target)|
+          measure[side] = proc { { [side, nil, :move] => bench.hit(move, user, target) } }
+        end
         CONDITIONS.each do |cid, (words, cond)|
           next if cond[:power] || cond[:flags]
           if move.respond_to?(:pbHealAmount)
@@ -488,15 +603,16 @@ module KIF
               move.pbHealAmount(bench.holder) * 100.0 / bench.holder.totalhp
             end
             v = [a.round, b.round]
-            out << [words && _INTL(words), _INTL("Heals"), "#{v[1]}%", v[0] == v[1] ? nil : _INTL("{1}% without it.", v[0]), v[1] >= v[0]] if v != base[:heal] && v[0] != v[1] && !cond[:mod] && !cond[:crit]
-            base[:heal] ||= v
+            out << [words && _INTL(words), _INTL("Heals"), "#{v[1]}%", v[0] == v[1] ? nil : _INTL("{1}% without it.", v[0]), v[1] >= v[0]] if v != heal && v[0] != v[1] && !cond[:mod] && !cond[:crit]
+            heal ||= v
           end
-          next if move.statusMove? || (failed && move.function == "0F7")
-          { :deal => [bench.holder, bench.foe], :take => [bench.foe, bench.holder] }.each do |side, (user, target)|
-            next if cond[:mod] && side == :take && typed   # its types have settled that
+          next if move.statusMove? || (failed && ["0F7", "096"].include?(move.function))
+          measure.each do |side, hit|
+            next if cond[:mod] && side == :take && !bench.nobody   # its types have settled that
+            next if cond[:own] && (side == :take || !bench.nobody)
             # some moves need a real turn to have a power (Present)
             a, b = begin
-              bench.both(cond) { { [side, nil, :move] => bench.hit(move, user, target) } }
+              bench.both(cond, &hit)
             rescue StandardError
               failed = true
               next
@@ -504,24 +620,24 @@ module KIF
             now = ratios(a, b)
             sick[side] = [a, b] if cid == :poison
             burn_notes(now, a, b, *sick[side]) if cid == :burn && sick[side]
-            v = now.values[0]
+            key, v = now.first
             failed = true if v.nil? && side == :deal   # no power yet (Spit Up, Echoed Voice)
             next unless v
-            base[side] ||= v
+            base[key] ||= v
             half[side] = v if cid == :half
             next if cid == :low && v == half[side]
-            next if cid == :none ? same?(v) : v == base[side]
+            if cid == :none && bench.nobody && (by_stats = own_stats(bench, now, hit)).any?
+              out << no_number(move_line(nil, side, by_stats[key], move), _INTL("How much depends on its own stats."))
+              next
+            end
+            next if cid == :none ? same?(v) : v == base[key]
             out << move_line(words && _INTL(words), side, v, move)
           end
         end
-        out << [nil, _INTL("Heals"), "#{base[:heal][1]}%", _INTL("The same with and without it."), nil] if base[:heal] && out.empty?
+        out << [nil, _INTL("Heals"), "#{heal[1]}%", _INTL("The same with and without it."), nil] if heal && out.empty?
         unless failed || move.statusMove?
-          out.concat(by_foe do |_id, cond|
-            { :deal => [bench.holder, bench.foe], :take => [bench.foe, bench.holder] }.flat_map do |side, (user, target)|
-              v = ratios(*bench.both(cond) { { [side, nil, :move] => bench.hit(move, user, target) } }).values[0]
-              v.nil? || v == base[side] || (same?(v) && base[side].nil?) ? [] : [move_line(nil, side, v, move)]
-            end
-          end)
+          both = proc { measure.values.map(&:call).inject(:merge) }
+          out.concat(foe_facts(bench, base, both, move) { |list, _now| list.map { |k, v| move_line(nil, k[0], v, move) } })
         end
         out << [nil, move.name, nil, _INTL("Its damage can't be worked out here."), nil] if failed
         return out
@@ -552,7 +668,7 @@ module KIF
         move = id ? PokeBattle_Move.from_pokemon_move(bench.battle, Pokemon::Move.new(id)) : bench.plain_move(:special)
         move.instance_variable_set(:@type, type)
         n = move.pbCalcTypeMod(type, bench.foe, bench.holder) / Effectiveness::NORMAL_EFFECTIVE.to_f
-        return n == 0 || !move.is_a?(PokeBattle_FixedDamageMove) ? n : nil
+        return n == 0 || !move.respond_to?(:pbFixedDamage) ? n : nil
       end
     end
   end

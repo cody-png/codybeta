@@ -18,7 +18,7 @@ module KIF
     NOT_COUNTED = "Not counted: effects on entry, after a hit, at the end of a turn and in doubles, stat changes, critical hit chance, the number of hits, move order, moves that fail because of it, and what depends on the foe's ability, item or moves."
     # moves whose type isn't the one they are listed with, by function code
     OTHER_TYPE = { "090" => "It comes from the user's IVs.", "169" => "It's the user's first type.",
-                   "002" => "None in battle. It hits every type the same." }.freeze
+                   "002" => "None in battle. It hits every type the same.", "096" => "It comes from the held Berry." }.freeze
 
     module_function
 
@@ -493,7 +493,7 @@ module KIF
           else
             n = Battle.matchup(data.type, species, picked, m.id)
             text = _INTL("{1} type.", GameData::Type.get(data.type).name)
-            text += " " + _INTL("Its damage is the same unless the foe is immune.") if n.nil?
+            text += " " + _INTL("It does its set damage.") if n.nil?
           end
           text += " " + _INTL("Abilities and items not counted.")
           text = "#{who}. #{text}" if types.empty? && mons.length > 1

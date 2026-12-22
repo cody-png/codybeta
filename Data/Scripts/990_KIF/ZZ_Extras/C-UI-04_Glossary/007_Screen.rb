@@ -29,7 +29,6 @@ module KIF
       KIND_COLOR = { :services => Color.new(208, 104, 160), :pokemon => Color.new(232, 96, 88), :abilities => Color.new(150, 112, 210),
                      :moves => Color.new(232, 150, 48), :items => Color.new(80, 160, 96), :types => Color.new(60, 150, 200),
                      :settings => Color.new(120, 130, 146), :trainers => Color.new(214, 200, 84) }.freeze
-      ALONE = [:services, :settings, :trainers].freeze   # these pages don't add up with another name
       MAX_FOUND = 40
 
       def initialize
@@ -494,7 +493,15 @@ module KIF
           b.blt(R - 70, INFO_Y + 6, icon(e.id), Rect.new(0, 0, 64, 64)) if pic
           wrap(G.summary(e), TEXT_W - (pic ? 60 : 0), PF::TEXT, 2).each_with_index { |l, i| PF.draw(b, TEXT_X - 2, INFO_Y + 29 + i * 20, l, PF::TEXT, UI::DIM) }
         end
-        UI.footer(b, [[:lr, _INTL("Kind")]] + hints(list[index], !@held.empty?))
+        keys = hints(list[index], !@held.empty?)
+        # long key names leave no room for Kind: the list at the left shows them too
+        keys.unshift([:lr, _INTL("Kind")]) if footer_width(keys) + 42 + PF.width(PF::TEXT, _INTL("Kind")) <= W
+        UI.footer(b, keys)
+      end
+
+      # where PixelUI.footer ends with these keys
+      def footer_width(keys)
+        return 8 + keys.sum { |k, label| [PF.width(PF::TINY, k) + 8, 16].max + 16 + PF.width(PF::TEXT, label) }
       end
 
       # what the buttons do with that row or page
@@ -502,7 +509,7 @@ module KIF
         keys = []
         keys << [k(Input::USE), _INTL("Open")] if picks && open
         keys << [k(Input::ACTION), _INTL("Add another")] if keeps?(picks)
-        return keys + [[k(Input::SPECIAL), _INTL("Search")], [k(Input::BACK), drops ? _INTL("Drop names") : _INTL("Back")]]
+        return keys + [[k(Input::SPECIAL), _INTL("Search")], [k(Input::BACK), drops ? _INTL("Drop") : _INTL("Back")]]
       end
 
       def typing_hints
@@ -547,15 +554,21 @@ module KIF
         UI.footer(b, @typing ? typing_hints : hints(list[index]))
       end
 
+      # A space and a word. Chinese has no spaces: each character is a word, with the
+      # punctuation after it.
+      WORD = /(\s*)((?:[\u{2E80}-\u{10FFFF}]|[^\s\u{2E80}-\u{10FFFF}]+)[、。，．！？：；）」』】》]*)/
+
       # max: the most lines; what doesn't fit ends in "..."
       def wrap(str, width, font, max = nil)
         lines = [""]
-        str.to_s.split(/\s+/).each do |w|
-          line = lines[-1].empty? ? w : "#{lines[-1]} #{w}"
-          PF.width(font, line) > width && !lines[-1].empty? ? lines << w : lines[-1] = line
+        PF.utf8(str).scan(WORD) do |gap, word|
+          (PF.width(font, word) > width ? word.chars : [word]).each_with_index do |w, i|
+            line = lines[-1].empty? ? w : "#{lines[-1]}#{" " if i == 0 && !gap.empty?}#{w}"
+            PF.width(font, line) > width && !lines[-1].empty? ? lines << w : lines[-1] = line
+          end
         end
         return lines if max.nil? || lines.length <= max
-        return lines[0, max - 1] << fit(lines[max - 1, 2].join(" "), width, font)
+        return lines[0, max - 1] << fit(lines[max - 1, 2].join(PF.cjk?(lines[max][0]) ? "" : " "), width, font)
       end
 
       def row_lines(r)

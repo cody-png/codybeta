@@ -50,7 +50,7 @@ module KIF
         { :head => "Ability Capsule", :text => "Sold in a house in Crimson City. Switches to another normal ability.", :at => [168, 4, "pbPokemonMart([:ABILITYCAPSULE"] },
         { :head => "Secret Capsule", :text => "Sprout Tower. Take the ball on the left first, or this one is a Wailmer Pail. Also offers hidden abilities.", :at => [539, 11, "pbItemBall(PBItems::SECRETCAPSULE"] },
         { :head => "Fusing", :text => "Pick the fusion's ability from the ones its two parts have." },
-        { :head => "Wild ones", :text => "In Bill's garden, Hidden Forest and Deep Sea, wild Pokémon can have a hidden ability." },
+        { :head => "Wild ones", :text => "In Hidden Forest and Deep Sea, wild Pokémon can have a hidden ability." },
         { :head => "One more area", :text => "One area at a time, a new one every 1,500 steps. The Dream Mirror (Boon Island, 10 Heart Scales) names it if you've been there.", :at => [624, 3, "DREAMMIRROR"] }] },
       { :id => :fusion_abilities, :name => "Fusion abilities", :words => ["fusion abilities", "fusion ability", "fused ability", "two abilities", "both abilities", "double ability", "double abilities", "innates"], :rows => [
         { :head => "Your fusions", :text => "One ability, picked from the ones the two parts have.", :if => proc { !many_abilities? } },

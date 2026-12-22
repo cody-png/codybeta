@@ -33,6 +33,7 @@ module KIF
                 what when where which who will with work works would you your double dual already benefit base see
                 best training money sell nurse lost store phone calc].freeze
     MAX_PICKS = 4
+    ALONE = [:services, :settings, :trainers].freeze   # these pages don't add up with another name
     # names in the data that several Pokémon share
     FORMS = { :NIDORANfE => "Female", :NIDORANmA => "Male", :ORICORIO_1 => "Baile", :ORICORIO_2 => "Pom-Pom", :ORICORIO_3 => "Pa'u", :ORICORIO_4 => "Sensu",
               :CASTFORM_SUNNY => "Sunny", :CASTFORM_RAINY => "Rainy", :CASTFORM_SNOWY => "Snowy", :LYCANROC_D => "Midday", :LYCANROC_N => "Midnight",
@@ -223,7 +224,19 @@ module KIF
         end
       end
       left = words.each_index.reject { |i| taken[i] || FILLER.include?(words[i]) || KIND_WORDS[words[i]] }.map { |i| words[i] }
-      return [found.compact.first(MAX_PICKS), left]
+      picks = found.compact.first(MAX_PICKS)
+      meant_types(picks) unless hint.include?(:moves)
+      return [picks, left]
+    end
+
+    # "shadow ball psychic": beside a move or a type, a name that is both is the type
+    def meant_types(picks)
+      types = picks.map { |e| e.kind == :moves ? index[:keys][squash(e.name)].find { |x| x.kind == :types } : nil }
+      picks.each_index do |i|
+        next unless types[i]
+        # of two such names the first stays a move: "psychic psychic"
+        picks[i] = types[i] if picks.each_index.any? { |k| k != i && (k < i || !types[k]) && [:moves, :types].include?(picks[k].kind) }
+      end
     end
 
     # letters to change; two swapped ones ("fier") count as one
@@ -268,8 +281,8 @@ module KIF
       return [] if typed.empty?
       idx = index
       picks, left = names_in(text)
-      # a help page or a trainer has nothing to add up with a name: "evolve haunter" is Haunter
-      real = picks.reject { |e| [:services, :trainers].include?(e.kind) }
+      # a help page, a setting or a trainer has nothing to add up with a name: "evolve haunter" is Haunter
+      real = picks.reject { |e| ALONE.include?(e.kind) }
       joint = real.empty? ? picks.first(1) : real
       starts, rest = idx[:names].partition { |_e, s, _w| s.start_with?(typed) }.map { |l| l.map { |e, s, _w| [e, s] } }
       starts = starts.sort_by.with_index { |(_e, s), i| [s.length, i] } if typed.length > 2
@@ -289,7 +302,7 @@ module KIF
       out.concat(left.empty? ? picks + by_words(text) : by_words(text) + picks)
       # the last word is still being typed: "moon spirit cle"
       if picks.length.between?(1, MAX_PICKS - 1) && left.length == 1 && left[0].length > 2
-        idx[:names].each { |e, s, _w| out << (real + [e]) if s.start_with?(left[0]) }
+        idx[:names].each { |e, s, _w| out << (ALONE.include?(e.kind) ? [e] : real + [e]) if s.start_with?(left[0]) }
       end
       # what a setting's description says, when nothing has that name
       out.concat(settings_about(text)) if out.length < 8

@@ -26,6 +26,7 @@ module KIF
       TEXT_X = X + 12
       TEXT_W = R - X - 26
       MAX_TYPED = 40
+      BOARD_MAX = 13   # letters that fit the box of the letter board
       KIND_COLOR = { :services => Color.new(208, 104, 160), :pokemon => Color.new(232, 96, 88), :abilities => Color.new(150, 112, 210),
                      :moves => Color.new(232, 150, 48), :items => Color.new(80, 160, 96), :types => Color.new(60, 150, 200),
                      :settings => Color.new(120, 130, 146), :trainers => Color.new(214, 200, 84) }.freeze
@@ -320,7 +321,7 @@ module KIF
       def letter_board
         stop_typing
         text = ""
-        pbFadeOutIn { aside { text = PokemonEntry.new(PokemonEntryScene2.new).pbStartScreen(_INTL("Look up what?"), 0, 20, @typed[0, 20], 0) } }
+        pbFadeOutIn { aside { text = PokemonEntry.new(PokemonEntryScene2.new).pbStartScreen(_INTL("Look up what?"), 0, BOARD_MAX, @typed[0, BOARD_MAX], 0) } }
         text.to_s.strip.empty? ? @found = nil : type(text)
         draw
       end
@@ -363,7 +364,7 @@ module KIF
         if r.link[0] == :dex
           pbFadeOutIn { aside { G.dex_entry(r.link[1]) } }
         else
-          pbFadeOutIn { aside { KifSettingsScreen.new(false, r.link[1]).main } }
+          pbFadeOutIn { aside { KifSettingsScreen.new(false, *r.link.drop(1)).main } }
           G.open_book   # a changed setting can change an answer, and which settings there are
           @list_rows = nil
           @stack.each { |s| s[2] = nil }

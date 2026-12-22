@@ -562,7 +562,8 @@ class KifSettingsScreen
   attr_accessor :section, :sel, :focus
 
   # start: a section id to open on (e.g. :modules)
-  def initialize(inloadscreen = false, start = nil)
+  # start: the section to open; name: the setting in it to stand on
+  def initialize(inloadscreen = false, start = nil, name = nil)
     # the trainer mode when the screen opened (rebuild makes a new PIF scene
     # after every change, so its own @current_game_mode is already the new one)
     @mode0 = (getTrainersDataMode rescue nil) if defined?(getTrainersDataMode)
@@ -580,6 +581,7 @@ class KifSettingsScreen
     if start && (i = @sections.index { |x| x[0] == start })
       @section = i
       @focus = :list unless opt_rows.empty?
+      @sel = opt_rows.index { |n| rows[n].opt && rows[n].opt.name.to_s == name } || 0 if name
     end
   end
 

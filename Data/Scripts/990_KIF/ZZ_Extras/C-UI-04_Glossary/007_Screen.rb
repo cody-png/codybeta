@@ -197,8 +197,8 @@ module KIF
       def open_row(i)
         picks = rows[i]
         return unless picks
-        join = picks.length == 1 && !@held.empty? && !ALONE.include?(picks[0].kind)
-        open_page(join ? @held + (picks - @held) : picks, join)
+        join = picks.uniq.length == 1 && !@held.empty? && !ALONE.include?(picks[0].kind)
+        open_page(join ? (@held - picks) + picks : picks, join)
       end
 
       # held: the kept names are on this page, so they are used up
@@ -244,7 +244,7 @@ module KIF
       def keep(picks)
         return pbPlayBuzzerSE unless keeps?(picks)
         pbPlayDecisionSE
-        @held += picks - @held
+        @held = (@held - picks) + picks
         @found = nil
         @stack.clear
         @kind = G::KINDS.index(@held[-1].kind == :pokemon ? :abilities : :pokemon)

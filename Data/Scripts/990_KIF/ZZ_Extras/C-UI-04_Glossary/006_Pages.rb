@@ -440,13 +440,13 @@ module KIF
       end
     end
 
-    # "x3 In all: Fairy hits, its own type's bonus included."
+    # "x3 In all: Fairy hits, its own type's bonus included." or "Moonblast, ..."
     def in_all_rows(species, types, ability, item, id = nil)
       return [] if !species && (types || []).empty?
       return guarded("a battle answer") do
         Battle.in_all(species, types, ability, item, id).map do |t, kind, n|
           name = GameData::Type.get(t).name
-          hits = kind ? _INTL("{1} {2} hits", name, _INTL(kind).downcase) : _INTL("{1} hits", name)
+          hits = id ? GameData::Move.get(id).name : kind ? _INTL("{1} {2} hits", name, _INTL(kind).downcase) : _INTL("{1} hits", name)
           row(_INTL("In all"), times(n), _INTL("{1}, its own type's bonus included.", hits), nil, n >= 1)
         end
       end

@@ -233,8 +233,15 @@ module KIF
       picks = at.map { |i| found[i] }
       meant_types(picks, at.map { |i| times[i] }) unless hint.include?(:moves)
       names = picks.uniq.first(MAX_PICKS)
-      picks = picks.zip(at).select { |e, _i| names.include?(e) }.flat_map { |e, i| [e] * ([:abilities, :types].include?(e.kind) && times[i] || 1) }
+      picks = picks.zip(at).select { |e, _i| names.include?(e) }.flat_map { |e, i| [e] * how_many(e, times[i], names) }
       return [picks, left]
+    end
+
+    # An ability more than once only where a mod allows several; a type twice only
+    # as the one type: "dual water ground" is Water and Ground
+    def how_many(e, n, names)
+      return n if n && e.kind == :abilities && many_abilities?
+      return n == 2 && e.kind == :types && (names - [e]).none? { |x| x.kind == :types } ? 2 : 1
     end
 
     # {first word of a name => how many of it}, from a word before it or after it
@@ -248,10 +255,10 @@ module KIF
         HOW_MANY[words[i]]
       end
       found.each_index do |i|
-        next unless found[i] && !ALONE.include?(found[i].kind)
+        next unless found[i] && [:abilities, :types, :moves].include?(found[i].kind)
         past = i + taken[i][1]
         spot = [i - 1, past].find { |k| n.call(k) && (k < i || HOW_MANY_AFTER.include?(words[k])) }
-        next unless spot
+        next if !spot || (found[i].kind != :abilities && n.call(spot) != 2)
         out[i] = n.call(spot)
         used[spot] = true
         found[spot] = nil
@@ -334,8 +341,8 @@ module KIF
       out.concat(left.empty? ? picks + by_words(text) : by_words(text) + picks)
       # the last word is still being typed: "moon spirit cle"
       if picks.uniq.length.between?(1, MAX_PICKS - 1) && left.length == 1 && left[0].length > 2
-        n = HOW_MANY[plain(text).split(" ")[-2]] || 1
-        idx[:names].each { |e, s, _w| out << (ALONE.include?(e.kind) ? [e] : real + [e] * ([:abilities, :types].include?(e.kind) ? n : 1)) if s.start_with?(left[0]) }
+        n = HOW_MANY[plain(text).split(" ")[-2]]
+        idx[:names].each { |e, s, _w| out << (ALONE.include?(e.kind) ? [e] : real + [e] * how_many(e, n, real)) if s.start_with?(left[0]) }
       end
       # what a setting's description says, when nothing has that name
       out.concat(settings_about(text)) if out.length < 8

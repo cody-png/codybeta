@@ -243,6 +243,12 @@ module KIF
           list = id == :none ? now.reject { |k, v| same?(v) } : now.reject { |k, v| v == plain[k] || (k == [:speed] && (v[1] - plain[k][1]).abs < 0.04) }
           # a hit that changes type only misses out on what the old type got
           list = list.reject { |k, v| v[2] && b[0][k] == b0[0][k] } unless id == :none
+          # off the ground: it only misses what the terrain does for one on it
+          if cond[:terrain]
+            hits = list.length
+            list = list.reject { |k, _v| k != [:speed] && b[0][k] == b0[0][k] }
+            out << [nil, _INTL("Terrain"), nil, _INTL("It isn't on the ground, so terrain doesn't boost its moves or protect it."), nil] if list.length < hits && out.none? { |f| f[1] == _INTL("Terrain") }
+          end
           half = list if id == :half
           list = list.reject { |k, v| half[k] == v } if id == :low && half
           out.concat(say(list, now, words ? _INTL(words) : nil, cond[:plain], guard))
@@ -283,8 +289,9 @@ module KIF
                      else [side == :deal ? "Damage" : "Damage taken", total.round(2), changed]
                      end
           next unless w[4]
-          # as pbBattleTypeWeakingBerry has it (002_BattleHandlers.rb)
-          note = _INTL("Used up after one hit.")
+          # as pbBattleGem and pbBattleTypeWeakingBerry have it (002_BattleHandlers.rb):
+          # a Gem lasts for every hit of the move, a Berry for one hit
+          note = side == :deal ? _INTL("Used up after one move.") : _INTL("Used up after one hit.")
           note = _INTL("Only if they aren't resisted.") + " " + note if nobody && side == :take && key[1] != :NORMAL
           out[key] << note
         end

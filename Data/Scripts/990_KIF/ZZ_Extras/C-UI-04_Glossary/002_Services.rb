@@ -12,26 +12,27 @@ module KIF
     SERVICES = [
       { :id => :sprites, :name => "Missing sprites", :words => ["?", "question mark", "missing sprite", "no sprite", "invisible", "invisible pokemon", "blank sprite", "sprite pack", "sprites missing"], :rows => [
         { :head => "The ? picture", :text => "The game has no picture file for that Pokémon or fusion." },
+        { :head => "Invisible sprite", :text => "Its sprite sheet has an empty spot there. Pick another sprite for it, or install the newest sprite pack." },
         { :head => "Sprite packs", :text => "Put the pack, folder or .zip, in Import Sprites next to the game, then restart.", :needs => %w[C-SYS-04_SpriteImport] },
-        { :head => "Download data", :text => "On: missing custom sprites are downloaded, up to 15 every 2 minutes. Auto-made ones only come in a pack.", :setting => "Download data" },
+        { :head => "Download data", :text => "On: missing custom sprites are downloaded while you play. Auto-made ones only come in a pack.", :setting => "Download data" },
         { :head => "Which are missing", :text => "Logs/KIF_log.txt lists the Pokémon that showed as a ?." }] },
       { :id => :pick_sprite, :name => "Choosing a sprite", :words => ["sprite", "change sprite", "choose sprite", "wrong sprite", "pick sprite", "reroll sprite", "alt sprite", "individual custom sprites", "custom sprite", "custom sprites", "sprite select"], :rows => [
         { :head => "One Pokémon", :text => "Summary: press {USE}, View Pokédex, go to the sprites, pick one and say Yes." },
         { :head => "Random Sprites", :text => "Off: a species has one sprite, and a new pick changes all of them. On: the Pokédex only blocks or allows sprites.", :setting => "Random Sprites" },
-        { :head => "Dex Sprite Select", :text => "On: the game asks for a sprite for each new Pokémon or fusion.", :setting => "Dex Sprite Select" }] },
-      { :id => :shiny_odds, :name => "Shiny odds", :words => ["shiny", "shiny rate", "shiny chance", "shiny chances", "shiny odds", "masuda"], :rows => [
-        { :head => "Wild Shiny Odds", :text => "Out of 65536. 16 is 1 in 4096. Only Pokémon met after a change use the new odds.", :setting => "Wild Shiny Odds" },
+        { :head => "Sprite Select", :text => "On: the game asks for a sprite for each new Pokémon or fusion.", :setting => "Dex Sprite Select" }] },
+      { :id => :shiny_odds, :name => "Shiny odds", :words => ["shiny", "shiny rate", "shiny chance", "shiny chances", "shiny odds", "masuda", "masuda method"], :rows => [
+        { :head => "Wild Odds", :text => "Out of 65536. 16 is 1 in 4096. Only Pokémon met after a change use the new odds.", :setting => "Wild Shiny Odds" },
         { :head => "Shiny Charm", :text => "2 more tries on wild Pokémon and Eggs, about 3 times the odds. A second Charm adds nothing." },
         { :head => "Getting the Charm", :text => "Beat Gold on Mt. Silver, then talk to your mom at home.", :at => [43, 3, "SHINYCHARM"] },
-        { :head => "NPC friends", :text => "Up to 2 more tries on wild Pokémon, all of them at 100 friends." },
+        { :head => "Masuda method", :text => "5 more tries on an Egg if its parents' trainers had their PCs in different languages. Traded Pokémon count." },
         { :head => "K-Eggs", :text => "10 times the wild odds. Sparkling K-Eggs: 40 times.", :needs => %w[F-ITEM-02_KurayEggs] },
-        { :head => "Shiny Gamble Odds", :text => "PC or party > Kuray Actions makes a Pokémon shiny for $1,000 a try, at these odds.", :setting => "Shiny Gamble Odds" }] },
+        { :head => "Gamble Odds", :text => "PC or party > Kuray Actions makes a Pokémon shiny for $1,000 a try, at these odds.", :setting => "Shiny Gamble Odds" }] },
       { :id => :shiny_color, :name => "Shiny colours", :words => ["shiny color", "shiny colors", "shiny colour", "reroll shiny", "reroll color", "gamble", "restore shiny", "shiny dye", "shiny fuse", "shiny breed", "shiny fusion"], :rows => [
-        { :head => "New colour", :text => "PC or party > Kuray Actions > Gamble for new Color. $1,000 a try, and it can miss.", :needs => %w[F-SHINY-02_ShinyEconomy] },
-        { :head => "Old colour", :text => "A new colour replaces the old one for good." },
-        { :head => "Shiny Colors", :text => "How far shiny colours can change: Simple, Normal, or Advanced for the widest range.", :setting => "Shiny Colors" },
+        { :head => "New colour", :text => "PC or party > Kuray Actions, on a shiny Pokémon. $1,000 a try, and it can miss.", :needs => %w[F-SHINY-02_ShinyEconomy] },
+        { :head => "Old colour", :text => "A new colour replaces the old one for good.", :needs => %w[F-SHINY-02_ShinyEconomy] },
+        { :head => "Colours", :text => "How far shiny colours can change: Simple, Normal, or Advanced for the widest range.", :setting => "Shiny Colors" },
         { :head => "Fusing", :text => "A fusion is shiny if either part is. Unfused, only the part that was shiny is." },
-        { :head => "Shiny Fuse Dye", :text => "Off: the body's colours, or the head's if both are shiny. On: the head's. Random: new ones.", :setting => "Shiny Fuse Dye" },
+        { :head => "Fuse Dye", :text => "Off: the body's colours, or the head's if both are shiny. On: the head's. Random: new ones.", :setting => "Shiny Fuse Dye" },
         { :head => "Breeding", :text => "Eggs don't inherit it." }] },
       { :id => :icons, :name => "Icons", :words => ["icon", "icons", "pizza", "star", "stars", "shiny star", "shiny stars", "star colour", "star color", "box letters", "sort lock", "export lock", "padlock", "pkrs", "pokerus"], :rows => [
         { :head => "Star", :text => "Shiny. Two stars: both halves of the fusion are." },
@@ -50,7 +51,7 @@ module KIF
         { :head => "Secret Capsule", :text => "Sprout Tower. Take the ball on the left first, or this one is a Wailmer Pail. Also offers hidden abilities.", :at => [539, 11, "pbItemBall(PBItems::SECRETCAPSULE"] },
         { :head => "Fusing", :text => "Pick the fusion's ability from the ones its two parts have." },
         { :head => "Wild ones", :text => "In Bill's garden, Hidden Forest and Deep Sea, wild Pokémon can have a hidden ability." },
-        { :head => "One more area", :text => "It changes as you walk. The Dream Mirror (Boon Island, 10 Heart Scales) names it if you've been there.", :at => [624, 3, "DREAMMIRROR"] }] },
+        { :head => "One more area", :text => "One area at a time, a new one every 1,500 steps. The Dream Mirror (Boon Island, 10 Heart Scales) names it if you've been there.", :at => [624, 3, "DREAMMIRROR"] }] },
       { :id => :fusion_abilities, :name => "Fusion abilities", :words => ["fusion abilities", "fusion ability", "fused ability", "two abilities", "both abilities", "double ability", "double abilities", "innates"], :rows => [
         { :head => "Your fusions", :text => "One ability, picked from the ones the two parts have.", :if => proc { !many_abilities? } },
         { :head => "Both abilities", :text => "Not in KIF itself. The Elite Redux mod gives each Pokémon several.", :if => proc { !many_abilities? } },
@@ -59,14 +60,14 @@ module KIF
         { :head => "Capsules", :text => "Ability Capsule and Secret Capsule offer abilities of both parts.", :needs => %w[F-POKE-02_ItemEffects] }] },
       { :id => :ivs, :name => "IVs", :words => ["iv", "ivs", "individual values", "check ivs"], :rows => [
         { :head => "IV check", :text => "Saffron City, machines in a house. $1,000 each time.", :at => [196, 4, "poke.iv[:HP]"] },
-        { :head => "Max IVs Mode", :setting => "Max IVs Mode" },
+        { :head => "Max IVs", :setting => "Max IVs Mode" },
         { :head => "Summary IVs/EVs", :setting => "Summary IVs/EVs" }] },
       { :id => :evs, :name => "EVs", :words => ["ev", "evs", "effort values", "reset evs", "lower evs"], :rows => [
         { :head => "EV-lowering berries", :text => "Kin Island, in a house. $750 each.", :at => [626, 7, "pbPokemonMart([:POMEGBERRY"] },
         { :head => "EV Allocation", :text => "On: EVs from battles become points you spend yourself, on the Summary's Skills page.", :setting => "EV Allocation" },
-        { :head => "EVs Train Mode", :setting => "EVs Train Mode" },
-        { :head => "No-EVs Mode", :setting => "No-EVs Mode" }] },
-      { :id => :fusing, :name => "Fusing", :words => ["fuse", "fusing", "splicers", "fuse ivs", "fuse evs", "fusion level", "super splicers"], :rows => [
+        { :head => "EV Training", :setting => "EVs Train Mode" },
+        { :head => "No EVs", :setting => "No-EVs Mode" }] },
+      { :id => :fusing, :name => "Fusing", :words => ["fuse", "fusing", "splicers", "fuse ivs", "fuse evs", "fusion level"], :rows => [
         { :head => "DNA Splicers", :text => "Sold in Poké Marts. Use from the Bag, or Fuse in the PC.", :item => [:DNASPLICERS, "shop"] },
         { :head => "Level", :text => "Twice the higher level plus the lower one, divided by 3. Super Splicers keep the higher level." },
         { :head => "IVs", :text => "The average of the two. Super Splicers take the higher one." },
@@ -76,7 +77,7 @@ module KIF
         { :head => "Held items", :text => "Both go to your Bag." },
         { :head => "DNA Reverser", :text => "Swaps head and body. Silph Co. sells it after Giovanni leaves.", :at => [121, 16, "setPrice(:DNAREVERSER"] }] },
       { :id => :unfusing, :name => "Unfusing", :words => ["unfuse", "unfusing", "unfused", "split fusion", "keep ivs", "unfuse ivs", "reverse dna", "swap head and body"], :rows => [
-        { :head => "How", :text => "Party or PC: pick the fusion, then Unfuse. Uses up one DNA Splicers." },
+        { :head => "How", :text => "Party or PC: pick the fusion, then Unfuse. Uses up one DNA or Super Splicers. Infinite Splicers stay." },
         { :head => "You get back", :text => "Each part with its own IVs, nature, ability and nickname from before." },
         { :head => "EXP", :text => "Each part gets all EXP the fusion won in battle. Rare Candy levels are lost." },
         { :head => "EVs", :text => "EVs earned while fused are lost." },
@@ -88,13 +89,13 @@ module KIF
         { :head => "Change them later", :text => "Summary: press {USE}, then Types. Free.", :needs => %w[F-FUSION-04_FusionBuilder] },
         { :head => "Same type twice", :text => "Only if both parts have it. Weaknesses and resistances count twice, and its moves get x2.", :needs => %w[F-FUSION-04_FusionBuilder] },
         { :head => "Other fusions", :text => "The head's first type and the body's second, or the body's only one." },
-        { :head => "Dominant Fusion Types", :text => "On: fusion types work as before PIF 6.", :setting => "Dominant Fusion Types" },
+        { :head => "Dominant Types", :text => "On: some Pokémon always pass on the same type. A Bulbasaur body gives Grass.", :setting => "Dominant Fusion Types" },
         { :head => "One fusion", :text => "Search two Pokémon together to see both fusions." }] },
       { :id => :fusion_stats, :name => "Fusion stats", :words => ["fusion stats", "fusion stat", "stat split", "head or body", "dex number", "pokedex number", "fusion number", "self fusion", "self fusion boost", "self fuse"], :rows => [
-        { :head => "From the head", :text => "HP, Sp. Atk and Sp. Def: 2/3 the head's, 1/3 the body's." },
-        { :head => "From the body", :text => "Attack, Defense and Speed: 2/3 the body's, 1/3 the head's." },
-        { :head => "Fusion BaseStats", :text => "Head or Better: sliders in Settings set how much of each stat comes from the head, or from the higher part.", :setting => "Fusion BaseStats" },
-        { :head => "Self-Fusion Stat Boost", :text => "On: a Pokémon fused with itself gets a stat boost, bigger for weak ones.", :setting => "Self-Fusion Stat Boost" },
+        { :head => "From the head", :text => "HP, Sp. Atk and Sp. Def: 2/3 the head's, 1/3 the body's.", :if => proc { pif_fusion_stats? } },
+        { :head => "From the body", :text => "Attack, Defense and Speed: 2/3 the body's, 1/3 the head's.", :if => proc { pif_fusion_stats? } },
+        { :head => "Base Stats", :text => "Head or Better: sliders in Settings set how much of each stat comes from the head, or from the higher part.", :setting => "Fusion BaseStats" },
+        { :head => "Self-Fusion Boost", :text => "On: a Pokémon fused with itself gets a stat boost, bigger for weak ones.", :setting => "Self-Fusion Stat Boost" },
         { :head => "Boost by total", :text => "Under 100 x2.8, 100s x1.81, 200s x1.47, 300s x1.19, 400s x1.13, 500s x1.09, 600s x1.06, 700s x1.04.", :needs => %w[F-FUSION-01_FusionRules] },
         { :head => "Fusion number", :text => "The body's Pokédex number x 576, plus the head's." }] },
       { :id => :evolving, :name => "Evolving", :words => ["evolve", "evolution", "fusion evolve", "not evolving", "trade evolution", "trade evolutions", "trade evo", "evolution lock", "evolve fusion"], :rows => [
@@ -104,6 +105,7 @@ module KIF
         { :head => "Cancelled it?", :text => "Party: pick the Pokémon, then Evolve!" },
         { :head => "Trade evolutions", :text => "No trade needed: a level, or an item such as the Linking Cord. Each Pokémon's page says which." },
         { :head => "Linking Cord", :text => "Battle Factory, Prize Exchange. 10 Battle Tokens.", :at => [786, 4, "setPrice(:LINKINGCORD,10)"] },
+        { :head => "Linking Cord", :text => "Hotel quest reward: 3 after 15 quests.", :item => [:LINKINGCORD, "given"] },
         { :head => "Linking Cord", :text => "Goldenrod Radio Tower. 20,000 Radio Points, won in its quiz.", :at => [247, 5, "setPrice(:LINKINGCORD,20000)"] }] },
       { :id => :triple, :name => "Triple fusions", :words => ["triple", "triple fusion", "triple fusions", "colress", "3 fusion", "zapmolcuno"], :rows => [
         { :head => "The machine", :text => "Colress, Mt. Moon B2F. Bring all three, unfused. You get an Egg and keep them.", :at => [105, 43, "pbCallBub"] },
@@ -114,12 +116,13 @@ module KIF
         { :head => "Limits", :text => "Each trio once. They can't be unfused." }] },
       { :id => :relearn, :name => "Move Relearner", :words => ["relearn", "relearner", "remember moves", "move teacher", "move reminder", "old moves", "move tutor", "change moves"], :rows => [
         { :head => "Change moves", :text => "Party menu. Free. Level-up moves and moves it knew before.", :needs => %w[F-POKE-04_MoveLearning] },
+        { :head => "Change moves", :text => "Party menu. Free. Moves it knew before.", :if => proc { !KIF::Modules.active?("F-POKE-04_MoveLearning") } },
         { :head => "Egg Moves", :text => "On: Change moves lists Egg moves too.", :setting => "Egg Moves" },
-        { :head => "Event Moves", :text => "On: Change moves lists event moves too.", :setting => "Event Moves" },
-        { :head => "Tutor.net", :text => "Pause menu. Your TMs are free. A visited tutor's move costs $10,000 once.", :needs => %w[F-POKE-05_TutorNet] },
+        { :head => "Event Moves", :text => "On: Change moves and the Egg Move Teacher have event moves too.", :setting => "Event Moves" },
+        { :head => "Tutor.net", :text => "On: in the pause menu. Your TMs are free. A visited tutor's move costs $10,000 once.", :setting => "Tutor.net" },
         { :head => "Trade Center", :text => "Through a door in most Pokémon Centers. $1,000 a move.", :at => [129, 12, "can_relearn_move?"] },
         { :head => "Pokémon League", :text => "Indigo Plateau. $2,000 a move.", :at => [314, 12, "can_relearn_move?"] },
-        { :head => "Knot Island", :text => "In a house. $1,000 a move.", :at => [765, 6, "can_relearn_move?"] }] },
+        { :head => "Rare moves", :text => "Knot Island, in a house. Moves it can't normally learn. The first is free, then 2 Heart Scales each.", :at => [765, 7, "pbSpecialTutor"] }] },
       { :id => :eggmoves, :name => "Egg moves", :words => ["egg move", "egg moves", "egg move teacher", "egg move tutor"], :rows => [
         { :head => "Egg Move Teacher", :text => "Battle Factory, Prize Exchange. 3 Battle Tokens a move.", :at => [786, 1, "has_egg_move?"] },
         { :head => "Egg Moves", :setting => "Egg Moves" }] },
@@ -130,7 +133,8 @@ module KIF
         { :head => "Name Rater", :text => "Lavender Town, Nicknaming Club. Rates nicknames.", :at => [421, 1, "PBSpecies.getName"] }] },
       { :id => :daycare, :name => "Breeding", :words => ["daycare", "day care", "breed", "breeding", "egg", "eggs", "breed fusion", "breed legendary", "egg iv", "egg nature", "inherit"], :rows => [
         { :head => "Day Care", :text => "Route 5. Leave two Pokémon; the man outside has the Egg.", :at => [13, 2, "pbDayCareDeposit"] },
-        { :head => "Pairs", :text => "Male and female that share an egg group, or one and a Ditto. Not legendaries or baby Pokémon." },
+        { :head => "Pairs", :text => "Male and female that share an egg group, or one and a Ditto. Not baby Pokémon." },
+        { :head => "Legendaries", :text => "Only with Legendary Breeding On. It shows in Options once Head Legendary Breeding is On.", :needs => %w[C-FUSION-01_LegendaryBreeding F-FUSION-02_Breeding] },
         { :head => "Fusions", :text => "They have both parts' egg groups. With a Ditto: either part, or a new fusion of the two." },
         { :head => "Fusion Egg Odds", :text => "Custom: you choose the chance that an Egg is a fusion.", :setting => "Fusion Egg Odds" },
         { :head => "Head Legendary Breeding", :setting => "Head Legendary Breeding" },
@@ -139,40 +143,51 @@ module KIF
         { :head => "Nature", :text => "A parent holding an Everstone passes it on." }] },
       { :id => :fossils, :name => "Fossils", :words => ["fossil", "revive fossil", "old amber lab"], :rows => [
         { :head => "Cinnabar Lab", :text => "Cinnabar Island. Every fossil, Old Amber too. Free.", :at => [209, 1, "pbConvertItemToPokemon"] },
-        { :head => "Pewter City Museum", :text => "Every fossil but Old Amber. Takes some time.", :at => [381, 1, "pbConvertItemToPokemon"] }] },
+        { :head => "Pewter City Museum", :text => "Beat Lt. Surge, the 3rd Gym, first. Every fossil but Old Amber. Takes 4 hours on the game's clock.", :at => [381, 1, "pbConvertItemToPokemon"] }] },
       { :id => :hiddenpower, :name => "Hidden Power type", :words => ["hidden power type", "change hidden power"], :rows => [
         { :head => "Hidden Chamber", :text => "Ruins of Alph. Teaches Hidden Power of the room's type.", :at => [677, 1, "poke.hiddenPower = pbGet(219)"] }] },
       { :id => :happiness, :name => "Friendship", :words => ["happiness", "friendship check"], :rows => [
         { :head => "Friendship check", :text => "Cerulean City, in a house. Reads your first Pokémon.", :at => [389, 3, "h=poke.happiness"] }] },
+      { :id => :heal, :name => "Healing anywhere", :words => ["heal button", "heal menu", "heal party", "heal anywhere", "pc anywhere"], :rows => [
+        { :head => "Kuray QoL", :text => "On: Heal Pokémon and PC are in the pause menu. Free.", :setting => "Kuray QoL" },
+        { :head => "Not everywhere", :text => "Not in Victory Road, at the Elite Four or on Mt. Silver.", :needs => %w[F-UI-01_QoLPauseMenu] }] },
+      { :id => :safari, :name => "Safari Zone", :words => ["safari", "safari steps", "safari balls"], :rows => [
+        { :head => "Each visit", :text => "Fuchsia City. $500 for 600 steps and 30 Safari Balls. No setting changes that.", :at => [473, 4, "pbSafariState.pbStart(30)"] }] },
+      { :id => :battle_items, :name => "Used and stolen items", :words => ["used berries", "lost berries", "consumables", "steal items", "stolen items", "thief items"], :rows => [
+        { :head => "Recover Consumables", :setting => "Recover Consumables" },
+        { :head => "Items to Bag", :text => "On: with an item held, what Thief or Covet takes from wild Pokémon goes to the Bag. Pickup finds go there too.", :setting => "Items to Bag" }] },
+      { :id => :ability_facts, :name => "Sturdy and Synchronize", :words => ["synchronize nature", "one hit ko"], :rows => [
+        { :head => "Sturdy", :text => "At full HP, a hit that would knock it out leaves 1 HP. One-hit KO moves fail." },
+        { :head => "Synchronize", :text => "First in your party: wild Pokémon have a 50% chance to get its nature." }] },
       { :id => :gender, :name => "Changing gender", :words => ["gender", "change gender"], :rows => [
-        { :head => "Transgender Stone", :text => "Pause menu > Kuray Shop, {price}.", :price => :TRANSGENDERSTONE, :needs => %w[F-ITEM-01_KurayShop] }] },
+        { :head => "Gender Stone", :text => "Pause menu > Kuray Shop, {price}.", :price => :TRANSGENDERSTONE, :needs => %w[F-ITEM-01_KurayShop] }] },
       { :id => :kurayshop, :name => "Kuray Shop", :words => ["kurayshop", "k egg", "k eggs", "kuray egg", "kuray eggs"], :rows => [
-        { :head => "Where", :text => "Pause menu.", :needs => %w[F-ITEM-01_KurayShop] },
-        { :head => "K-Eggs", :text => "Sold there too, stronger ones with more badges. Using one gives a Pokémon, or an Egg with K-Eggs Usage on Egg.", :needs => %w[F-ITEM-02_KurayEggs] }] },
+        { :head => "Where", :text => "Pause menu, with Kuray QoL On.", :needs => %w[F-ITEM-01_KurayShop] },
+        { :head => "K-Eggs", :text => "Sold there too, stronger ones with more badges. Using one gives a Pokémon, or an Egg with K-Eggs > Usage on Egg.", :needs => %w[F-ITEM-01_KurayShop F-ITEM-02_KurayEggs] }] },
       { :id => :mega, :name => "Mega Evolution", :words => ["mega", "mega evolve", "mega evolution", "mega stone", "mega stones", "mega ring", "mega fusion"], :rows => [
         { :head => "Mega Evolution", :text => "Not in KIF itself. The Megas mod adds it.", :if => proc { !defined?(::Megas) } },
         { :head => "Stones", :text => "Saffron City, Poké Mart, after Silph Co. $10,000 each. More with 7 and 8 badges and after the League.", :if => proc { defined?(::Megas) } },
         { :head => "In battle", :text => "Hold the stone, press {ACTION} in the Fight menu, then pick a move. No Mega Ring needed.", :if => proc { defined?(::Megas) } },
         { :head => "Fusions", :text => "A stone works on its half. For both, hold one stone and have the other in the Bag.", :if => proc { defined?(::Megas) } }] },
       { :id => :controls, :name => "Controls", :words => ["controls", "keys", "keybinds", "key binds", "buttons", "rebind", "speed up", "fast forward", "speed", "full screen", "fullscreen", "shortcuts"], :rows => [
-        { :head => "Speed up", :text => "Hold {X}, or press it if Speed-up type is on Toggle.", :needs => %w[F-UI-05_SpeedUp] },
-        { :head => "Speed-up type", :text => "Hold: fast while {X} is held. Toggle: each press of {X} goes one step faster, then back to 1x.", :setting => "Speed-up type" },
-        { :head => "Speed-up (Overworld)", :setting => "Speed-up (Overworld)" },
-        { :head => "Speed-up (Battles)", :setting => "Speed-up (Battles)" },
+        { :head => "Speed-up: Type", :text => "Hold: fast while {X} is held. Toggle: each press of {X} goes one step faster, then back to 1x.", :setting => "Speed-up type" },
+        { :head => "Speed-up: Overworld", :setting => "Speed-up (Overworld)" },
+        { :head => "Speed-up: Battles", :setting => "Speed-up (Battles)" },
         { :head => "Change keys", :text => "Press F1." },
         { :head => "Screen Size", :text => "Full is full screen.", :setting => "Screen Size" },
-        { :head => "Quicksave", :text => "{Y} on the map.", :needs => %w[F-UI-06_Quicksave] },
+        { :head => "Quicksave", :setting => "Quicksave" },
         { :head => "Restart", :text => "F12. What isn't saved is lost." }] },
       { :id => :damage, :name => "Seeing damage", :words => ["damage", "damage values", "damage numbers", "see damage"], :rows => [
-        { :head => "Battle Info", :text => "In battle, press {ACTION}: stats, effects and a log of the battle." },
+        { :head => "Battle Info", :text => "On: press {ACTION} in battle for stats, effects and a log of the battle.", :setting => "Battle Info" },
         { :head => "Move Effectiveness", :setting => "Move Effectiveness" }] },
-      { :id => :difficulty, :name => "Difficulty and modes", :words => ["difficulty", "game mode", "game modes", "easy mode", "hard mode", "remix", "remix mode", "classic", "classic mode", "expert", "expert mode", "base stats mode", "no levels mode", "ai", "trainer ai", "smart ai"], :rows => [
+      { :id => :difficulty, :name => "Difficulty and modes", :words => ["difficulty", "game mode", "game modes", "easy mode", "hard mode", "remix", "remix mode", "classic", "classic mode", "expert", "expert mode", "base stats mode", "no levels mode", "single species", "single species mode", "ai", "trainer ai", "smart ai"], :rows => [
         { :head => "Easy", :text => "The whole team gets EXP, and poison doesn't hurt while walking.", :setting => "Difficulty" },
         { :head => "Hard", :text => "Trainers are 10% higher in level, and their next Pokémon isn't named.", :setting => "Difficulty" },
         { :head => "Battle AI", :text => "Trainers play at full skill on any Difficulty with DemICE's AI. PIF's plays smarter on Hard.", :setting => "Battle AI" },
         { :head => "Remix", :text => "Other teams for all trainers and other wild Pokémon." },
-        { :head => "Expert", :text => "Harder teams. Help Man > Advanced > Experimental > Other experimental options. Flags the save as randomized." },
-        { :head => "Base Stats Mode", :text => "Same menu, No levels mode. Stats follow your badges, not levels." }] },
+        { :head => "Expert", :text => "Harder trainer teams. Help Man > Advanced options > Experimental options > Other experimental options. Marks the save as randomized." },
+        { :head => "Single Species mode", :text => "One half of every trainer's fusions becomes a species you pick. Help Man > Advanced options > Experimental options." },
+        { :head => "Base Stats Mode", :text => "The No levels mode in that same menu, so it marks the save too. Stats follow your badges, not levels." }] },
       { :id => :levelcap, :name => "Cap for each badge", :words => ["cap for each badge", "level caps", "level limit", "caps", "gym level"], :rows => [
         { :head => "Level Cap", :text => "Easy is 110% of the cap below, Normal 100%, Hard 90%.", :setting => "Level Cap" },
         { :head => "Cap Behavior", :text => "Smart saves EXP past the cap until it rises. Lock gives none. RC turns each level into a Rare Candy.", :setting => "Cap Behavior" },
@@ -188,8 +203,12 @@ module KIF
         { :head => "Start", :text => "Pick Randomized mode on a new save." },
         { :head => "Randomizer", :text => "Change it on a randomized save. A Pokémon Center's Help Man opens it too.", :setting => "Randomizer" },
         { :head => "Shuffle again", :text => "Change the Seed, then Randomize now. Your party and boxes stay.", :needs => %w[C-RAND-01_Randomizer] },
-        { :head => "Wild encounters", :text => "Swap: a species is always the same other one. Route: each route on its own. Dynamic: new every time.", :needs => %w[C-RAND-01_Randomizer] },
+        { :head => "Wild encounters", :text => "Swap: a species is always the same other one. Route: each route on its own.", :needs => %w[C-RAND-01_Randomizer] },
+        { :head => "Dynamic, Dynamic Route", :text => "Dynamic: a new species in every encounter. Dynamic Route: new ones each time you enter a route.", :needs => %w[C-RAND-01_Randomizer] },
         { :head => "Strength range", :text => "How close in total stats the replacement is. 999 is any.", :needs => %w[C-RAND-01_Randomizer] },
+        { :head => "Gifts, trades", :text => "Randomizer > Pokémon: Gift Pokémon, Trades, Starters and Static encounters each have a switch.", :needs => %w[C-RAND-01_Randomizer] },
+        { :head => "Trainers", :text => "Randomizer > Trainers. Random, or Follow wild to use the same swaps as wild Pokémon.", :needs => %w[C-RAND-01_Randomizer] },
+        { :head => "Abilities, types, moves", :text => "Randomizer > Pokémon data.", :needs => %w[C-RAND-01_Randomizer] },
         { :head => "Same as a friend", :text => "Presets & sharing: copy the settings code. The friend pastes it, then Randomize now.", :needs => %w[C-RAND-01_Randomizer] },
         { :head => "No wild Pokémon?", :text => "A Repel or an active Poké Radar keeps them away." }] },
       { :id => :radar, :name => "Radar chaining", :words => ["chain", "chaining", "radar chain", "poke radar", "poke radar chain", "shaking grass"], :rows => [
@@ -197,7 +216,7 @@ module KIF
         { :head => "Chain", :text => "Step into a shaking patch, then win or catch. The same species adds to the chain." },
         { :head => "Best patch", :text => "The farthest one keeps the chain most often." },
         { :head => "What ends it", :text => "Fleeing, losing, another species, no patch shaking, or leaving the grass." },
-        { :head => "Radar+", :text => "A bad roll or no shaking patch doesn't end the chain.", :setting => "PokeRadar+" },
+        { :head => "Radar+", :text => "On: a bad roll or no shaking patch doesn't end the chain.", :setting => "PokeRadar+" },
         { :head => "Shiny odds", :text => "They keep rising past 40.", :needs => %w[F-ITEM-04_PokeRadarPlus] }] },
       { :id => :story, :name => "Stuck in the story", :words => ["stuck", "story", "where next", "sewer", "sewers", "manhole", "pokemon tower", "rocket line", "team rocket quest", "johto", "badge 9", "badge 12", "badge 13", "whitney", "jasmine", "morty"], :rows => [
         { :head => "Oak's Parcel", :text => "Viridian City, Poké Mart. Take it to Oak's Lab.", :at => [81, 2, "OAKSPARCEL"] },
@@ -239,7 +258,8 @@ module KIF
         { :head => "Co-op: second ball", :text => "If the first ball catches it, the second goes at the other wild Pokémon or back to the Bag.", :setting => "Co-op: second ball" },
         { :head => "EXP and money", :text => "Each player gets their own.", :needs => %w[F-NET-01_Multiplayer] },
         { :head => "Badges", :text => "Each player beats the Gym Leader in their own game.", :needs => %w[F-NET-01_Multiplayer] },
-        { :head => "Always solo", :text => "Fights with a story partner, Giovanni at Silph Co., the Mt. Ember bosses, Safari Zone and Battle Tower.", :needs => %w[F-NET-01_Multiplayer] },
+        { :head => "Always solo", :text => "Fights with a story partner, the bosses on Mt. Ember and Mt. Silver, and the Endgame Challenge.", :needs => %w[F-NET-01_Multiplayer] },
+        { :head => "Solo places", :text => "Safari Zone, Bug Contest, Battle Tower and Battle Factory.", :needs => %w[F-NET-01_Multiplayer] },
         { :head => "Settings", :text => "Shiny odds, difficulty, AI and damage variance are the host's. Level caps and EXP are your own.", :needs => %w[F-NET-01_Multiplayer] }] },
       { :id => :trading, :name => "Trading", :words => ["trade", "trading", "trades", "gts", "auth_required", "trade pokemon"], :rows => [
         { :head => "With a friend", :text => "Save, then Multiplayer > Trade. Each offers one Pokémon and both confirm.", :needs => %w[F-NET-01_Multiplayer] },
@@ -247,8 +267,7 @@ module KIF
         { :head => "GTS", :text => "Not in KIF itself. A mod has it." },
         { :head => "Wonder Trade", :text => "Its own page: search for Wonder Trade." }] },
       { :id => :wondertrade, :name => "Wonder Trade", :words => ["wondertrade", "wonder trades", "wonder trade ticket"], :rows => [
-        { :head => "Azalea Town", :text => "Pokémon Center. Takes a ticket too.", :at => [339, 6, "pbWonderTrade(1"] },
-        { :head => "Trade Center", :text => "Through a door in most Pokémon Centers. Takes a ticket.", :at => [129, 15, "pbWonderTrade(1"] },
+        { :head => "Trade Center", :text => "Through a door in most Pokémon Centers. Needs 1 badge and a ticket each time.", :at => [129, 15, "pbWonderTrade(1"] },
         { :head => "Tickets", :text => "From Gym Leaders. The Trade Center sells more for $8,000 each." }] },
       { :id => :bosses, :name => "Bosses, Alphas, families", :words => ["boss", "bosses", "alpha", "alphas", "family", "families", "shiny family", "shiny families", "overworld encounters", "platinum", "plat", "new pokemon"], :rows => [
         { :head => "Bosses, Alphas, families", :text => "Not in KIF itself. Mods add them, with their own settings in Options > Mods." },
@@ -274,7 +293,7 @@ module KIF
         { :head => "Debug Exclusive", :text => "On: export and import only show in debug mode.", :setting => "Debug Exclusive" },
         { :head => "More boxes", :text => "The PC box's name > Buy Box.", :needs => %w[F-PC-01_PCExtras] }] },
       { :id => :features, :name => "What KIF adds", :words => ["features", "feature list", "what is new", "whats new", "new features", "kif features", "mods", "mod settings", "mod options"], :rows => [
-        { :head => "Options", :text => "Every KIF setting, with what it does." },
+        { :head => "Options", :text => "The settings of every module that is On, with what each does." },
         { :head => "Options > Modules", :text => "Turns whole groups of KIF features on or off." },
         { :head => "Mods", :text => "Each mod's settings are in Options > Mods." },
         { :head => "Full list", :text => "KIF_Features.md, in the game folder." }] },
@@ -299,6 +318,11 @@ module KIF
       "Show Lv. in BSM" => ["bsm"]
     }.freeze
 
+    # the 2/3 and 1/3 split counts (Base Stats is Off)
+    def self.pif_fusion_stats?
+      return !KIF::Modules.active?("F-FUSION-01_FusionRules") || $PokemonSystem.custom_bst.to_i == 0
+    end
+
     # [item, how it's had] of a row, or nil
     def self.service_item(r)
       return r[:item] if r[:item]
@@ -308,7 +332,7 @@ module KIF
 
     def self.service(id)
       return { :id => id, :words => [], :rows => [{ :head => "Not in this game", :text => "" }] } if id.is_a?(Array)
-      return SERVICES.find { |s| s[:id] == id }
+      return helps.find { |s| s[:id] == id }
     end
   end
 end

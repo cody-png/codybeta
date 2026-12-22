@@ -292,7 +292,7 @@ All options in this menu are per-save.
 - **Multi-Battle Radar** - Off / Same Species / Mixed *(Off, per save)*. PIF makes every Poké Radar grass battle 1v1. With this on and Battle Format 2v2 / 3v3 for wild battles, the radar Pokémon brings company. **Same Species:** the others are the chained species too. **Mixed:** the others are normal Pokémon from the area. Either way a won battle adds 1 to the chain, however many foes it had. Shininess is rolled for each Pokémon on its own: the shiny patch only decides the radar Pokémon, which can be in any spot; every other one rolls with the chain's chance, as if it had its own shaking patch.
 - **Enable EvoLock** - Off / On *(Off)*. Lets you lock a Pokémon's evolution from the PC ("Kuray Actions > Lock Evolution"). A locked Pokémon won't evolve by any means until you unlock it. A padlock shows on its party panel and Summary.
 - **Tutor.net** - Off / On *(On)*. Adds "Tutor.net" to the pause menu (by DemICE): every TM you own and every move tutor you've used, in one list. TMs are free to use. A tutor's move costs once, then stays unlocked forever.
-- **Kuray QoL** - Off / On *(On)*. Adds three entries to the pause menu (they can't be used in the Elite Four, Mt. Silver and a few story areas):
+- **Kuray QoL** - Off / On *(On)*. Adds four entries to the pause menu (they can't be used in the Elite Four, Mt. Silver and a few story areas):
   - **PC:** open the PC anywhere.
   - **Heal Pokémon.**
   - **Kuray Shop:** TMs, PP and Power items, Rare Candy, Master Ball, the Transgender and Mist Stones, Devolution Spray, Rocket Balls, K-Eggs, the Mint (changes a Pokémon's nature to one you choose), Scope Lens, Razor Claw and more.

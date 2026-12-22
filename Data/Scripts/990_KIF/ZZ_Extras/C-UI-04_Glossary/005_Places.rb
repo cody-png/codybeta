@@ -167,6 +167,8 @@ module KIF
         price = KIF::KurayShop.prices[id]
         rows << row(_INTL("Kuray Shop"), "$" + money(price ? price[0] : item.price), _INTL("In the pause menu."))
       end
+      held = KIF::Modules.active?(KIF::HeldItems::FEATURE) ? KIF::HeldItems.shop_rows.assoc(id) : nil
+      rows << row(_INTL("Held Items"), "$" + money(held[1]), _INTL("In the pause menu.")) if held
       n = KIF::Modules.active?("F-ITEM-02_KurayEggs") ? KIF::KurayEggs.definitions.index { |x| x[0] == id } : nil
       if n && n <= 32   # the Hoenn one isn't sold
         text = n == 31 ? _INTL("In the pause menu, after the Elite Four.") : n > 23 && n < 31 ? _INTL("In the pause menu, once you have {1} badges.", n - 22) : n == 23 ? _INTL("In the pause menu, once you have a badge.") : _INTL("In the pause menu.")

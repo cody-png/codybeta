@@ -33,7 +33,7 @@ module KIF
         :weak => ["with moves of 60 power or less", { :power => 60, :plain => true }],
         :punch => ["with punching moves", { :flags => "j", :plain => true }], :bite => ["with biting moves", { :flags => "i", :plain => true }],
         :sound => ["with sound moves", { :flags => "k", :plain => true }], :pulse => ["with pulse moves", { :flags => "m", :plain => true }],
-        :bomb => ["with bomb moves", { :flags => "n", :plain => true }]
+        :bomb => ["with ball and bomb moves", { :flags => "n", :plain => true }]
       }.freeze
       # what is changed for the foe: id => [text, the word in it, change]; what
       # differs in the same way shares a line. :gender is the holder's (0) or the other (1);

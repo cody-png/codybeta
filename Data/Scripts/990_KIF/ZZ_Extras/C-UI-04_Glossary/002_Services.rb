@@ -164,6 +164,8 @@ module KIF
       { :id => :kurayshop, :name => "Kuray Shop", :words => ["kurayshop", "k egg", "k eggs", "kuray egg", "kuray eggs"], :rows => [
         { :head => "Where", :text => "Pause menu, with Kuray QoL On.", :needs => %w[F-ITEM-01_KurayShop] },
         { :head => "K-Eggs", :text => "Sold there too, stronger ones with more badges. Using one gives a Pokémon, or an Egg with K-Eggs > Usage on Egg.", :needs => %w[F-ITEM-01_KurayShop F-ITEM-02_KurayEggs] }] },
+      { :id => :heldshop, :name => "Held Items shop", :words => ["held items", "held item", "held item shop", "second shop"], :rows => [
+        { :head => "Where", :text => "Pause menu > Held Items, with Kuray QoL On.", :needs => %w[F-ITEM-05_HeldItems] }] },
       { :id => :mega, :name => "Mega Evolution", :words => ["mega", "mega evolve", "mega evolution", "mega stone", "mega stones", "mega ring", "mega fusion"], :rows => [
         { :head => "Mega Evolution", :text => "Not in KIF itself. The Megas mod adds it.", :if => proc { !defined?(::Megas) } },
         { :head => "Stones", :text => "Saffron City, Poké Mart, after Silph Co. $10,000 each. More with 7 and 8 badges and after the League.", :if => proc { defined?(::Megas) } },

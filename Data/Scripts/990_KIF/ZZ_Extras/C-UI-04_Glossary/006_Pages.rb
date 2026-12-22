@@ -2,7 +2,7 @@
 # Glossary – what a page says. page(picks) returns
 #   { :title, :kind, :icons => [species], :intro => text, :rows => [Row] }
 # Row: head, value ("x1.5" or nil), text, link (picks another
-# page opens with, [:open, section] for a setting or [:dex, species] for the
+# page opens with, [:open, section, name] for a setting or [:dex, species] for the
 # game's own Pokédex entry), good (value's colour).
 #===============================================================================
 module KIF
@@ -15,7 +15,7 @@ module KIF
     # settings Options only builds at times
     ONLY_WHEN = { "Randomizer" => "Only on a randomized save.", "Click to move" => "Only while Mouse is On.", "Touch controls" => "Only on phones.",
                   "Tap to move" => "Only on phones, while Touch controls is On.", "Mod tools" => "Only while Mod Dev mode is On." }.freeze
-    NOT_COUNTED = "Not counted: effects on entry, after a hit, at the end of a turn and in doubles, stat changes, critical hit chance, the number of hits, move order, moves that fail because of it, and what depends on the foe's ability, item or moves."
+    SAME_DAMAGE = "The same with and without it. Only the hit itself is counted, not other effects."
     # moves whose type isn't the one they are listed with, by function code
     OTHER_TYPE = { "090" => "It comes from the user's IVs.", "169" => "It's the user's first type.",
                    "002" => "None in battle. It hits every type the same.", "096" => "It comes from the held Berry." }.freeze
@@ -94,6 +94,7 @@ module KIF
         out[:rows] << row(_INTL(r[:head]), nil, KIF::Keys.fill(text))
       end
       out[:rows].concat(kuray_shop_rows) if e.id == :kurayshop
+      out[:rows].concat(held_shop_rows) if e.id == :heldshop
       out[:rows] << off_row if out[:rows].empty?
     end
 
@@ -114,6 +115,14 @@ module KIF
     # its module is Off (a Hidden one still works)
     def setting_off?(name)
       return !KIF::Modules.active?(options[name].to_a[1])
+    end
+
+    def held_shop_rows
+      return [] unless KIF::Modules.active?(KIF::HeldItems::FEATURE)
+      return KIF::HeldItems.shop_rows.map do |id, price, _sell|
+        it = GameData::Item.get(id)
+        row(it.name, "$" + money(price), "", [Entry.new(:items, it.id, it.name)])
+      end
     end
 
     def kuray_shop_rows
@@ -170,7 +179,7 @@ module KIF
         out[:rows] << row(_INTL("Hidden from Options"), nil, _INTL("It still works. To change it, set its module to On in Options > Modules."))
       elsif mod || (opt && !KIF::SettingsScreen.hidden_row?(name))
         sec = KIF::SettingsScreen::SECTIONS.find { |x| x[0] == section }
-        out[:rows] << row(_INTL("Open in Settings"), nil, _INTL("Options > {1}", _INTL(sec[1])), [:open, section])
+        out[:rows] << row(_INTL("Open in Settings"), nil, _INTL("Options > {1}", _INTL(sec[1])), [:open, section, name])
       else
         out[:rows] << row(_INTL("Not in Options now"), nil, _INTL(ONLY_WHEN[name] || "It depends on another setting, or another one replaced it."))
       end
@@ -420,7 +429,7 @@ module KIF
         list = Battle.facts(species, types, ability, item).map { |f| fact_row(f) }
         # alone, its description is on the page already
         alone = !species && (types || []).empty? && [ability, item].flatten.compact.length < 2
-        list << row(_INTL("Plain hits"), nil, _INTL("One hit's damage, Speed and the statuses it blocks are the same with and without it.") + " " + _INTL(NOT_COUNTED)) if list.empty? && !alone
+        list << row(_INTL("Damage"), nil, _INTL(SAME_DAMAGE)) if list.empty? && !alone
         list
       end
     end
@@ -478,8 +487,8 @@ module KIF
       if ability || item
         rows.concat(guarded("a move's answer") do
           list = Battle.move_facts(species, species ? [] : picked, ability, item, m.id).map { |f| fact_row(f) }
-          list << row(m.name, nil, _INTL("One hit does the same damage with and without it.") + " " + _INTL(NOT_COUNTED)) if list.empty? && !source && data.category != 2
-          list << row(m.name, nil, _INTL("It does no damage, so there is no number to compare.") + " " + _INTL(NOT_COUNTED)) if list.empty? && data.category == 2
+          list << row(_INTL("{1}: damage", m.name), nil, _INTL(SAME_DAMAGE)) if list.empty? && !source && data.category != 2
+          list << row(m.name, nil, _INTL("It does no damage, so there is no number to compare.")) if list.empty? && data.category == 2
           list
         end)
       elsif !source && (species || !picked.empty?)

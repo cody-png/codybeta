@@ -141,9 +141,8 @@ module KIF
       @stats = { :jobs => 0, :used => 0, :ready => 0 }
       urls = []
       st = KIF::Startup
-      # PIF's settings file and dex.json (Updater_Startup.rb: updateHttpSettingsFile / updateCustomDexFile)
+      # dex.json (Updater_Startup.rb: updateCustomDexFile)
       if (downloadAllowed? rescue false)
-        urls << Settings::HTTP_CONFIGS_FILE_URL unless st.fresh?(Settings::HTTP_CONFIGS_FILE_PATH, st::SETTINGS_MAX_AGE)
         urls << Settings::CUSTOM_DEX_FILE_URL unless st.fresh?(Settings::CUSTOM_DEX_ENTRIES_PATH, st::DEX_MAX_AGE)
       end
       # KIF's version check (Updater.check(false)): not when updates are off or pinned, and not with the test code's header

@@ -118,9 +118,16 @@ class PokeBattle_Battle
     # (a Pokémon already past 510: SCOPE-02_PIFFixes/EVsPast510.rb)
     return kif_eva_pbGainEVsOne(idxParty, defeatedBattler) unless pkmn && KIF::EVAlloc.on?
     before = pkmn.ev.clone
-    ret = kif_eva_pbGainEVsOne(idxParty, defeatedBattler)
-    gained = KIF::EVAlloc::STATS.sum { |s| pkmn.ev[s].to_i - before[s].to_i }
-    KIF::EVAlloc::STATS.each { |s| pkmn.ev[s] = before[s] }
+    # The points can go on any stat, so a stat already at 252 must not eat the
+    # foe's yield or a Power item's +4: PIF counts from 0, add_points keeps 510
+    KIF::EVAlloc::STATS.each { |s| pkmn.ev[s] = 0 } unless pkmn.shadowPokemon?
+    start = pkmn.ev.clone
+    begin
+      ret = kif_eva_pbGainEVsOne(idxParty, defeatedBattler)
+      gained = KIF::EVAlloc::STATS.sum { |s| pkmn.ev[s].to_i - start[s].to_i }
+    ensure
+      KIF::EVAlloc::STATS.each { |s| pkmn.ev[s] = before[s] }
+    end
     if gained > 0
       pkmn.calc_stats   # PIF's stats were figured with the EVs just taken back
       n = KIF::EVAlloc.add_points(pkmn, gained)

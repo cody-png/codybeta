@@ -15,11 +15,11 @@ Every feature belongs to a module. Each module can be:
 | Auto Battle | Auto-Battle and its options, Self-Battle from the PC |
 | Shinies | Shinies: custom colours, odds, gamble, selling, Poké Radar chains |
 | Graphical Changes | EBDX battles, battle box extras, Move Effectiveness, battle camera, big icons, game font, dark mode, living title screen |
-| Information | Fusion preview and fusion screen, the improved Pokédex (evolutions, sprites), IVs and EVs in the summary |
+| Information | The Glossary, fusion preview and fusion screen, the improved Pokédex (evolutions, sprites), IVs and EVs in the summary |
 | Battles & Challenges | Battle format, damage variance, Battle AI, Challenges, battle mechanics, level caps, EXP/EV/IV modes, Rocket mode, catching extras, Gym Leader teams, trainers keeping their rolled teams |
 | Randomizer | The randomizer (incl. Entrances) and gym leader teams. Off plays a randomized save without the randomizer until it's turned back on |
 | Pokémon & Fusion | Fusion rules and base stats, the fusion builder (pick the fusion's head and body, types and moves when fusing, and change the types later from the Summary), breeding, evolution lock, item effects, gender, move learning, Tutor.net, type overrides |
-| Kuray Shop | The Kuray Shop in the pause menu, Streamer's Dream |
+| Kuray Shop | The Kuray Shop and the Held Items shop in the pause menu, the held items sold there, Streamer's Dream |
 | K-Eggs | K-Eggs (sold in the Kuray Shop) |
 | PC & Saves | PC extras (Kuray Actions), quicksave, eggs hatching into the PC |
 | Import & Export | Exporting Pokémon to files and importing them back |
@@ -292,10 +292,19 @@ All options in this menu are per-save.
 - **Multi-Battle Radar** - Off / Same Species / Mixed *(Off, per save)*. PIF makes every Poké Radar grass battle 1v1. With this on and Battle Format 2v2 / 3v3 for wild battles, the radar Pokémon brings company. **Same Species:** the others are the chained species too. **Mixed:** the others are normal Pokémon from the area. Either way a won battle adds 1 to the chain, however many foes it had. Shininess is rolled for each Pokémon on its own: the shiny patch only decides the radar Pokémon, which can be in any spot; every other one rolls with the chain's chance, as if it had its own shaking patch.
 - **Enable EvoLock** - Off / On *(Off)*. Lets you lock a Pokémon's evolution from the PC ("Kuray Actions > Lock Evolution"). A locked Pokémon won't evolve by any means until you unlock it. A padlock shows on its party panel and Summary.
 - **Tutor.net** - Off / On *(On)*. Adds "Tutor.net" to the pause menu (by DemICE): every TM you own and every move tutor you've used, in one list. TMs are free to use. A tutor's move costs once, then stays unlocked forever.
-- **Kuray QoL** - Off / On *(On)*. Adds three entries to the pause menu (they can't be used in the Elite Four, Mt. Silver and a few story areas):
+- **Kuray QoL** - Off / On *(On)*. Adds four entries to the pause menu (they can't be used in the Elite Four, Mt. Silver and a few story areas):
   - **PC:** open the PC anywhere.
   - **Heal Pokémon.**
-  - **Kuray Shop:** TMs, PP and Power items, Rare Candy, Master Ball, the Transgender and Mist Stones, Devolution Spray, Rocket Balls, K-Eggs, the Mint (changes a Pokémon's nature to one you choose) and more.
+  - **Kuray Shop:** TMs, PP and Power items, Rare Candy, Master Ball, the Transgender and Mist Stones, Devolution Spray, Rocket Balls, K-Eggs, the Mint (changes a Pokémon's nature to one you choose), Scope Lens, Razor Claw and more.
+  - **Held Items:** a second shop with held items PIF doesn't have, 6000 each:
+    - Heavy-Duty Boots: entry hazards don't affect the holder. A Poison type still clears Toxic Spikes.
+    - Covert Cloak: protects the holder from the added effects of moves.
+    - Clear Amulet: other Pokémon can't lower the holder's stats.
+    - This Gun I Found: ball and bomb moves do 1.2x damage.
+    - Punching Glove: punching moves do 1.1x damage and make no contact.
+    - Loaded Dice: moves that hit 2 to 5 times hit 4 or 5 times.
+    - Throat Spray: Sp. Atk +1 after a sound move. Used up.
+    - Blunder Policy: Speed +2 when a move misses. Used up.
 - **Hatch to PC Prompt** - Off / On *(On)*. When an Egg hatches, asks whether to send the baby to the PC.
 - **Kuray's Shenanigans** - On / Off *(On)*. Easter eggs around the secret "pizza" gender (a 1 in 256 roll). A pizza Pokémon shows a pizza icon in battle, its Attract works on anyone, and the Transgender Stone can make or remove pizza.
 
@@ -463,6 +472,16 @@ Only on saves started as randomized saves: **Options > Game > Randomizer** (Rand
 
 These features have no option of their own.
 
+- **Glossary** (pause menu, or A or Space in the Pokédex list, Y on a controller): look up Pokémon, abilities, moves, items, types, settings, trainers and help pages (missing sprites, fusing, breeding, multiplayer, being stuck in the story and more).
+  - Search forgives typos and half-typed words, and takes several names at once: "snorlax thick fat", "electric ground". Pokémon and items this game doesn't have say so.
+  - Places follow your save, with its mode and randomizer. If the randomizer rolls Pokémon as you play, it says so instead of guessing. On a randomized save it asks once before it shows where wild Pokémon are, and once before trainers' teams.
+  - Pokémon: where to find them (grass, water, rods, Poké Radar, roaming, gifts and trades with what they ask for), base stats, evolutions and abilities. A Poké Ball marks the ones you caught, a white dot the ones you saw. A seen Pokémon's page opens its Pokédex entry.
+  - Trainers: the teams of the Gym Leaders, the Elite Four, your rival and the story's bosses, as your save's mode and settings make them.
+  - Settings: what each choice does, the one you have now, and a row that opens it in Options.
+  - Battle numbers are measured in a hidden test battle with the game's own rules, mods included.
+  - Z or Shift (X on a controller) on a name keeps it, so you can pick another one and see them together, up to five.
+  - Mods can add help pages with `KIF::Glossary.add_help`. The mods you have installed and their settings are in the search too.
+  - Part of the Information module.
 - **PC > a Pokémon > Kuray Actions** (also in the party menu):
   - Export, Export All Pokémon.
   - Lock / Unlock Evolution.

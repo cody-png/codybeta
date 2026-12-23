@@ -218,6 +218,9 @@ class PokeBattle_AI
 	#=============================================================================
 	def pbGetMoveScore(move, user, target, skill = 100)
 		skill = 100#PBTrainerAI.minimumSkill if skill < PBTrainerAI.minimumSkill
+		# KIF fix: moves sure to fail. The score below starts at 100, so a penalty alone still let them be picked.
+		return 0 if move.function == "111" && @battle.positions[target.index].effects[PBEffects::FutureSightCounter] > 0
+		return 0 if ["012","174"].include?(move.function) && user.turnCount > 0   # Fake Out, First Impression
 		score = 100
 		functionscore = pbGetMoveScoreFunctionCode(score, move, user, target, skill)
 		bsdam=move.baseDamage
@@ -423,6 +426,7 @@ class PokeBattle_AI
 			end
 			# Prefer flinching external effects (note that move effects which cause
 			if ((!target.hasActiveAbility?(:INNERFOCUS) && !target.hasActiveAbility?(:SHIELDDUST)) || mold_broken) &&
+				!KIF::HeldItems.works?(target, :COVERTCLOAK) &&
 				target.effects[PBEffects::Substitute]==0 &&
 				((aspeed>ospeed) ^ (@battle.field.effects[PBEffects::TrickRoom]>0))
 				canFlinch = false
@@ -457,6 +461,9 @@ class PokeBattle_AI
 			damagePercentage = 110 if move.function == "070" && user.effects[PBEffects::LockOn]>0 # DemICE use ohko move if target is locked on
 			if damagePercentage > 100   # Treat all lethal moves the same   # DemICE
 				damagePercentage = 110
+				# KIF fix: a slower user finishes with its priority move, before the target can act
+				damagePercentage+=40 if priorityAI(user,move) > 0 && !((aspeed>ospeed) ^ (@battle.field.effects[PBEffects::TrickRoom]>0)) &&
+					!targetSurvivesMove(move,user,target)
 				damagePercentage+=50 if move.function == "150"  # DemICE: Fell Stinger should be preferred among other moves that KO
 				if (["0DD","14F"].include?(move.function) || (move.function=="0DE" && target.asleep?)) &&
 					!target.hasActiveAbility?(:LIQUIDOOZE) # Prefer draining move if on low HP.

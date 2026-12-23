@@ -15,7 +15,8 @@ class PokeBattle_Move
 
   # a damaging move whose added effect raises the user's own stats
   def kif_self_boost_effect?
-    return is_a?(PokeBattle_StatUpMove) || is_a?(PokeBattle_MultiStatUpMove)
+    return is_a?(PokeBattle_StatUpMove) || is_a?(PokeBattle_MultiStatUpMove) ||
+           ["KERE05", "KERE12"].include?(@function)   # KIF-ER: Torch Song; Mystical Power, Banished Power
   end
 
   def pbAdditionalEffectChance(user, target, effectChance = 0)

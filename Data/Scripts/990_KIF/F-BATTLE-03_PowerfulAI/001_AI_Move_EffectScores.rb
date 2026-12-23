@@ -1810,7 +1810,7 @@ class PokeBattle_AI
 				party.each_with_index do |pkmn, idxParty|
 					next if !pkmn || !pkmn.able?
 					next if inBattleIndices.include?(idxParty)
-					next if kif_ai_party_ability?(pkmn, :MAGICGUARD) || pkmn.isAirborne? || pkmn.item == :HEAVYDUTYBOOTS
+					next if kif_ai_party_ability?(pkmn, :MAGICGUARD) || pkmn.isAirborne? || KIF::HeldItems.works?(pkmn, :HEAVYDUTYBOOTS)
 					count += 1
 					count += 1 if (pkmn.item == :FOCUSSASH || kif_ai_party_ability?(pkmn, :STURDY) || kif_ai_party_ability?(pkmn, :WONDERGUARD)) &&
 					user.pbOpposingSide.effects[PBEffects::Spikes]==0
@@ -1839,7 +1839,7 @@ class PokeBattle_AI
 				party.each_with_index do |pkmn, idxParty|
 					next if !pkmn || !pkmn.able?
 					next if inBattleIndices.include?(idxParty)
-					next if kif_ai_party_ability?(pkmn, :MAGICGUARD) || kif_ai_party_ability?(pkmn, :IMMUNITY) || pkmn.isAirborne? || pkmn.item == :HEAVYDUTYBOOTS ||
+					next if kif_ai_party_ability?(pkmn, :MAGICGUARD) || kif_ai_party_ability?(pkmn, :IMMUNITY) || pkmn.isAirborne? || KIF::HeldItems.works?(pkmn, :HEAVYDUTYBOOTS) ||
 					pkmn.status != :NONE || pkmn.hasType?(:STEEL)
 					if pkmn.hasType?(:POISON) || kif_ai_party_ability?(pkmn, :POISONHEAL) || kif_ai_party_ability?(pkmn, :GUTS) || kif_ai_party_ability?(pkmn, :TOXICBOOST)
 						count-=1
@@ -1874,7 +1874,7 @@ class PokeBattle_AI
 				party.each_with_index do |pkmn, idxParty|
 					next if !pkmn || !pkmn.able?
 					next if inBattleIndices.include?(idxParty)
-					next if kif_ai_party_ability?(pkmn, :MAGICGUARD) || pkmn.item == :HEAVYDUTYBOOTS
+					next if kif_ai_party_ability?(pkmn, :MAGICGUARD) || KIF::HeldItems.works?(pkmn, :HEAVYDUTYBOOTS)
 					count += 1
 					count += 1 if pkmn.item == :FOCUSSASH || kif_ai_party_ability?(pkmn, :STURDY) || kif_ai_party_ability?(pkmn, :WONDERGUARD) ||
 					(pkmn.hasType?(:FIRE) && (pkmn.hasType?(:ICE) || pkmn.hasType?(:BUG) || pkmn.hasType?(:FLYING))) ||
@@ -1915,7 +1915,7 @@ class PokeBattle_AI
 				party.each_with_index do |pkmn, idxParty|
 					next if !pkmn || !pkmn.able?
 					next if inBattleIndices.include?(idxParty)
-					next if pkmn.item == :HEAVYDUTYBOOTS || pkmn.ability == :CLEARBODY || pkmn.ability == :FULLMETALBODY
+					next if KIF::HeldItems.works?(pkmn, :HEAVYDUTYBOOTS) || KIF::HeldItems.works?(pkmn, :CLEARAMULET) || pkmn.ability == :CLEARBODY || pkmn.ability == :FULLMETALBODY
 					if pkmn.ability == :CONTRARY || pkmn.ability == :DEFIANT || pkmn.ability == :COMPETITIVE
 						count-=1
 					else
@@ -2919,15 +2919,12 @@ class PokeBattle_AI
 			maxdam=0 if (kif_ai_sleeping?(target) && target.statusCount>1)
 			#if maxdam>user.hp
 			if !targetSurvivesMove(maxmove,target,user)
-				if maxdam>(user.hp+halfhealth)
+				# KIF fix: a slower user faints before it heals (maxdam is 0 for a sleeping target)
+				if maxdam>(user.hp+halfhealth) || (!fasterhealing && maxdam>0)
 					score=0
 				else
 					if maxdam>=halfhealth
-						if fasterhealing
-							score*=0.5
-						else
-							score*=0.1
-						end
+						score*=0.5
 					else
 						score*=2
 					end

@@ -2,15 +2,14 @@
 # C-SYS-02 – No PIF start-up announcement (2026-10-11)
 #   PIF shows Settings::STARTUP_MESSAGES_KANTO / _HOENN on the load screen
 #   (052_InfiniteFusion/System/MultiSaves.rb pbStartLoadScreen). The texts
-#   come from Data/Scripts/DownloadedSettings.rb, which the game re-downloads
-#   from PIF's server while "Download data" is on; since PIF 2 it says
+#   come from Data/Scripts/DownloadedSettings.rb (KIF's own copy, no longer
+#   downloaded: C-SYS-06 Updater_Startup.rb); since PIF 2 it says
 #   "Pokémon Infinite Fusion 2 is now available! Download it from the game's
 #   Discord!" on every launch. That is PIF's news, not KIF's: the texts are
-#   emptied here (this folder loads after DownloadedSettings.rb; a downloaded
-#   file only takes effect at the next boot, where this runs again). The
-#   file itself is left alone. Nothing else in it is changed.
+#   emptied here (this folder loads after DownloadedSettings.rb). Nothing
+#   else in it is changed.
 #   The same screen also shows "Version X is now available! Please use the
-#   game's installer..." when LATEST_GAME_RELEASE (same downloaded file) is
+#   game's installer..." when LATEST_GAME_RELEASE (same file) is
 #   above PIF's own version: that would send KIF players to PIF's installer.
 #   KIF's updater (C-SYS-06, no module) answers that check instead, so it
 #   stays hidden even with this module Off.

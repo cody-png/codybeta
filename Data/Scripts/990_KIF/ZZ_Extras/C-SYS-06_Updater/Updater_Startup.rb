@@ -5,7 +5,9 @@
 #   on every start and before the menu shows:
 #     * dex.json, 22.9 MB (custom Pokédex entries; only read when an entry
 #       page shows one): now only when the copy is a week old or missing;
-#     * DownloadedSettings.rb, 3 KB: now at most once a day.
+#     * DownloadedSettings.rb, 3 KB of Ruby the next start would run: never
+#       (2026-12-23). Whoever controls that address could run anything on every
+#       player's PC. KIF ships its own copy; changes in PIF's come with a KIF update.
 #   KIF's own steps (version check, mod update check) are timed in KIF_log;
 #   the mod check (GitHub's file lists, over 1 MB) is skipped when the
 #   version check couldn't reach the server or was slow, and runs at most
@@ -13,10 +15,9 @@
 #===============================================================================
 module KIF
   module Startup
-    DEX_MAX_AGE      = 7 * 24 * 3600
-    SETTINGS_MAX_AGE = 24 * 3600
-    MOD_CHECK_HOURS  = 12
-    SLOW_SECONDS     = 4.0   # a version check slower than this: the mod check waits for next time
+    DEX_MAX_AGE     = 7 * 24 * 3600
+    MOD_CHECK_HOURS = 12
+    SLOW_SECONDS    = 4.0   # a version check slower than this: the mod check waits for next time
 
     # Runs the block and logs how long it took: always when it was slow,
     # otherwise only with verbose logging
@@ -57,15 +58,8 @@ def updateCustomDexFile
   KIF::Prefetch.window { KIF::Startup.timed("dex.json download") { kif_su_updateCustomDexFile } }
 end
 
-alias kif_su_updateHttpSettingsFile updateHttpSettingsFile unless defined?(kif_su_updateHttpSettingsFile)
-
-def updateHttpSettingsFile
-  if KIF::Startup.fresh?(Settings::HTTP_CONFIGS_FILE_PATH, KIF::Startup::SETTINGS_MAX_AGE)
-    KIF.verbose("Start-up: PIF settings file kept (under a day old)")
-    return
-  end
-  KIF::Prefetch.window { KIF::Startup.timed("PIF settings file download") { kif_su_updateHttpSettingsFile } }
-end
+# PIF's settings file is code: not downloaded (see the top)
+def updateHttpSettingsFile; end
 
 # The load screen's version check (PIF's spot). KIF's own check runs and PIF's is
 # never asked: it would tell KIF players to use PIF's installer whenever PIF

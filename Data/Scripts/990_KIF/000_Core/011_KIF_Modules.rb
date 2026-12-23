@@ -42,8 +42,8 @@ module KIF
                         "EBDX, battle box, effectiveness colours, battle camera, icons, font, dark mode, title screen, map zoom, widescreen.",
                         %w[F-BATTLE-12 F-BATTLE-07 C-BATTLE-01 C-BATTLE-06 F-UI-02 F-UI-03 F-UI-11 F-UI-12 C-UI-01 C-UI-02 C-UI-03]],
       :information  => ["Information",
-                        "Fusion preview and screen, Pokédex evolutions, IVs and EVs.",
-                        %w[F-FUSION-03 C-FUSION-02 F-POKE-06 F-UI-04 F-UI-14]],   # Battle Info: base feature
+                        "Glossary, fusion preview and screen, Pokédex evolutions, IVs and EVs.",
+                        %w[F-FUSION-03 C-FUSION-02 F-POKE-06 F-UI-04 F-UI-14 C-UI-04]],   # Battle Info: base feature
       :battles      => ["Battles & Challenges",
                         "Battle format, AI, challenges, level caps, EXP modes, gym teams.",
                         %w[F-BATTLE-01 F-BATTLE-03 F-BATTLE-04 F-BATTLE-05 F-BATTLE-06 F-BATTLE-08 F-BATTLE-09 F-BATTLE-10 F-BATTLE-11 C-GYM-01 C-BATTLE-02]],
@@ -54,8 +54,8 @@ module KIF
                         "Fusion rules, breeding, evolution lock, gender, moves, types.",
                         %w[F-FUSION-01 F-FUSION-02 F-FUSION-04 C-FUSION-01 F-POKE-01 F-POKE-02 F-POKE-03 F-POKE-04 F-POKE-05 F-POKE-08 F-DATA-01]],
       :items        => ["Kuray Shop",
-                        "The Kuray Shop in the pause menu (and Streamer's Dream).",
-                        %w[F-ITEM-01]],
+                        "The Kuray Shop and the Held Items shop in the pause menu, the held items sold there, Streamer's Dream.",
+                        %w[F-ITEM-01 F-ITEM-05]],
       :keggs        => ["K-Eggs",
                         "K-Eggs: typed, badge, legendary and fusion eggs from the Kuray Shop.",
                         %w[F-ITEM-02]],

@@ -130,12 +130,16 @@ module KIF
   # off): PIF keeps that one as the item to give back after battle, so a stolen
   # item was lost. The starting item goes to the Bag and the stolen one stays held.
   def self.keep_stolen_item(battle, thief, foes)
-    old = thief.initialItem
-    loot = foes.select { |b| b.opposes?(thief) && b.item && b.item_id == b.initialItem }.map(&:item_id)
+    start = proc { GameData::Item.try_get(thief.initialItem)&.id }   # PIF sets a Symbol or an Item
+    old = start.call
+    loot = foes.select { |b| b.opposes?(thief) && b.item && b.item_id == GameData::Item.try_get(b.initialItem)&.id }.map { |b| [b, b.item_id] }
     keep = !thief.item && battle.wildBattle? && thief.pbOwnedByPlayerSerious? &&
            !(defined?(KIF::SelfBattle) && KIF::SelfBattle.active)
     yield
-    return if !keep || !loot.include?(thief.item_id) || thief.initialItem != old || thief.item_id == old || (old && !$PokemonBag.pbCanStore?(old))
+    foe, = loot.find { |b, id| !b.item && id == thief.item_id }
+    return if !keep || !foe
+    foe.setInitialItem(nil)   # given back and stolen again, it must not count twice
+    return if start.call != old || (old && !$PokemonBag.pbCanStore?(old))
     thief.setInitialItem(thief.item_id)
     return if !old   # Pickpocket with nothing held at the start: PIF's own check for that never passes
     $PokemonBag.pbStoreItem(old)

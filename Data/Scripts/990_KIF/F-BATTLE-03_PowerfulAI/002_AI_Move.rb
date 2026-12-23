@@ -220,7 +220,7 @@ class PokeBattle_AI
 		skill = 100#PBTrainerAI.minimumSkill if skill < PBTrainerAI.minimumSkill
 		# KIF fix: moves sure to fail. The score below starts at 100, so a penalty alone still let them be picked.
 		return 0 if move.function == "111" && @battle.positions[target.index].effects[PBEffects::FutureSightCounter] > 0
-		return 0 if move.function == "012" && user.turnCount > 0   # Fake Out
+		return 0 if ["012","174"].include?(move.function) && user.turnCount > 0   # Fake Out, First Impression
 		score = 100
 		functionscore = pbGetMoveScoreFunctionCode(score, move, user, target, skill)
 		bsdam=move.baseDamage

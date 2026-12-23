@@ -804,7 +804,7 @@ module KIF
               "sh" => p.shiny? ? 1 : 0, "hp" => p.hp, "th" => p.totalhp, "st" => p.status.to_s,
               "f" => p.form.to_i, "eg" => p.egg? ? 1 : 0 }
         KIF::NetSprite.dump_into(h, p) if defined?(KIF::NetSprite)   # sprite key, KIF shiny colours
-        h["hat"] = [p.hat, p.hat_x.to_i, p.hat_y.to_i, p.hat_mirrored_horizontal ? 1 : 0, p.hat_mirrored_vertical ? 1 : 0] if p.hat.is_a?(Integer)
+        h["hat"] = [p.hat, p.hat_x.to_i, p.hat_y.to_i, p.hat_mirrored_horizontal ? 1 : 0, p.hat_mirrored_vertical ? 1 : 0] if p.hat.to_s =~ HAT
         h["ai"] = p.ability_id.to_s   # shown copies too: the other game would roll its own (randomizer, mods)
         return h unless full
         h["x"]  = p.exp
@@ -862,12 +862,12 @@ module KIF
         return nil
       end
 
+      HAT = /\A[\w \-]{1,40}\z/   # a hat's folder name (it goes into a file path): no dots or slashes
+
       # [hat, x, y, mirrored left-right, mirrored up-down]; a hat this game lacks isn't drawn
       def load_hat(p, a)
-        return unless a.is_a?(Array) && a.length == 5
-        id = int(a[0], 0, 9999, 0)
-        return if id == 0
-        p.hat = id
+        return unless a.is_a?(Array) && a.length == 5 && a[0].is_a?(String) && a[0] =~ HAT
+        p.hat = a[0]
         p.hat_x = int(a[1], -999, 999, 0)
         p.hat_y = int(a[2], -999, 999, 0)
         p.hat_mirrored_horizontal = a[3] == 1

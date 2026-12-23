@@ -52,9 +52,7 @@ module KIF
               "exp_gained_since_fused" => 2**31, "head_original_ability_index" => 5, "body_original_ability_index" => 5,
               "head_shiny" => :bool, "body_shiny" => :bool, "natural_shiny" => :bool, "glitter" => :bool,
               "cool" => 255, "beauty" => 255, "cute" => 255, "smart" => 255, "tough" => 255, "sheen" => 255,
-              "timeEggHatched" => 2**32, "hatched_map" => 99_999,   # obtain_method 1 (hatched) shows them in the Summary
-              "hat" => 1..9999, "hat_x" => -999..999, "hat_y" => -999..999,
-              "hat_mirrored_horizontal" => :bool, "hat_mirrored_vertical" => :bool }
+              "timeEggHatched" => 2**32, "hatched_map" => 99_999 }   # obtain_method 1 (hatched) shows them in the Summary
 
     KIF::Net::TYPE_MAX["tr_offer"] = MAX_OFFER + 256   # the offer and the frame's id, type and number
     KIF::Net::TYPE_NODES["tr_offer"] = 1_000           # values: a fusion with both halves, 60 ribbons each, has ~490

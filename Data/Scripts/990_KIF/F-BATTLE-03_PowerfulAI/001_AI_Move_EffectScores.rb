@@ -2919,15 +2919,12 @@ class PokeBattle_AI
 			maxdam=0 if (kif_ai_sleeping?(target) && target.statusCount>1)
 			#if maxdam>user.hp
 			if !targetSurvivesMove(maxmove,target,user)
-				if maxdam>(user.hp+halfhealth)
+				# KIF fix: a slower user faints before it heals (maxdam is 0 for a sleeping target)
+				if maxdam>(user.hp+halfhealth) || (!fasterhealing && maxdam>0)
 					score=0
 				else
 					if maxdam>=halfhealth
-						if fasterhealing
-							score*=0.5
-						else
-							score*=0.1
-						end
+						score*=0.5
 					else
 						score*=2
 					end

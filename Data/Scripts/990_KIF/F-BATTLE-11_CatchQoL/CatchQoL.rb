@@ -121,18 +121,38 @@ class PokeBattle_Move_0F1
       @battle.pbDisplay(_INTL("{1} stole {2}'s {3} and put it in the Bag!", user.pbThis, target.pbThis(true), name))
       return
     end
-    # Starting item gone (eaten under Recover Consumables, knocked off): PIF keeps
-    # that one as the item to give back after battle, so a stolen item was lost.
-    # The starting item goes to the Bag and the stolen one stays held instead.
-    old = user.initialItem
-    keep = old && !user.item && @battle.wildBattle? && user.pbOwnedByPlayerSerious? && target.opposes?(user) &&
-           target.item && target.item_id == target.initialItem && !(defined?(KIF::SelfBattle) && KIF::SelfBattle.active)
-    kif_bag_pbEffectAfterAllHits(user, target)
-    return if !keep || !user.item || user.initialItem != old || user.item_id == old || !$PokemonBag.pbCanStore?(old)
-    $PokemonBag.pbStoreItem(old)
-    user.setInitialItem(user.item_id)
-    @battle.pbDisplay(_INTL("{1}'s {2} was put in the Bag.", user.pbThis, GameData::Item.get(old).name))
+    KIF.keep_stolen_item(@battle, user, [target]) { kif_bag_pbEffectAfterAllHits(user, target) }
   end
+end
+
+module KIF
+  # Runs a theft. Starting item gone (eaten under Recover Consumables, knocked
+  # off): PIF keeps that one as the item to give back after battle, so a stolen
+  # item was lost. The starting item goes to the Bag and the stolen one stays held.
+  def self.keep_stolen_item(battle, thief, foes)
+    old = thief.initialItem
+    loot = foes.select { |b| b.opposes?(thief) && b.item && b.item_id == b.initialItem }.map(&:item_id)
+    keep = !thief.item && battle.wildBattle? && thief.pbOwnedByPlayerSerious? &&
+           !(defined?(KIF::SelfBattle) && KIF::SelfBattle.active)
+    yield
+    return if !keep || !loot.include?(thief.item_id) || thief.initialItem != old || thief.item_id == old || (old && !$PokemonBag.pbCanStore?(old))
+    thief.setInitialItem(thief.item_id)
+    return if !old   # Pickpocket with nothing held at the start: PIF's own check for that never passes
+    $PokemonBag.pbStoreItem(old)
+    battle.pbDisplay(_INTL("{1}'s {2} was put in the Bag.", thief.pbThis, GameData::Item.get(old).name))
+  end
+end
+
+# Magician and Pickpocket keep what they stole too (the holder comes second in both).
+# The handlers are kept on a reload: a second read would be these ones.
+$kif_steal_handlers ||= [BattleHandlers::UserAbilityEndOfMove[:MAGICIAN], BattleHandlers::TargetAbilityAfterMoveUse[:PICKPOCKET]]
+[BattleHandlers::UserAbilityEndOfMove, BattleHandlers::TargetAbilityAfterMoveUse].each_with_index do |table, i|
+  pif = $kif_steal_handlers[i]
+  next if !pif
+  table.add([:MAGICIAN, :PICKPOCKET][i], proc { |ability, holder, others, move, *rest|
+    next pif.call(ability, holder, others, move, *rest) if defined?(KIF::Modules) && !KIF::Modules.active?(:battles)
+    KIF.keep_stolen_item(rest.last, holder, [others].flatten) { pif.call(ability, holder, others, move, *rest) }
+  })
 end
 
 alias kif_bag_pbPickup pbPickup unless defined?(kif_bag_pbPickup)

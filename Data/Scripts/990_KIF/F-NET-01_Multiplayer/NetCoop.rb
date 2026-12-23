@@ -804,6 +804,7 @@ module KIF
               "sh" => p.shiny? ? 1 : 0, "hp" => p.hp, "th" => p.totalhp, "st" => p.status.to_s,
               "f" => p.form.to_i, "eg" => p.egg? ? 1 : 0 }
         KIF::NetSprite.dump_into(h, p) if defined?(KIF::NetSprite)   # sprite key, KIF shiny colours
+        h["hat"] = [p.hat, p.hat_x.to_i, p.hat_y.to_i, p.hat_mirrored_horizontal ? 1 : 0, p.hat_mirrored_vertical ? 1 : 0] if p.hat.is_a?(Integer)
         h["ai"] = p.ability_id.to_s   # shown copies too: the other game would roll its own (randomizer, mods)
         return h unless full
         h["x"]  = p.exp
@@ -853,11 +854,24 @@ module KIF
         p.instance_variable_set(:@ability, ai) if ai   # the ability the other game shows
         p.instance_variable_set(:@hp, int(h["hp"], 0, p.totalhp, p.totalhp))
         p.instance_variable_set(:@status, p.hp > 0 ? st : :NONE)
+        load_hat(p, h["hat"])
         KIF::NetSprite.load_into(p, h) if spr && defined?(KIF::NetSprite)
         return p
       rescue StandardError, SystemStackError => e
         KIF::Coop.log("a Pokémon didn't fit (#{e.class}: #{e.message})")
         return nil
+      end
+
+      # [hat, x, y, mirrored left-right, mirrored up-down]; a hat this game lacks isn't drawn
+      def load_hat(p, a)
+        return unless a.is_a?(Array) && a.length == 5
+        id = int(a[0], 0, 9999, 0)
+        return if id == 0
+        p.hat = id
+        p.hat_x = int(a[1], -999, 999, 0)
+        p.hat_y = int(a[2], -999, 999, 0)
+        p.hat_mirrored_horizontal = a[3] == 1
+        p.hat_mirrored_vertical = a[4] == 1
       end
 
       def load_full(p, h, lv)

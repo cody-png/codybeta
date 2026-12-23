@@ -1,3 +1,11 @@
+KIF 2.0.36
+- New: the Glossary, in the pause menu. Search Pokemon, abilities, moves, items, types, settings, trainer teams and help pages, several names at once and with typos.
+- New: a Held Items shop under the Kuray Shop, with Heavy-Duty Boots, Covert Cloak, Clear Amulet, This Gun I Found, Punching Glove, Loaded Dice, Throat Spray and Blunder Policy.
+- Fixed: with EV Allocation, a Pokemon with 252 EVs in a stat gets EV points from battles and Power items again.
+- Fixed: hats on your Pokemon reach the other player in co-op, PvP and trades.
+- Fixed: battle AI choices, the item Magician and Pickpocket steal, type icons covering the level in EBDX battles, and shiny colours on the Pokedex sprite page.
+- Security: the game no longer downloads PIF's settings file and runs it as code.
+
 KIF 2.0.35
 - New: the Kuray Shop sells a Mint. Use it on a Pokemon to change its nature to one you choose.
 - Changed: with Level Cap on, a Rare Candy takes a Pokemon straight to the level cap.

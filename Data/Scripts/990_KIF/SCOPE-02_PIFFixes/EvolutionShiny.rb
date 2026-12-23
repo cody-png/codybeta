@@ -14,11 +14,21 @@ module KIF
   module EvolutionShiny
     module_function
 
+    # KIF rolls a shiny's colours the first time it is drawn: rolled here on the
+    # Pokemon itself, or a never drawn one (a gift) got new ones on every copy.
+    def roll_colours(pokemon)
+      return unless defined?(KIF::Shiny)
+      KIF.ensure_fusion_shiny_parts(pokemon) if defined?(KIF.ensure_fusion_shiny_parts)
+      KIF::Shiny.filtered?(pokemon)
+      [:shinyimprovpif?, :shinyValue?, :shinyR?, :shinyG?, :shinyB?, :shinyKRS?].each { |m| pokemon.send(m) }
+    end
+
     # The same sprite PIF's scene shows for the new species (pif_sprite), in
     # the Pokémon's shiny colours. nil when there is nothing to change.
     def bitmap(pokemon, newspecies, pif_sprite)
       return nil unless pokemon && pif_sprite && !pokemon.egg? && pokemon.shiny?
       species = GameData::Species.get(newspecies).species
+      roll_colours(pokemon)
       look = pokemon.clone   # the Pokémon as it will be: new species, same colours
       look.instance_variable_set(:@species, species)
       look.instance_variable_set(:@pif_sprite, pif_sprite)
@@ -27,7 +37,6 @@ module KIF
       kif = defined?(KIF::Shiny) && (!defined?(KIF::Modules) || KIF::Modules.active?(:shinies)) &&
             KIF::Shiny.kif_render?(look)
       if kif
-        KIF.ensure_fusion_shiny_parts(look) if defined?(KIF.ensure_fusion_shiny_parts)
         bm = KIF::Shiny.colorize!(bm, look, :sprite)
       else
         bm.shiftAllColors(look.id_number, look.body_shiny, look.head_shiny)
@@ -62,5 +71,27 @@ class PokemonEvolutionScene
       KIF.log("Shiny evolution sprite failed (#{e.class}: #{e.message})") if defined?(KIF.log)
     end
     return ret
+  end
+end
+
+# The Pokedex sprite page opened for a Pokemon (after an evolution into a new
+# species, or from its Summary): PIF drew a shiny one's sprites in plain colours.
+class PokemonPokedexInfo_Scene
+  alias kif_evoshiny_load_pif_sprite load_pif_sprite unless method_defined?(:kif_evoshiny_load_pif_sprite)
+
+  def load_pif_sprite(pif_sprite)
+    if @pokemon && pif_sprite
+      begin
+        species = pif_sprite.type == :TRIPLE ? @species : pif_sprite.species
+        cache = (@kif_shiny_page ||= {})   # recolouring takes ~50 ms a sprite, three a key press
+        key = [@pokemon.object_id, species, pif_sprite.type, pif_sprite.alt_letter]
+        return cache[key] if cache[key] && !cache[key].disposed?
+        bm = KIF::EvolutionShiny.bitmap(@pokemon, species, pif_sprite)
+        return cache[key] = bm.bitmap if bm
+      rescue => e
+        KIF.log("Shiny sprite page failed (#{e.class}: #{e.message})") if defined?(KIF.log)
+      end
+    end
+    return kif_evoshiny_load_pif_sprite(pif_sprite)
   end
 end

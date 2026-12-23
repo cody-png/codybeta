@@ -407,7 +407,7 @@ if defined?(::DataBoxEBDX)
       @kif_types_key = nil
       s = Sprite.new(@viewport)
       s.z = getMetric("name", :z)
-      s.ex = @sprites["base"].bitmap.width   # (the player's box: moved to its right end when drawn)
+      s.ex = @sprites["base"].bitmap.width   # (the player's box: moved to its left when drawn)
       s.ey = -14
       @sprites["kif_types"] = s
     end
@@ -472,7 +472,7 @@ if defined?(::DataBoxEBDX)
         sheet.dispose
       end
       base = @sprites["base"]
-      spr.ex = base.bitmap.width - spr.bitmap.width - 4 if @playerpoke
+      spr.ex = -spr.bitmap.width - 12 if @playerpoke   # left of the box (as PIF's) and of its Mega badge; the right end has the level
       spr.x = base.x + spr.ex
       spr.y = base.y + spr.ey
     rescue => e

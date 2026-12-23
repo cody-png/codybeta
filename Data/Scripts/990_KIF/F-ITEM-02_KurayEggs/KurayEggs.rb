@@ -457,7 +457,7 @@ class PokemonMart_Scene
     ret = kif_eggs_pbStartBuyOrSellScene(*args)
     hidden = []
     begin
-      if KIF::KurayShop.open?
+      if KIF::KurayShop.main_open?
         # the item description shows through the message box: hide it (and
         # the item icon) while the unlock messages are up
         ["itemtextwindow", "icon"].each do |k|

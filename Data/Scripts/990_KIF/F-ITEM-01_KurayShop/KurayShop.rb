@@ -28,6 +28,9 @@
 #   * K-Eggs (KIF items 2000-2032) and their unlock messages come with F-ITEM-02.
 #   * Port addition: the Celadon Prize Corner TMs Hyper
 #     Beam, Flamethrower, Ice Beam and Thunderbolt at P15,000 each.
+#   * Port addition: Scope Lens and Razor Claw.
+#   * The Held Items shop (F-ITEM-05) opens through the same code with its own
+#     rows: KIF::KurayShop.open(rows).
 #   * KIF's "Dream more!" (unlimited Wonder Trades) was commented out in KIF.
 #===============================================================================
 KIF::Options.define(:kuraystreamerdream, 0, :save)
@@ -71,6 +74,7 @@ module KIF
       # 2026-10-27: Guts and the KIF-ER status abilities are strong
       [:FLAMEORB, 100000, 3000], [:TOXICORB, 100000, 3000],
       [:LIFEORB, 6000, 3000],
+      [:SCOPELENS, 6000, 3000], [:RAZORCLAW, 6000, 3000],
       [:DEEPSEASCALE, 10000, 1000],
       [:RAGECANDYBAR, 10000, 0, true], [:RARECANDY, 10000, 0, true],
       [:MASTERBALL, 960000, 0, true], [:MAXREPEL, 700, 350, true],
@@ -83,7 +87,9 @@ module KIF
     @prices = {}
     class << self
       attr_reader :prices
+      # either shop / the Kuray Shop itself (not another list of items)
       def open?; @open; end
+      def main_open?; @open == :main; end
     end
 
     def self.free?
@@ -113,13 +119,17 @@ module KIF
       return $Trainer && $Trainer.badge_count >= 8
     end
 
-    # Builds the stock and the price table; returns the stock list.
     def self.prepare
-      @prices = {}
-      stock = []
       list = ITEMS.dup
       list << ROCKET_BALL if $PokemonSystem.respond_to?(:rocketballsteal) && $PokemonSystem.rocketballsteal.to_i > 0
-      list.each do |entry, buy, sell, dream|
+      return build(list)
+    end
+
+    # Builds the stock and the price table; returns the stock list.
+    def self.build(rows)
+      @prices = {}
+      stock = []
+      rows.each do |entry, buy, sell, dream|
         id = resolve(entry)
         next unless id
         # a TM (or other important item) the player already has isn't sold
@@ -150,9 +160,10 @@ module KIF
       return stock
     end
 
-    def self.open
-      stock = prepare
-      @open = true
+    # rows: another shop's items (like ITEMS); nil = the Kuray Shop
+    def self.open(rows = nil)
+      stock = rows ? build(rows) : prepare
+      @open = rows ? :other : :main
       $game_temp.fromkurayshop = 1
       begin
         pbFadeOutIn {
@@ -165,6 +176,20 @@ module KIF
         @prices = {}
         $game_temp.fromkurayshop = nil
       end
+    end
+
+    MENU_CONDITION = proc { $PokemonSystem.kurayqol == 1 && !pbInBugContest? }
+
+    # A shop's pause menu row: the block opens it
+    def self.open_from_menu(scene)
+      if KIF::PauseMenu.restricted?(KIF::PauseMenu::SHOP_RESTRICTED_MAPS)
+        scene.pbHideMenu
+        pbMessage(_INTL("Can't use that here."))
+        return :close
+      end
+      pbPlayDecisionSE
+      yield
+      return :stay
     end
   end
 end
@@ -204,14 +229,5 @@ class PokemonMart_Scene
 end
 
 KIF::PauseMenu.add(:kif_shop, "Kuray Shop", icon: "menuIcons/BAG", order: 30,
-  condition: proc { $PokemonSystem.kurayqol == 1 && !pbInBugContest? },
-  handler: proc { |scene|
-    if KIF::PauseMenu.restricted?(KIF::PauseMenu::SHOP_RESTRICTED_MAPS)
-      scene.pbHideMenu
-      pbMessage(_INTL("Can't use that here."))
-      next :close
-    end
-    pbPlayDecisionSE
-    KIF::KurayShop.open
-    :stay
-  })
+  condition: KIF::KurayShop::MENU_CONDITION,
+  handler: proc { |scene| KIF::KurayShop.open_from_menu(scene) { KIF::KurayShop.open } })

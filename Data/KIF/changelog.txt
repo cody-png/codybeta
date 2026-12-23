@@ -1,3 +1,26 @@
+KIF 2.0.36
+OVERVIEW
+- New: the Glossary, in the pause menu. Search Pokemon, abilities, moves, items, types, settings, trainer teams and help pages, several names at once and with typos.
+- New: a Held Items shop under the Kuray Shop, with Heavy-Duty Boots, Covert Cloak, Clear Amulet, This Gun I Found, Punching Glove, Loaded Dice, Throat Spray and Blunder Policy.
+- Fixed: with EV Allocation, a Pokemon with 252 EVs in a stat gets EV points from battles and Power items again.
+- Fixed: hats on your Pokemon reach the other player in co-op, PvP and trades.
+- Fixed: battle AI choices, the item Magician and Pickpocket steal, type icons covering the level in EBDX battles, and shiny colours on the Pokedex sprite page.
+- Security: the game no longer downloads PIF's settings file and runs it as code.
+FULL NOTES
+- New: the Glossary, in the pause menu. Search Pokemon, abilities, moves, items, types, settings, trainer teams and help pages, several names at once and with typos.
+- New: a Held Items shop under the Kuray Shop, with Heavy-Duty Boots, Covert Cloak, Clear Amulet, This Gun I Found, Punching Glove, Loaded Dice, Throat Spray and Blunder Policy.
+- Fixed: with EV Allocation, a Pokemon with 252 EVs in a stat gets EV points from battles and Power items again.
+- Fixed: hats on your Pokemon reach the other player in co-op, PvP and trades.
+- Fixed: battle AI choices, the item Magician and Pickpocket steal, type icons covering the level in EBDX battles, and shiny colours on the Pokedex sprite page.
+- Security: the game no longer downloads PIF's settings file and runs it as code.
+- The Glossary also opens with A or Space in the Pokedex list, or Y on a controller. Two Pokemon show both fusions, and places follow your save.
+- "Double", "triple" and "x2" count an ability or type, as in "Double Fairy", and the page shows the total.
+- Each item in the Held Items shop costs 6,000. This Gun I Found makes ball and bomb moves do 1.2x damage; the others work as in the main games.
+- The Kuray Shop sells Scope Lens and Razor Claw for 6,000 each.
+- The default battle AI no longer uses Future Sight or Doom Desire while one is on its way, or Fake Out and First Impression after the first turn. A slower foe about to faint no longer heals, and uses a priority move when that knocks out.
+- After a wild battle, a Pokemon keeps the item it stole with Magician or Pickpocket, like Thief and Covet.
+- KIF has its own copy of PIF's settings file, and this update replaces a downloaded one. PIF's seasonal events in that file (winter snow, Altering Cave visitors) now come with KIF updates.
+
 KIF 2.0.35
 OVERVIEW
 - New: the Kuray Shop sells a Mint. Use it on a Pokemon to change its nature to one you choose.

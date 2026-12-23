@@ -1,3 +1,4 @@
+# KIF's own copy of PIF's settings file: the game doesn't download it any more
 
 module Settings
   LATEST_GAME_RELEASE = "6.8.0"
@@ -69,7 +70,7 @@ module Settings
 
 
   #Spritepack
-  NEWEST_SPRITEPACK_MONTH = 10
+  NEWEST_SPRITEPACK_MONTH = 12
   NEWEST_SPRITEPACK_YEAR = 2026
 end
 

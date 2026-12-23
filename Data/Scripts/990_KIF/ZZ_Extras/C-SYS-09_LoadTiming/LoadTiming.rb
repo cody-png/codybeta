@@ -206,15 +206,10 @@ module KIF
 end
 
 # timed for the "outside" figure only: C-SYS-06 logs them as "Start-up:"
-alias kif_ldt_updateHttpSettingsFile updateHttpSettingsFile unless defined?(kif_ldt_updateHttpSettingsFile)
 alias kif_ldt_updateCustomDexFile updateCustomDexFile unless defined?(kif_ldt_updateCustomDexFile)
 alias kif_ldt_find_newer_available_version find_newer_available_version unless defined?(kif_ldt_find_newer_available_version)
 alias kif_ldt_checkEnableSpritesDownload checkEnableSpritesDownload unless defined?(kif_ldt_checkEnableSpritesDownload)
 alias kif_ldt_pbMessageDisplay pbMessageDisplay unless defined?(kif_ldt_pbMessageDisplay)
-
-def updateHttpSettingsFile(*args)
-  KIF::LoadTiming.step("PIF settings file", true) { kif_ldt_updateHttpSettingsFile(*args) }
-end
 
 def updateCustomDexFile(*args)
   KIF::LoadTiming.step("dex.json", true) { kif_ldt_updateCustomDexFile(*args) }

@@ -1,3 +1,6 @@
+KIF 2.0.37
+- Fixed: in Widescreen, your character's picture is in the right place on the new game form, the hat and clothes screens, the clothes shop and the hairdresser's.
+
 KIF 2.0.36
 - New: the Glossary, in the pause menu. Search Pokemon, abilities, moves, items, types, settings, trainer teams and help pages, several names at once and with typos.
 - New: a Held Items shop under the Kuray Shop, with Heavy-Duty Boots, Covert Cloak, Clear Amulet, This Gun I Found, Punching Glove, Loaded Dice, Throat Spray and Blunder Policy.

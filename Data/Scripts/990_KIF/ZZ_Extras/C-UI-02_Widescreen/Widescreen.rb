@@ -899,3 +899,32 @@ class PokemonParty_Scene
     hw.width += 2 * KIF::Widescreen.party_extra(@viewport) if hw
   end
 end
+
+# The player's picture on the trainer form, the clothes and hat screens and the
+# hairdresser's is a window of its own, so it doesn't move with the centred screen
+class TrainerClothesPreview
+  alias kif_ws_initialize_preview initialize_preview unless method_defined?(:kif_ws_initialize_preview)
+  def initialize_preview
+    kif_ws_initialize_preview
+    @playerSprite.x += KIF::Widescreen.pad_x
+  end
+end
+
+# So is the form's age
+class CharacterSelectionMenuView
+  alias kif_ws_displayAge displayAge unless method_defined?(:kif_ws_displayAge)
+  def displayAge(age, y_index)
+    kif_ws_displayAge(age, y_index)
+    Kernel.instance_variable_get(:@numT).each { |s| s.x += KIF::Widescreen.pad_x }
+  end
+end
+
+# and the hairdresser's "Toggle Hat"
+class ClothesShopView
+  alias kif_ws_pbStartBuyOrSellScene pbStartBuyOrSellScene unless method_defined?(:kif_ws_pbStartBuyOrSellScene)
+  def pbStartBuyOrSellScene(*args)
+    old = (Kernel.instance_variable_get(:@hud) || []).dup
+    kif_ws_pbStartBuyOrSellScene(*args)
+    ((Kernel.instance_variable_get(:@hud) || []) - old).each { |s| s.x += KIF::Widescreen.pad_x }
+  end
+end

@@ -1,3 +1,10 @@
+KIF 2.0.37
+OVERVIEW
+- Fixed: in Widescreen, your character's picture is in the right place on the new game form, the hat and clothes screens, the clothes shop and the hairdresser's.
+FULL NOTES
+- Fixed: in Widescreen, your character's picture is in the right place on the new game form, the hat and clothes screens, the clothes shop and the hairdresser's.
+- The age on the new game form and the hairdresser's "Toggle Hat" text are in the right place too. The 4:3 screens are unchanged.
+
 KIF 2.0.36
 OVERVIEW
 - New: the Glossary, in the pause menu. Search Pokemon, abilities, moves, items, types, settings, trainer teams and help pages, several names at once and with typos.

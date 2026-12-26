@@ -220,10 +220,10 @@ module KIF
             else
               next if (0...len).none? { |k| !taken[i + k] && !FILLER.include?(part[k]) && !KIND_WORDS[part[k]] }
               next if len == 1 && (idx[:words][part[0]] || (words.length > 1 && COMMON.include?(part[0])))   # a real word, not a typo
-              next if len > 1 && part.all? { |w| idx[:words][w] }   # "burn attack" isn't Fury Attack
               next if inside.any? { |at, n, ex| !ex || at < i || at + n > i + len }
               key, d = close(part.join)
               next unless key
+              next if len > 1 && other_words?(part, key)
               # "slep powder" is Sleep Powder, not Powder; "raichu evz" is still Raichu
               next if !inside.empty? && (d > 1 || inside.any? { |at, n, _ex| words[at, n].join.length >= key.length })
               next if (FILLER.include?(part[0]) && !key.start_with?(part[0])) || (FILLER.include?(part[-1]) && !key.end_with?(part[-1]))   # "me irst", not "is mew"
@@ -301,6 +301,11 @@ module KIF
 
     # The nearest key and its typos, or nil. Of two as near, a letter typed twice or once
     # too few comes first, then swapped ones, a missing one, an extra one, a wrong one
+    # "burn attack": real words with another start aren't a typo of Fury Attack ("mono stone" is one of Moon Stone)
+    def other_words?(words, key)
+      return words.length > 1 && key[0] != words[0][0] && words.all? { |w| index[:words][w] }
+    end
+
     def close(word)
       return nil if word.length < 4
       idx = index
@@ -355,8 +360,8 @@ module KIF
       starts = starts.sort_by.with_index { |(_e, s), i| [s.length, i] } if typed.length > 2
       starts += idx[:gone].select { |_e, s| s.start_with?(typed) } if typed.length > 2
       exact = named(typed)
-      said = plain(text).split(" ")
-      near = close(typed) unless exact || picks.empty? || (said.length > 1 && said.all? { |w| idx[:words][w] })
+      near = close(typed) unless exact || picks.empty?
+      near = nil if near && other_words?(plain(text).split(" "), near[0])
       out = []
       out << idx[:numbers][typed.to_i] if typed =~ /\A\d+\z/
       out.concat(starts.map(&:first)) if !exact && picks.length == 1 && typed.length > 3   # "goom" is Goomy, not a typo of Gloom

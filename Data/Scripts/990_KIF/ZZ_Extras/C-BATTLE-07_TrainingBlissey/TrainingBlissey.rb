@@ -15,11 +15,11 @@
 #===============================================================================
 module KIF
   module TrainingBlissey
-    # The Pokémon Centers that share PIF's layout; the tile to the right of the
-    # counter is free in all of them, and the way to everyone else stays open
+    # The Pokémon Centers that share PIF's layout; this tile is free in all of
+    # them, and the way to everyone stays open
     CENTERS = [20, 65, 80, 122, 130, 239, 264, 279, 289, 330, 339, 368, 371, 379, 391, 392, 408, 416, 476, 530, 532,
                567, 568, 577, 604, 632, 770].freeze
-    X, Y = 14, 9
+    X, Y = 13, 9
     STAT = 100
     HP = 9999
 
@@ -134,7 +134,10 @@ module KIF
         total = hits.sum
         text = hits.length > 1 ? _INTL("{1}: {2} damage in {3} hits.", name, total, hits.length) : _INTL("{1}: {2} damage.", name, total)
         last = battle.kif_training_last
-        text += " " + _INTL("x{1} of {2} ({3}).", format("%.2f", total.to_f / last[1]).sub(/\.?0+\z/, ""), last[0], last[1]) if last
+        if last
+          times = format("%.2f", total.to_f / last[1]).sub(/\.?0+\z/, "")
+          text += "\n" + (total == last[1] ? _INTL("Same as {1} ({2}).", last[0], last[1]) : _INTL("x{1} of {2} ({3}).", times, last[0], last[1]))
+        end
         battle.kif_training_last = [name, total]
         battle.pbDisplayPaused(text)
       end

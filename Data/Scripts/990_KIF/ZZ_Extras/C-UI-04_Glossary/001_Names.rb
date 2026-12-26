@@ -223,6 +223,7 @@ module KIF
               next if inside.any? { |at, n, ex| !ex || at < i || at + n > i + len }
               key, d = close(part.join)
               next unless key
+              next if len > 1 && other_words?(part, key)
               # "slep powder" is Sleep Powder, not Powder; "raichu evz" is still Raichu
               next if !inside.empty? && (d > 1 || inside.any? { |at, n, _ex| words[at, n].join.length >= key.length })
               next if (FILLER.include?(part[0]) && !key.start_with?(part[0])) || (FILLER.include?(part[-1]) && !key.end_with?(part[-1]))   # "me irst", not "is mew"
@@ -298,6 +299,11 @@ module KIF
       return name[0] == typed[0] || name[1] == typed[1] || (typed.length > 4 && name[1] == typed[0])
     end
 
+    # "burn attack": real words with another start aren't a typo of Fury Attack ("mono stone" is one of Moon Stone)
+    def other_words?(words, key)
+      return words.length > 1 && key[0] != words[0][0] && words.all? { |w| index[:words][w] }
+    end
+
     # The nearest key and its typos, or nil. Of two as near, a letter typed twice or once
     # too few comes first, then swapped ones, a missing one, an extra one, a wrong one
     def close(word)
@@ -342,7 +348,8 @@ module KIF
       picks, left = names_in(text)
       # a help page, a setting or a trainer has nothing to add up with a name: "evolve haunter" is Haunter
       real = picks.reject { |e| ALONE.include?(e.kind) }
-      joint = real.empty? ? picks.first(1) : real
+      # "gym leader misty": the group's first name is Brock
+      joint = real.empty? ? [picks.find { |e| typed.include?(squash(e.name)) } || picks[0]].compact : real
       others = other_readings(text)
       # an ability is what goes with a type: "dragonize + dragon"
       if joint.any? { |e| e.kind == :types } && joint.none? { |e| e.kind == :abilities } && (better = others.find { |l| l.any? { |e| e.kind == :abilities } })
@@ -353,7 +360,9 @@ module KIF
       starts = starts.sort_by.with_index { |(_e, s), i| [s.length, i] } if typed.length > 2
       starts += idx[:gone].select { |_e, s| s.start_with?(typed) } if typed.length > 2
       exact = named(typed)
-      near = close(typed) unless exact || picks.empty?
+      near = close(typed) unless exact
+      last = near if near && other_words?(plain(text).split(" "), near[0])   # "bolt absorb" may still mean Volt Absorb
+      near = nil if last || picks.empty?
       out = []
       out << idx[:numbers][typed.to_i] if typed =~ /\A\d+\z/
       out.concat(starts.map(&:first)) if !exact && picks.length == 1 && typed.length > 3   # "goom" is Goomy, not a typo of Gloom
@@ -373,6 +382,7 @@ module KIF
         n = HOW_MANY[plain(text).split(" ")[-2]]
         idx[:names].each { |e, s, _w| out << (ALONE.include?(e.kind) ? [e] : real + [e] * how_many(e, n, real)) if s.start_with?(left[0]) }
       end
+      out.concat(idx[:keys][last[0]]) if last
       # what a setting's description says, when nothing has that name
       out.concat(settings_about(text)) if out.length < 8
       return out.compact.map { |r| r.is_a?(Array) ? r : [r] }.uniq.first(max)

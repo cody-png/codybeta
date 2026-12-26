@@ -1,3 +1,16 @@
+KIF 2.0.39
+OVERVIEW
+- Changed: a doubled type with Adaptability does x2.5 same-type damage instead of x3. Each same-type bonus adds 0.5.
+- New in the Glossary: help pages for status problems, critical hits, catching, rematches, hotel quests and where saves are.
+- Fixed: with PIF's Shinies on Vanilla or Split, a sprite file of your own is no longer coloured twice, and a normal Pokemon that uses it stays normal (new in 2.0.38).
+FULL NOTES
+- Changed: a doubled type with Adaptability does x2.5 same-type damage instead of x3. Each same-type bonus adds 0.5.
+- New in the Glossary: help pages for status problems, critical hits, catching, rematches, hotel quests and where saves are.
+- Fixed: with PIF's Shinies on Vanilla or Split, a sprite file of your own is no longer coloured twice, and a normal Pokemon that uses it stays normal (new in 2.0.38).
+- The Types screen and the Glossary's page on the same-type bonus show the new numbers.
+- Glossary searches: "gym leader misty" opens Misty, and "burn attack" is no longer read as Fury Attack.
+- On a device where the game can't read a picture's pixels directly, shinies use PIF's own method.
+
 KIF 2.0.38
 OVERVIEW
 - New: Training Blissey, in every Pokemon Center. Attack it to see each move's damage and how it compares with the last one, with its types, ability, item, stats and the weather set as you like.

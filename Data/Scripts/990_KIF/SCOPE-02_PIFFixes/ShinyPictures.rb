@@ -6,12 +6,15 @@
 # one picture: on the Pokedex's Sprites page, in the Summary and in battle.
 # Here it is worked out from the sprite itself (fast since F-SHINY-01) and only
 # remembered for the session, by the picture's content. The saved files are not
-# read any more.
+# read any more. An engine that can't read a picture's pixels in one go would
+# need seconds for every draw, so it keeps PIF's way.
 #===============================================================================
 KIF.guard_base("052_InfiniteFusion/ImprovedShinies/Shinies_AnimatedBitmap.rb", 4186433640, "AnimatedBitmap#shiftAllColors")
 
 class AnimatedBitmap
+  alias kif_sp_shiftAllColors shiftAllColors unless method_defined?(:kif_sp_shiftAllColors)
   def shiftAllColors(dex_number, bodyShiny, headShiny)
+    return kif_sp_shiftAllColors(dex_number, bodyShiny, headShiny) if !bitmap.respond_to?(:raw_data)
     ids = [dex_number]
     if isFusion(dex_number)
       return if !bodyShiny && !headShiny
@@ -24,6 +27,7 @@ class AnimatedBitmap
     if key && (hit = shiny.cache_get(key))
       return self.bitmap = hit
     end
+    self.bitmap = shiny.copy_bitmap(bitmap) if shiny   # the loaded one is shared (RPG::Cache)
     offset = ids.map { |i| SHINY_COLOR_OFFSETS[i] }.compact.max_by { |o| o.keys.count }
     if offset
       custom = false   # all of a species' palettes are applied at once

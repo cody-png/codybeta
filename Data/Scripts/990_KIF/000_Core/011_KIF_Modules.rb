@@ -45,8 +45,8 @@ module KIF
                         "Glossary, fusion preview and screen, Pokédex evolutions, IVs and EVs.",
                         %w[F-FUSION-03 C-FUSION-02 F-POKE-06 F-UI-04 F-UI-14 C-UI-04]],   # Battle Info: base feature
       :battles      => ["Battles & Challenges",
-                        "Battle format, AI, challenges, level caps, EXP modes, gym teams.",
-                        %w[F-BATTLE-01 F-BATTLE-03 F-BATTLE-04 F-BATTLE-05 F-BATTLE-06 F-BATTLE-08 F-BATTLE-09 F-BATTLE-10 F-BATTLE-11 C-GYM-01 C-BATTLE-02]],
+                        "Battle format, AI, challenges, level caps, EXP modes, gym teams, the training Blissey.",
+                        %w[F-BATTLE-01 F-BATTLE-03 F-BATTLE-04 F-BATTLE-05 F-BATTLE-06 F-BATTLE-08 F-BATTLE-09 F-BATTLE-10 F-BATTLE-11 C-GYM-01 C-BATTLE-02 C-BATTLE-07]],
       :randomizer   => ["Randomizer",
                         "The randomizer and gym leader teams.",
                         %w[C-RAND-01 C-GYM-01]],

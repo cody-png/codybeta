@@ -132,7 +132,7 @@ module KIF
     @active = false
 
     class << self
-      attr_reader :active
+      attr_accessor :active
     end
 
     def self.opt(name)

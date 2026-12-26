@@ -179,7 +179,23 @@ module KIF
         { :head => "Screen Size", :text => "Full is full screen.", :setting => "Screen Size" },
         { :head => "Quicksave", :setting => "Quicksave" },
         { :head => "Restart", :text => "F12. What isn't saved is lost." }] },
+      { :id => :stab, :name => "Same-type bonus (STAB)", :words => ["stab", "stabs", "same type bonus", "same type attack bonus", "double stab"], :rows => [
+        { :head => "What it is", :text => "A move does x1.5 damage when its user has the move's type." },
+        { :head => "Adaptability", :text => "Makes it x2." },
+        { :head => "One type twice", :text => "A fusion given the same type twice gets x2 for it.", :needs => %w[F-FUSION-04_FusionBuilder] },
+        { :head => "From abilities", :text => "Elite Redux: each ability that gives a bonus adds 0.5, so x1.5, x2, x2.5. Some only help a Pokémon that doesn't have the type.", :if => proc { KIF::Glossary.many_abilities? } },
+        { :head => "Trying it out", :text => "Search an ability and a type together, like \"Moon Spirit Fairy\".", :if => proc { KIF::Glossary.many_abilities? } }] },
+      { :id => :training, :name => "Training Blissey", :words => ["training blissey", "training dummy", "test damage", "damage test", "dummy", "practice battle", "test build"], :rows => [
+        { :head => "Where", :text => "In every Pokémon Center, on the right.", :needs => %w[C-BATTLE-07_TrainingBlissey] },
+        { :head => "What it does", :text => "After each move you see its damage and how it compares with the last one. It never faints, and its HP come back every turn.", :needs => %w[C-BATTLE-07_TrainingBlissey] },
+        { :head => "Setting it up", :text => "Pick its types, ability, item, stats, HP, status and a move it uses each turn, and the weather and terrain. Run opens this menu during the battle.", :needs => %w[C-BATTLE-07_TrainingBlissey] },
+        { :head => "Super effective hits", :text => "Give it the type you want to hit. Without one, every hit is neutral.", :needs => %w[C-BATTLE-07_TrainingBlissey] },
+        { :head => "Snatch, Sucker Punch, Counter", :text => "Give it a move to react to, like Swords Dance or Tackle.", :needs => %w[C-BATTLE-07_TrainingBlissey] },
+        { :head => "Skill Swap, Trace, Trick", :text => "Give it an ability or an item to take.", :needs => %w[C-BATTLE-07_TrainingBlissey] },
+        { :head => "Luck", :text => "At first, damage has no random part and only sure crits happen. Both can be changed. Moves never miss.", :needs => %w[C-BATTLE-07_TrainingBlissey] },
+        { :head => "Your team", :text => "Healed copies fight, so nothing is used up and no EXP is earned. PP don't run out. Start over heals them and gives their items back.", :needs => %w[C-BATTLE-07_TrainingBlissey] }] },
       { :id => :damage, :name => "Seeing damage", :words => ["damage", "damage values", "damage numbers", "see damage"], :rows => [
+        { :head => "Training Blissey", :text => "In every Pokémon Center. It shows the damage of each move.", :needs => %w[C-BATTLE-07_TrainingBlissey] },
         { :head => "Battle Info", :text => "On: press {ACTION} in battle for stats, effects and a log of the battle.", :setting => "Battle Info" },
         { :head => "Move Effectiveness", :setting => "Move Effectiveness" }] },
       { :id => :difficulty, :name => "Difficulty and modes", :words => ["difficulty", "game mode", "game modes", "easy mode", "hard mode", "remix", "remix mode", "classic", "classic mode", "expert", "expert mode", "base stats mode", "no levels mode", "single species", "single species mode", "ai", "trainer ai", "smart ai"], :rows => [

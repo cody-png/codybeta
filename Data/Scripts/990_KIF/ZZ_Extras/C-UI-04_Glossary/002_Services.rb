@@ -67,7 +67,7 @@ module KIF
         { :head => "EV Allocation", :text => "On: EVs from battles become points you spend yourself, on the Summary's Skills page.", :setting => "EV Allocation" },
         { :head => "EV Training", :setting => "EVs Train Mode" },
         { :head => "No EVs", :setting => "No-EVs Mode" }] },
-      { :id => :fusing, :name => "Fusing", :words => ["fuse", "fusing", "splicers", "fuse ivs", "fuse evs", "fusion level"], :rows => [
+      { :id => :fusing, :name => "Fusing", :words => ["fuse", "fusing", "splicers", "fuse ivs", "fuse evs", "fusion level", "reverse dna", "reverse fusion", "reverse", "reverser", "swap head and body"], :rows => [
         { :head => "DNA Splicers", :text => "Sold in Poké Marts. Use from the Bag, or Fuse in the PC.", :item => [:DNASPLICERS, "shop"] },
         { :head => "Level", :text => "Twice the higher level plus the lower one, divided by 3. Super Splicers keep the higher level." },
         { :head => "IVs", :text => "The average of the two. Super Splicers take the higher one." },
@@ -76,7 +76,7 @@ module KIF
         { :head => "Moves", :text => "Pick 4 from both parts' moves and the fusion's own.", :needs => %w[F-FUSION-04_FusionBuilder] },
         { :head => "Held items", :text => "Both go to your Bag." },
         { :head => "DNA Reverser", :text => "Swaps head and body. Silph Co. sells it after Giovanni leaves.", :at => [121, 16, "setPrice(:DNAREVERSER"] }] },
-      { :id => :unfusing, :name => "Unfusing", :words => ["unfuse", "unfusing", "unfused", "split fusion", "keep ivs", "unfuse ivs", "reverse dna", "swap head and body"], :rows => [
+      { :id => :unfusing, :name => "Unfusing", :words => ["unfuse", "unfusing", "unfused", "split fusion", "keep ivs", "unfuse ivs"], :rows => [
         { :head => "How", :text => "Party or PC: pick the fusion, then Unfuse. Uses up one DNA or Super Splicers. Infinite Splicers stay." },
         { :head => "You get back", :text => "Each part with its own IVs, nature, ability and nickname from before." },
         { :head => "EXP", :text => "Each part gets all EXP the fusion won in battle. Rare Candy levels are lost." },
@@ -98,7 +98,7 @@ module KIF
         { :head => "Self-Fusion Boost", :text => "On: a Pokémon fused with itself gets a stat boost, bigger for weak ones.", :setting => "Self-Fusion Stat Boost" },
         { :head => "Boost by total", :text => "Under 100 x2.8, 100s x1.81, 200s x1.47, 300s x1.19, 400s x1.13, 500s x1.09, 600s x1.06, 700s x1.04.", :needs => %w[F-FUSION-01_FusionRules] },
         { :head => "Fusion number", :text => "The body's Pokédex number x 576, plus the head's." }] },
-      { :id => :evolving, :name => "Evolving", :words => ["evolve", "evolution", "fusion evolve", "not evolving", "trade evolution", "trade evolutions", "trade evo", "evolution lock", "evolve fusion"], :rows => [
+      { :id => :evolving, :name => "Evolving", :words => ["evolve", "evolution", "fusion evolve", "not evolving", "trade evolution", "trade evolutions", "trade evo", "evolution lock", "evolve fusion", "link cable"], :rows => [
         { :head => "Fusions", :text => "Either half can evolve, at the fusion's level. Use stones on the fusion." },
         { :head => "Won't evolve?", :text => "An Everstone stops it." },
         { :head => "Enable EvoLock", :text => "On: PC > Kuray Actions > Lock Evolution stops a Pokémon from evolving.", :setting => "Enable EvoLock" },
@@ -316,7 +316,36 @@ module KIF
         { :head => "Options > Modules", :text => "Turns whole groups of KIF features on or off." },
         { :head => "Mods", :text => "Each mod's settings are in Options > Mods." },
         { :head => "Full list", :text => "KIF_Features.md, in the game folder." }] },
-      { :id => :debug, :name => "Debug and Magic Boots", :words => ["debug mode", "debug menu", "magic boots", "walk through walls", "rickroll", "debug"], :rows => [
+      { :id => :status, :name => "Status problems", :words => ["status", "status effects", "status conditions", "burn", "burned", "burnt", "poison status", "poisoned", "badly poisoned", "toxic poison", "paralysis", "paralyzed", "paralysed", "paralyze", "asleep", "sleep turns", "freeze", "frozen", "thaw"], :rows => [
+        { :head => "Burn", :text => "Loses 1/8 of its HP each turn, and its physical moves do half damage. Fire types can't be burned." },
+        { :head => "Poison", :text => "Loses 1/8 of its HP each turn. Bad poison starts at 1/16 and grows by 1/16 a turn. Not on Poison or Steel types." },
+        { :head => "Paralysis", :text => "A quarter of its Speed, and it can't move 1 turn in 4. Electric types can't be paralyzed." },
+        { :head => "Sleep", :text => "Can't move for 1 to 3 turns.", :if => proc { !KIF::Mechanics.drowsy? } },
+        { :head => "Freeze", :text => "Can't move. Each turn it has a 1 in 5 chance to thaw. Ice types can't be frozen.", :if => proc { !KIF::Mechanics.frostbite? } },
+        { :head => "Frostbite", :setting => "Frostbite" },
+        { :head => "Drowsy", :setting => "Drowsy" }] },
+      { :id => :crits, :name => "Critical hits", :words => ["critical", "critical hit", "critical hits", "crit", "crits", "crit rate", "crit chance", "critical rate"], :rows => [
+        { :head => "Damage", :text => "x1.5. Ignores the target's Defense boosts, Reflect and Light Screen, and the user's Attack drops." },
+        { :head => "Chance", :text => "1 in 24. One step up is 1 in 8, two steps 1 in 2, three steps always." },
+        { :head => "Steps", :text => "A move with a high critical-hit rate, Super Luck, Scope Lens and Razor Claw add one each. Focus Energy adds two." }] },
+      { :id => :catching, :name => "Catching Pokémon", :words => ["catch", "catching", "capture", "catch rate", "catch chance", "capture rate", "how to catch", "last ball", "critical capture", "critical catch"], :rows => [
+        { :head => "HP", :text => "At 1 HP it is about 3 times as easy to catch as at full HP." },
+        { :head => "Status", :text => "Asleep or frozen: x2.5. Burned, poisoned or paralyzed: x1.5." },
+        { :head => "Last ball", :text => "Your last ball of a kind has a better chance, and it always catches a shiny." },
+        { :head => "Critical Captures", :setting => "Critical Captures" }] },
+      { :id => :rematches, :name => "Rematches", :words => ["rematch", "rematches", "gym rematch", "rematch gym leaders", "fight again", "battle again", "fighting arena"], :rows => [
+        { :head => "Gym Leaders", :text => "Kanto's first seven: once you are Champion. Each leader's page says where to find them and when." },
+        { :head => "Giovanni and Johto", :text => "After you beat Gold on Mt. Silver." },
+        { :head => "Where you fight", :text => "Vermillion City, in the Fighting Arena." },
+        { :head => "Elite Four", :text => "Go through the Pokémon League again. It asks which rank you want." }] },
+      { :id => :quests, :name => "Hotel quests", :words => ["quest", "quests", "hotel", "hotels", "hotel quest", "quest rewards", "quest reward", "side quests"], :rows => [
+        { :head => "Rewards", :text => "Ask in a hotel. You get one after 1, 5, 10, 15, 20, 30, 50 and 60 quests.", :if => proc { QUEST_REWARDS.map(&:nb_quests) == [1, 5, 10, 15, 20, 30, 50, 60] } },
+        { :head => "What they are", :text => "Flash, Amulet Coin, Lantern, 3 Linking Cords, Sleeping Bag, Mist Stone, GS Ball, Master Ball.", :item => [:AMULETCOIN, "given"] }] },
+      { :id => :saves, :name => "Where saves are", :words => ["saves", "save files", "save folder", "save location", "save data", "where are saves", "find save", "transfer save", "appdata"], :rows => [
+        { :head => "Windows", :text => "%APPDATA%\\KIF. Paste that into the Explorer's address bar." },
+        { :head => "Save Backups", :setting => "Save Backups" },
+        { :head => "Autosave", :setting => "Autosave" }] },
+      { :id => :debug, :name => "Debug and Magic Boots", :words => ["debug mode", "debug menu", "magic boots", "walk through walls", "rickroll", "debug", "cheat", "cheats"], :rows => [
         { :head => "DEBUG", :text => "Turns on the game's debug menus.", :setting => "DEBUG" },
         { :head => "Magic Boots", :text => "Own Pokémon 1 to 501, then see the game creator in Celadon Condominiums. Not on randomized saves.", :at => [506, 1, "MAGICBOOTS"] },
         { :head => "Using them", :text => "Use them from the Bag, then hold Ctrl to walk through walls." }] },

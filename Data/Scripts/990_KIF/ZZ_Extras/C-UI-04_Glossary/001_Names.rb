@@ -220,6 +220,7 @@ module KIF
             else
               next if (0...len).none? { |k| !taken[i + k] && !FILLER.include?(part[k]) && !KIND_WORDS[part[k]] }
               next if len == 1 && (idx[:words][part[0]] || (words.length > 1 && COMMON.include?(part[0])))   # a real word, not a typo
+              next if len > 1 && part.all? { |w| idx[:words][w] }   # "burn attack" isn't Fury Attack
               next if inside.any? { |at, n, ex| !ex || at < i || at + n > i + len }
               key, d = close(part.join)
               next unless key
@@ -342,7 +343,8 @@ module KIF
       picks, left = names_in(text)
       # a help page, a setting or a trainer has nothing to add up with a name: "evolve haunter" is Haunter
       real = picks.reject { |e| ALONE.include?(e.kind) }
-      joint = real.empty? ? picks.first(1) : real
+      # "gym leader misty": the group's first name is Brock
+      joint = real.empty? ? [picks.find { |e| typed.include?(squash(e.name)) } || picks[0]].compact : real
       others = other_readings(text)
       # an ability is what goes with a type: "dragonize + dragon"
       if joint.any? { |e| e.kind == :types } && joint.none? { |e| e.kind == :abilities } && (better = others.find { |l| l.any? { |e| e.kind == :abilities } })
@@ -353,7 +355,8 @@ module KIF
       starts = starts.sort_by.with_index { |(_e, s), i| [s.length, i] } if typed.length > 2
       starts += idx[:gone].select { |_e, s| s.start_with?(typed) } if typed.length > 2
       exact = named(typed)
-      near = close(typed) unless exact || picks.empty?
+      said = plain(text).split(" ")
+      near = close(typed) unless exact || picks.empty? || (said.length > 1 && said.all? { |w| idx[:words][w] })
       out = []
       out << idx[:numbers][typed.to_i] if typed =~ /\A\d+\z/
       out.concat(starts.map(&:first)) if !exact && picks.length == 1 && typed.length > 3   # "goom" is Goomy, not a typo of Gloom

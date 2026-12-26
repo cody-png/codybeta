@@ -1,3 +1,8 @@
+KIF 2.0.38
+- New: Training Blissey, in every Pokemon Center. Attack it to see each move's damage and how it compares with the last one, with its types, ability, item, stats and the weather set as you like.
+- The Glossary understands more questions: a typo that could be two names offers both, as in "dragonize + dragon".
+- Fixed: the sprites of a shiny fusion no longer all look the same.
+
 KIF 2.0.37
 - Fixed: in Widescreen, your character's picture is in the right place on the new game form, the hat and clothes screens, the clothes shop and the hairdresser's.
 

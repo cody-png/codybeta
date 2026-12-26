@@ -32,6 +32,14 @@ module KIF
                 or own pokemon pokémon same should stack stacks that the them there they this to twice two use vs want way
                 what when where which who will with work works would you your double dual already benefit base see
                 best training money sell nurse lost store phone calc quadruple quad 2x 3x 4x x2 x3 x4].freeze
+    # words of a sentence that are a letter or two from a name ("just" and Gust): never a typo of it
+    COMMON = %w[just think need still other using sure guys been send things most load kind around wanna fine little either seem
+                everyone hows simply asking seen small project feel cool enter later ping stop activate normally plan newer page
+                stay bring miss must call told started hall live damn names consider course house quite expect moved mine late
+                audio receive familiar prevent heck fail cost site fairly race cover hits brought stays aint alone loss carry
+                starts register comp blind related transfer create known spam confusing selection stealing doin regarding post
+                follower playthrough replaced generated generate generation checking create technical president known hate
+                difficult harder disabled].freeze
     # "double moon spirit", "moon spirit x2": an ability or type more than once
     HOW_MANY = { "double" => 2, "dual" => 2, "two" => 2, "twice" => 2, "2x" => 2, "x2" => 2, "triple" => 3, "3x" => 3, "x3" => 3,
               "quadruple" => 4, "quad" => 4, "4x" => 4, "x4" => 4 }.freeze
@@ -102,7 +110,7 @@ module KIF
         :token => token, :entries => lists, :keys => keys, :words => words, :names => names, :help_words => help_words,
         :gone => gone.map { |e| [e, squash(e.name)] }, :numbers => species.zip(lists[:pokemon]).map { |s, e| [s.id_number, e] }.to_h,
         :mods => mods, :about => lists[:settings].map { |e| [e, " " + plain("#{e.name} #{mods[e.id[1]] || setting_text(e.id[1])}") + " "] },
-        :lengths => keys.keys.group_by(&:length), :near => {}, :costs => {}
+        :lengths => keys.keys.group_by(&:length), :near => {}, :ties => {}, :costs => {}
       }
     end
 
@@ -211,7 +219,7 @@ module KIF
               list = named(part.join)
             else
               next if (0...len).none? { |k| !taken[i + k] && !FILLER.include?(part[k]) && !KIND_WORDS[part[k]] }
-              next if len == 1 && idx[:words][part[0]]   # a real word, not a typo
+              next if len == 1 && (idx[:words][part[0]] || (words.length > 1 && COMMON.include?(part[0])))   # a real word, not a typo
               next if inside.any? { |at, n, ex| !ex || at < i || at + n > i + len }
               key, d = close(part.join)
               next unless key
@@ -299,6 +307,7 @@ module KIF
       return near[word] if near.key?(word)
       limit = word.length < 8 ? 1 : 2
       best = nil
+      all = []
       (word.length - limit..word.length + limit).each do |len|
         next if len < 4
         idx[:lengths][len].to_a.each do |key|
@@ -307,9 +316,21 @@ module KIF
           next if d > limit || (d > 1 && not_here?(idx[:keys][key][0]))   # Viridian isn't Virizion
           rank = [d, key.squeeze == word.squeeze ? 0 : key.length > word.length ? 2 : key.length < word.length ? 3 : key.chars.sort == word.chars.sort ? 1 : 4]
           best = [rank, key] if !best || (rank <=> best[0]) < 0
+          all << [rank, key]
         end
       end
+      idx[:ties][word] = all.select { |r, k| r[0] == best[0][0] && k != best[1] && k[0, 2] == word[0, 2] }.sort.map { |_r, k| k }.first(2) if best && word.length > 5
       return near[word] = best && [best[1], best[0][0]]
+    end
+
+    # The same text with a typo read as the other name it is as near to:
+    # "dragonize" is a letter from Dragonite and from Draconize
+    def other_readings(text)
+      words = plain(text).split(" ")
+      return words.uniq.flat_map do |w|
+        next [] if FILLER.include?(w) || COMMON.include?(w) || index[:words][w] || index[:words][w.chomp("s")] || named(w) || !close(w)
+        index[:ties][w].to_a.map { |k| names_in(words.map { |x| x == w ? k : x }.join(" "))[0].reject { |e| ALONE.include?(e.kind) } }
+      end.reject(&:empty?).uniq
     end
 
     # Rows for a search: [[Entry, ...], ...], best first. A row of two or more
@@ -322,6 +343,12 @@ module KIF
       # a help page, a setting or a trainer has nothing to add up with a name: "evolve haunter" is Haunter
       real = picks.reject { |e| ALONE.include?(e.kind) }
       joint = real.empty? ? picks.first(1) : real
+      others = other_readings(text)
+      # an ability is what goes with a type: "dragonize + dragon"
+      if joint.any? { |e| e.kind == :types } && joint.none? { |e| e.kind == :abilities } && (better = others.find { |l| l.any? { |e| e.kind == :abilities } })
+        others = [joint] + (others - [better])
+        joint = picks = better
+      end
       starts, rest = idx[:names].partition { |_e, s, _w| s.start_with?(typed) }.map { |l| l.map { |e, s, _w| [e, s] } }
       starts = starts.sort_by.with_index { |(_e, s), i| [s.length, i] } if typed.length > 2
       starts += idx[:gone].select { |_e, s| s.start_with?(typed) } if typed.length > 2
@@ -332,11 +359,13 @@ module KIF
       out.concat(starts.map(&:first)) if !exact && picks.length == 1 && typed.length > 3   # "goom" is Goomy, not a typo of Gloom
       out.concat(picks.select { |e| not_here?(e) }) unless real.empty?   # "excadrill raichu": one isn't in the game
       out << joint if !picks.empty? && left.empty?
+      out.concat(others) if left.empty?
       out.concat(exact || (near ? idx[:keys][near[0]] : []))
       out.concat(idx[:help_words].select { |_e, ws| ws.any? { |w| w.start_with?(typed) } }.map(&:first)) if typed.length > 2
       out.concat(starts.map(&:first))
       out.concat(rest.select { |_e, s| s.include?(typed) }.map(&:first)) if typed.length > 2
       out << joint if joint.length > 1
+      out.concat(others)
       out << joint.uniq if joint.uniq.length < joint.length   # "does moon spirit double fairy damage"
       out.concat(left.empty? ? picks + by_words(text) : by_words(text) + picks)
       # the last word is still being typed: "moon spirit cle"

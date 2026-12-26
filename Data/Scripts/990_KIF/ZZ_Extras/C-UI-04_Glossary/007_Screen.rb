@@ -496,7 +496,7 @@ module KIF
         end
         keys = hints(list[index], !@held.empty?)
         # long key names leave no room for Kind: the list at the left shows them too
-        keys.unshift([:lr, _INTL("Kind")]) if footer_width(keys) + 42 + PF.width(PF::TEXT, _INTL("Kind")) <= W
+        keys.unshift([:lr, _INTL("Kind")]) if !@only && footer_width(keys) + 42 + PF.width(PF::TEXT, _INTL("Kind")) <= W
         UI.footer(b, keys)
       end
 

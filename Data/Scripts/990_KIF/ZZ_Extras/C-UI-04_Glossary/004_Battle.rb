@@ -404,7 +404,8 @@ module KIF
 
       # Facts: [[condition text, head, value, text, good?]]; a condition is only
       # listed for what differs from the plain hit
-      def facts(species, types, ability, item)
+      # quick: only what holds without a condition
+      def facts(species, types, ability, item, quick = false)
         bench = Bench.new(species, types, ability, item)
         nobody = bench.nobody
         guard = nobody && Array(ability).include?(:WONDERGUARD)
@@ -412,6 +413,7 @@ module KIF
         plain = half = a0 = b0 = sick = nil
         CONDITIONS.each do |id, (words, cond)|
           next if cond[:own]
+          return out if quick && id != :none
           a, b = bench.both(cond, nobody ? id : nil) { bench.hits(cond[:plain]).merge([:speed] => bench.speed) }
           if bench.weather_off?
             out << [nil, _INTL("Weather"), nil, _INTL("It has no effect while this Pokémon is in battle."), nil] if out.none? { |f| f[1] == _INTL("Weather") }
@@ -453,6 +455,18 @@ module KIF
         no, yes = bench.both({}, nobody ? :statuses : nil) { bench.statuses }
         out << [nil, _INTL("Status"), nil, _INTL("Stops {1}.", (no - yes).map { |s| _INTL(STATUSES[s]) }.join(", ")), true] unless (no - yes).empty?
         return out
+      end
+
+      # The types the ability gives a same-type bonus to only on a Pokémon without
+      # them ("otherwise it gains Dragon STAB"), of the ones this holder has
+      def given_by_type(species, types, ability)
+        free, own = [Bench.new(nil, nil, ability, nil), Bench.new(species, types, ability, nil)].map do |b|
+          out, with = b.both({}) { b.hits(false) }
+          ratios(out, with, b.nobody)
+        end
+        mine = species ? [GameData::Species.get(species).type1, GameData::Species.get(species).type2] : types
+        gains = proc { |list, t| list.any? { |k, v| k[0] == :deal && k[1] == t && v[1].to_f > 1 } }
+        return mine.uniq.select { |t| gains.call(free, t) && !gains.call(own, t) }
       end
 
       # A holder with types: what its hits of those types do with everything

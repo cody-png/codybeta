@@ -47,11 +47,28 @@ module KIF
 
       def pbRun(idx, during = false)
         return super if @battlers[idx].opposes?
+        return 1 if @decision == 3   # already asked, from pbCommandMenu
         @kif_next = TrainingBlissey.pause(self)
         return 0 unless @kif_next
         pbSEPlay("Battle flee")
         @decision = 3
         return 1
+      end
+
+      # Held by Sky Drop, the game refuses Run: here it is the way to the menu
+      def pbCommandMenu(idx, *args)
+        loop do
+          cmd = super
+          return cmd unless cmd == 3 && @battlers[idx].effects[PBEffects::SkyDrop] >= 0
+          next unless pbRunMenu(idx)
+          @battlers[idx].effects[PBEffects::SkyDrop] = -1
+          return cmd
+        end
+      end
+
+      # Harsh Sun and Heavy Rain end without their ability: not the ones from the menu
+      def pbEndPrimordialWeather
+        super unless @field.weather == TrainingBlissey.setup[:weather]
       end
 
       # A hit's rolls, told apart by who asks: the damage roll is its only pbRandom(16)
@@ -98,19 +115,23 @@ module KIF
         kif_set
       end
 
-      # Everything the menu sets; old: the setup before a change during the
-      # battle, so that only what was changed is
-      def kif_set(old = nil)
+      # Everything the menu sets. keys: only these, the ones picked during the
+      # battle (picked again counts too: that gives back a lost item or ability)
+      def kif_set(keys = nil)
         c = TrainingBlissey.setup
-        new = proc { |*keys| old.nil? || keys.any? { |k| old[k] != c[k] } }
+        new = proc { |k| keys.nil? || keys.include?(k) }
         @kif_hits ||= []
         @kif_other ||= 0
         if new.call(:types)
           @type1 = c[:types][0] || :QMARKS
           @type2 = c[:types][1] || @type1
+          if @effects
+            @effects[PBEffects::Type3] = nil
+            @effects[PBEffects::BurnUp] = @effects[PBEffects::Roost] = false
+          end
         end
         @level = c[:level]
-        STATS.each { |k, v| instance_variable_set(v, c[k]) }
+        STATS.each { |k, v| instance_variable_set(v, c[k]) if new.call(k) }
         @gender = c[:gender]
         if new.call(:item)
           @item_id = c[:item]
@@ -125,7 +146,7 @@ module KIF
         @innate_ids = c[:abilities].drop(1)   # Elite Redux's
         @kifer_entry_done = nil
         @effects[PBEffects::GastroAcid] = false if @effects
-        pbEffectsOnSwitchIn if old && @ability_id
+        pbEffectsOnSwitchIn if keys && @ability_id
       end
 
       def kif_full; return [HP * TrainingBlissey.setup[:hp] / 100, 1].max; end
@@ -159,6 +180,15 @@ module KIF
 
       def pbFaint(*_args); end
 
+      # What it does to the other Blissey isn't the player's damage
+      def pbUseMove(*args)
+        dummies = @battle.kif_dummies
+        had = dummies.map { |b| b.kif_hits.length }
+        super
+      ensure
+        dummies.each_with_index { |b, i| b.kif_hits.slice!(had[i]..-1) } if had
+      end
+
       def pbReducePP(_move); return true; end
 
       # Trace would copy "no ability"
@@ -181,6 +211,14 @@ module KIF
 
     STATS = { :attack => :@attack, :defense => :@defense, :spatk => :@spatk, :spdef => :@spdef, :speed => :@speed }.freeze
 
+    # The player's moves: a hit on its substitute doesn't touch its HP
+    module Hit
+      def pbInflictHPDamage(target)
+        super
+        target.kif_hits << target.damageState.calcDamage if target.is_a?(Dummy) && target.damageState.substitute
+      end
+    end
+
     # The player's side: what each move did. A move used inside another one (an
     # ability's extra attack) has its own line
     module Trainee
@@ -192,6 +230,7 @@ module KIF
         dummies = @battle.kif_dummies
         before = dummies.map { |b| b.kif_hits.slice!(0..-1) }
         move = choice[2]
+        move.extend(Hit) if move
         super
         hits = dummies.map { |b| b.kif_hits.slice!(0..-1) }.reject(&:empty?)
         TrainingBlissey.say(@battle, (move || GameData::Move.get(@battle.lastMoveUsed)).name, hits) unless hits.empty?

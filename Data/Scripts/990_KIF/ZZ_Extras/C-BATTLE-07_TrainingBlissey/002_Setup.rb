@@ -16,11 +16,17 @@ module KIF
     class << self
       def setup; return @setup ||= PLAIN.dup; end
 
+      # picked: what was set since the menu opened in a battle
+      def put(key, value)
+        setup[key] = value
+        (@picked ||= []) << key
+      end
+
       # Before the battle: true to start
       def menu
         return choose(_INTL("Attack Blissey to see each move's damage. Set it up any way you like."), _INTL("Start"), nil) do
           several = $Trainer.party.compact.count { |p| !p.egg? } > 1
-          several ? [[_INTL("Battle: {1}", setup[:double] ? _INTL("Double") : _INTL("Single")), proc { setup[:double] = !setup[:double] }]] : []
+          several ? [[_INTL("Battle: {1}", setup[:double] ? _INTL("Double") : _INTL("Single")), proc { put(:double, !setup[:double]) }]] : []
         end
       end
 
@@ -29,9 +35,9 @@ module KIF
         list = [_INTL("Go on"), _INTL("Change Blissey"), _INTL("Start over"), _INTL("Stop training")]
         case pbMessage(_INTL("What now?"), list, 1)
         when 1
-          old = Marshal.load(Marshal.dump(setup))
+          @picked = []
           choose(_INTL("The changes count right away."), _INTL("Done"), true) { [] }
-          change(battle, old)
+          change(battle, @picked.uniq)
           return nil
         when 2 then return :again
         when 3 then return :stop
@@ -39,14 +45,14 @@ module KIF
         return nil
       end
 
-      def change(battle, old)
-        return if old == setup
-        battle.kif_dummies.each { |b| b.kif_set(old) }
-        if old[:weather] != setup[:weather]
+      def change(battle, keys)
+        return if keys.empty?
+        battle.kif_dummies.each { |b| b.kif_set(keys) }
+        if keys.include?(:weather)
           battle.field.defaultWeather = setup[:weather]
           setup[:weather] == :None ? battle.defaultWeather = :None : battle.pbStartWeather(nil, setup[:weather])
         end
-        if old[:terrain] != setup[:terrain]
+        if keys.include?(:terrain)
           battle.field.defaultTerrain = setup[:terrain]
           setup[:terrain] == :None ? battle.defaultTerrain = :None : battle.pbStartTerrain(nil, setup[:terrain], false)
         end
@@ -58,7 +64,7 @@ module KIF
       def choose(text, go, cancel)
         at = 0
         loop do
-          list = [[go, nil]] + rows + yield + [[_INTL("Plain again"), proc { @setup = PLAIN.dup }]]
+          list = [[go, nil]] + rows + yield + [[_INTL("Plain again"), proc { PLAIN.each { |k, v| put(k, v) } }]]
           at = pbMessage(text, list.map { |r| r[0] }, -1, nil, at)
           return cancel if at < 0
           return true if at == 0
@@ -91,19 +97,19 @@ module KIF
 
       def from_list(key, text, list)
         i = pbMessage(text, list.values, -1, nil, list.keys.index(setup[key]) || 0)
-        setup[key] = list.keys[i] if i >= 0
+        put(key, list.keys[i]) if i >= 0
       end
 
       # One name; with one set, None is offered too
       def one(key, kind)
         if setup[key]
           case pbMessage(_INTL("Another one, or none?"), [_INTL("Another"), _INTL("None")], -1)
-          when 1 then return setup[key] = nil
+          when 1 then return put(key, nil)
           when -1 then return
           end
         end
         id = KIF::Glossary.pick(kind)
-        setup[key] = id if id
+        put(key, id) if id
       end
 
       # Up to max names: the first is picked at once, later there is a list to add and remove
@@ -112,7 +118,7 @@ module KIF
           list = setup[key]
           if list.empty?
             id = KIF::Glossary.pick(kind)
-            setup[key] = [id] if id
+            put(key, [id]) if id
             return
           end
           data = kind == :types ? GameData::Type : GameData::Ability
@@ -121,10 +127,10 @@ module KIF
           i = pbMessage(_INTL("It can have up to {1}.", max), cmds, 1)
           return if i <= 0
           if i <= list.length
-            setup[key] = list.each_with_index.reject { |_x, n| n == i - 1 }.map(&:first)
+            put(key, list.each_with_index.reject { |_x, n| n == i - 1 }.map(&:first))
             return if setup[key].empty?
           elsif (id = KIF::Glossary.pick(kind))
-            setup[key] = list + [id] unless kind == :types && list.include?(id)
+            put(key, list + [id]) unless kind == :types && list.include?(id)
           end
         end
       end
@@ -135,7 +141,7 @@ module KIF
         params.setDefaultValue(setup[key])
         params.setCancelValue(0)
         n = pbMessageChooseNumber(text, params)
-        setup[key] = n if n > 0
+        put(key, n) if n > 0
       end
 
       def stats_menu
@@ -149,7 +155,7 @@ module KIF
           case keys[at]
           when :hp then number(:hp, _INTL("How much of its HP, in %?"), 100)
           when :level then number(:level, _INTL("Which level?"), GameData::GrowthRate.max_level)
-          when :gender then setup[:gender] = (setup[:gender] + 1) % 3
+          when :gender then put(:gender, (setup[:gender] + 1) % 3)
           else number(keys[at], _INTL("How high?"), 999)
           end
         end

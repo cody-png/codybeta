@@ -179,7 +179,19 @@ module KIF
         { :head => "Screen Size", :text => "Full is full screen.", :setting => "Screen Size" },
         { :head => "Quicksave", :setting => "Quicksave" },
         { :head => "Restart", :text => "F12. What isn't saved is lost." }] },
+      { :id => :stab, :name => "Same-type bonus (STAB)", :words => ["stab", "stabs", "same type bonus", "same type attack bonus", "double stab"], :rows => [
+        { :head => "What it is", :text => "A move does x1.5 damage when its user has the move's type." },
+        { :head => "Adaptability", :text => "Makes it x2." },
+        { :head => "One type twice", :text => "A fusion given the same type twice gets x2 for it.", :needs => %w[F-FUSION-04_FusionBuilder] },
+        { :head => "From abilities", :text => "Elite Redux: each ability that gives a bonus adds 0.5, so x1.5, x2, x2.5. Some only help a Pokémon that doesn't have the type.", :if => proc { KIF::Glossary.many_abilities? } },
+        { :head => "Trying it out", :text => "Search an ability and a type together, like \"Moon Spirit Fairy\".", :if => proc { KIF::Glossary.many_abilities? } }] },
+      { :id => :training, :name => "Training Blissey", :words => ["training blissey", "training dummy", "test damage", "damage test", "dummy", "practice battle"], :rows => [
+        { :head => "Where", :text => "In every Pokémon Center, on the right.", :needs => %w[C-BATTLE-07_TrainingBlissey] },
+        { :head => "What it does", :text => "Never attacks or faints, so Sucker Punch fails. After each move you see its damage and how it compares with the last one.", :needs => %w[C-BATTLE-07_TrainingBlissey] },
+        { :head => "Fair numbers", :text => "It has no type, ability or item. Damage has no random part, and moves don't miss or crit by chance.", :needs => %w[C-BATTLE-07_TrainingBlissey] },
+        { :head => "Your team", :text => "Healed copies fight, so nothing is used up and no EXP is earned.", :needs => %w[C-BATTLE-07_TrainingBlissey] }] },
       { :id => :damage, :name => "Seeing damage", :words => ["damage", "damage values", "damage numbers", "see damage"], :rows => [
+        { :head => "Training Blissey", :text => "In every Pokémon Center. It shows the damage of each move.", :needs => %w[C-BATTLE-07_TrainingBlissey] },
         { :head => "Battle Info", :text => "On: press {ACTION} in battle for stats, effects and a log of the battle.", :setting => "Battle Info" },
         { :head => "Move Effectiveness", :setting => "Move Effectiveness" }] },
       { :id => :difficulty, :name => "Difficulty and modes", :words => ["difficulty", "game mode", "game modes", "easy mode", "hard mode", "remix", "remix mode", "classic", "classic mode", "expert", "expert mode", "base stats mode", "no levels mode", "single species", "single species mode", "ai", "trainer ai", "smart ai"], :rows => [

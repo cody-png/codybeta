@@ -455,6 +455,18 @@ module KIF
         return out
       end
 
+      # The types the ability gives a same-type bonus to only on a Pokémon without
+      # them ("otherwise it gains Dragon STAB"), of the ones this holder has
+      def given_by_type(species, types, ability)
+        free, own = [Bench.new(nil, nil, ability, nil), Bench.new(species, types, ability, nil)].map do |b|
+          out, with = b.both({}) { b.hits(false) }
+          ratios(out, with, b.nobody)
+        end
+        mine = species ? [GameData::Species.get(species).type1, GameData::Species.get(species).type2] : types
+        gains = proc { |list, t| list.any? { |k, v| k[0] == :deal && k[1] == t && v[1].to_f > 1 } }
+        return mine.uniq.select { |t| gains.call(free, t) && !gains.call(own, t) }
+      end
+
       # A holder with types: what its hits of those types do with everything
       # counted, against a hit without a type: [[type, "Physical", "Special" or nil, times]].
       # Only where the ability or item is part of it; id: for one move

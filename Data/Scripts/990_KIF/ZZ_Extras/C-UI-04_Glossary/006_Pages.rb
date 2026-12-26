@@ -268,9 +268,29 @@ module KIF
       return own.reverse.to_h.reject { |a, _t| a.nil? }.to_a.reverse.to_h
     end
 
+    # Elite Redux has a full text beside the short one the game shows
+    def ability_text(id)
+      if many_abilities? && KIFER.respond_to?(:ability_full_text) && (a = KIFER::ABILITY_TEXT[id])
+        er = a[:pif] == false || (defined?(KIFER::ERVersions) && KIFER::ERVersions.on?)
+        full = KIFER.ability_full_text(id).to_s.gsub(/\s+/, " ").strip if er
+        return full unless full.to_s.empty?
+      end
+      return GameData::Ability.get(id).description
+    end
+
+    # what a name's own page starts with
+    def own_text(e)
+      case e.kind
+      when :abilities then ability_text(e.id)
+      when :moves then GameData::Move.get(e.id).description
+      when :items then GameData::Item.get(e.id).description
+      else _INTL("Open its own page.")
+      end
+    end
+
     def abilities_page(e, out)
       ab = GameData::Ability.get(e.id)
-      out[:intro] = ab.description
+      out[:intro] = ability_text(e.id)
       help_rows(:ability_facts).each { |r| out[:rows] << row(_INTL("In this game"), nil, _INTL(r[:text])) if r[:head].upcase.to_sym == ab.id }
       out[:rows].concat(battle_rows(nil, nil, ab.id, nil))
       have = entries(:pokemon).map do |p|
@@ -287,12 +307,28 @@ module KIF
       out[:rows] << row(_INTL("Type"), nil, "#{GameData::Type.get(m.type).name}, #{[_INTL('Physical'), _INTL('Special'), _INTL('Status')][m.category]}", [entry(:types, m.type)].compact)
       power = m.base_damage > 1 ? _INTL("Power {1}", m.base_damage) : (m.base_damage == 1 ? _INTL("Power varies") : _INTL("No power"))
       out[:rows] << row(_INTL("Numbers"), nil, [power, m.accuracy == 0 ? _INTL("never misses") : _INTL("accuracy {1}", m.accuracy), _INTL("PP {1}", m.total_pp)].join(", "))
+      more = move_notes(m)
+      out[:rows] << row(_INTL("Good to know"), nil, more.join(" ")) unless more.empty?
       machines_for(m.id).each { |it| out[:rows] << row(it.name, nil, machine_text(it.id), [Entry.new(:items, it.id, it.name)]) }
       out[:rows].concat(tutor_rows(m.id))
       list = KIF::TMSearch.learners(m.id).map { |sp| GameData::Species.get(GameData::Species.get(sp).species) }.uniq { |s| mon_name(s) }
       list, never = list.partition { |s| !learn_ways(s, m.id).empty? }
       list.each { |s| out[:rows] << row(mon_name(s), nil, learn_text(s, m.id), [Entry.new(:pokemon, s.id, mon_name(s))]) }
       out[:rows] << row(_INTL("{1} Pokémon", never.length), nil, _INTL("Could learn it, but no known place teaches it.")) unless never.empty?
+    end
+
+    # what abilities and items look at, and the attacking stat if it isn't its category's
+    MOVE_FLAGS = { "a" => "Makes contact.", "i" => "Biting move.", "j" => "Punching move.", "k" => "Sound move.", "l" => "Powder move.",
+                   "m" => "Pulse move.", "n" => "Ball or bomb move.", "o" => "Dance move.", "h" => "Crits more often." }.freeze
+    STAT_RULES = { :USE_HIGHEST_OFFENSE => "Uses the higher of its user's Attack and Sp. Atk, and is physical or special to match.",
+                   :USE_HIGHEST_DAMAGE => "Physical or special, whichever does more to the target." }.freeze
+
+    def move_notes(m)
+      rule = defined?(::KIFER::DamageRules) && ::KIFER::DamageRules.rule(m)
+      out = [STAT_RULES[rule]] + MOVE_FLAGS.select { |f, _t| m.flags.to_s.include?(f) }.values
+      out = out.compact.map { |t| _INTL(t) }
+      out << _INTL("Priority {1}.", m.priority > 0 ? "+#{m.priority}" : m.priority) if m.priority != 0
+      return out
     end
 
     # where a TM is, the first places
@@ -401,6 +437,7 @@ module KIF
         abs.uniq.each { |x| out[:rows].concat(titled(x.name, battle_rows(species, own, x.id, item))) }
         ability = nil
       end
+      out[:rows].concat(no_bonus_rows(species, own, abs.uniq)) if moves.empty?
       out[:rows] << row(_INTL("One held item"), nil, _INTL("A Pokémon holds one item. {1} was used.", items[0].name)) if items.length > 1
       if species && abs.length > 0 && (abs.length == 1 || many_abilities?)
         sps = mons.uniq.first(2).map { |m| [m.name, abilities_of(GameData::Species.get(m.id))] }
@@ -416,7 +453,33 @@ module KIF
         out[:rows].concat(chart_rows(species, worn, types)) unless types.empty?
       end
       out[:rows] << row(_INTL("Together"), nil, _INTL("There is nothing to work out for these names together.")) if out[:rows].empty?
-      picks.uniq.each { |e| out[:rows] << (e.id.is_a?(Array) && e.kind == :services ? row(e.name, nil, _INTL("Not in this game.")) : row(e.name, nil, _INTL("Open its own page."), [e])) }
+      picks.uniq.each { |e| out[:rows] << (e.id.is_a?(Array) && e.kind == :services ? row(e.name, nil, _INTL("Not in this game.")) : row(e.name, nil, own_text(e), [e])) }
+    end
+
+    # "does Draconize stack with a Dragon type": says so where it adds nothing
+    def no_bonus_rows(species, types, abs)
+      return [] if abs.empty? || (!species && types.empty?)
+      return guarded("a same-type bonus") do
+        abs.flat_map do |a|
+          Battle.given_by_type(species, types, a.id).map do |t|
+            name = GameData::Type.get(t).name
+            row(_INTL("No extra {1} bonus", name), nil, _INTL("{1} gives {2} moves a same-type bonus only if its Pokémon isn't {2} type. This one is, so it has the bonus already.", a.name, name))
+          end
+        end
+      end
+    end
+
+    # "x0.64" of two abilities: what each does alone, so it shows how they add up
+    def each_alone(list, species, types, ability, item)
+      ids = [ability].flatten.compact.uniq
+      return list if ids.length < 2 || list.empty?
+      alone = ids.map { |a| [GameData::Ability.get(a).name, Battle.facts(species, types, a, item)] }
+      return list.map do |f|
+        next f unless f[2]
+        found = alone.map { |n, fs| (x = fs.find { |y| y[0] == f[0] && y[1] == f[1] && y[3] == f[3] && y[2] }) && "#{n} #{x[2].to_s.downcase}" }
+        next f if found.include?(nil)
+        f[0, 3] + [[f[3], _INTL("Alone: {1}.", found.join(", "))].compact.join(" ")] + f.drop(4)
+      end
     end
 
     def titled(name, rows)
@@ -432,7 +495,7 @@ module KIF
     # facts of 004_Battle as rows
     def battle_rows(species, types, ability, item)
       return guarded("a battle answer") do
-        list = Battle.facts(species, types, ability, item).map { |f| fact_row(f) }
+        list = each_alone(Battle.facts(species, types, ability, item), species, types, ability, item).map { |f| fact_row(f) }
         # alone, its description is on the page already
         alone = !species && (types || []).empty? && [ability, item].flatten.compact.length < 2
         list << row(_INTL("Damage"), nil, same_damage(ability)) if list.empty? && !alone

@@ -181,9 +181,9 @@ module KIF
         { :head => "Restart", :text => "F12. What isn't saved is lost." }] },
       { :id => :stab, :name => "Same-type bonus (STAB)", :words => ["stab", "stabs", "same type bonus", "same type attack bonus", "double stab"], :rows => [
         { :head => "What it is", :text => "A move does x1.5 damage when its user has the move's type." },
-        { :head => "Adaptability", :text => "Makes it x2." },
-        { :head => "One type twice", :text => "A fusion given the same type twice gets x2 for it.", :needs => %w[F-FUSION-04_FusionBuilder] },
-        { :head => "From abilities", :text => "Elite Redux: each ability that gives a bonus adds 0.5, so x1.5, x2, x2.5. Some only help a Pokémon that doesn't have the type.", :if => proc { KIF::Glossary.many_abilities? } },
+        { :head => "Adaptability", :text => "Adds 0.5, so x1.5 becomes x2." },
+        { :head => "One type twice", :text => "A fusion given the same type twice gets x2 for it, or x2.5 with Adaptability.", :needs => %w[F-FUSION-04_FusionBuilder] },
+        { :head => "From abilities", :text => "Elite Redux: each ability that gives a bonus adds 0.5, and so does each Adaptability. Some only help a Pokémon that doesn't have the type.", :if => proc { KIF::Glossary.many_abilities? } },
         { :head => "Trying it out", :text => "Search an ability and a type together, like \"Moon Spirit Fairy\".", :if => proc { KIF::Glossary.many_abilities? } }] },
       { :id => :training, :name => "Training Blissey", :words => ["training blissey", "training dummy", "test damage", "damage test", "dummy", "practice battle", "test build"], :rows => [
         { :head => "Where", :text => "In every Pokémon Center, on the right.", :needs => %w[C-BATTLE-07_TrainingBlissey] },

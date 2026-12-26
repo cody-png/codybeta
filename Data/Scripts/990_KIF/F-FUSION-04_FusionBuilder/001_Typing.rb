@@ -17,7 +17,7 @@
 #
 # Doubled typing: effectiveness against the doubled type counts twice
 # (x2 -> x4, x0.5 -> x0.25, immune stays immune) and its STAB bonus is doubled:
-# x2 instead of x1.5, and x3 instead of x2 with Adaptability (decided 2026-12-01).
+# x2 instead of x1.5, and x2.5 instead of x2 with Adaptability (2026-12-25).
 # Battle damage, Stealth Rock, the AI's damage
 # guess and Battle Info's hints (they use pbCalcTypeMod) all see it. While
 # the battler's types are changed in battle (Soak, Transform, Roost...) it is
@@ -70,10 +70,10 @@ module KIF
       return (v.is_a?(Integer) && v.even?) ? v / 2 : v / 2.0
     end
 
-    # Doubled typing doubles the STAB bonus: +50% -> +100% (x1.5 -> x2), and
-    # with Adaptability +100% -> +200% (x2 -> x3). Applied on top of PIF's STAB.
+    # Same-type bonuses add up, 0.5 for each: the type, the type again when it's
+    # doubled, Adaptability (x1.5 -> x2, x2 -> x2.5). On top of PIF's STAB.
     def self.stab_boost(user)
-      return user.hasActiveAbility?(:ADAPTABILITY) ? 3 / 2.0 : 2 / 1.5
+      return user.hasActiveAbility?(:ADAPTABILITY) ? 2.5 / 2 : 2 / 1.5
     end
 
     # The battler whose entry hazards are being worked out (Stealth Rock

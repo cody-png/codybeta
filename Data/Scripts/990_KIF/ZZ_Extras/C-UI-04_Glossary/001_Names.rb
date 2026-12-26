@@ -328,7 +328,7 @@ module KIF
     def other_readings(text)
       words = plain(text).split(" ")
       return words.uniq.flat_map do |w|
-        next [] if FILLER.include?(w) || COMMON.include?(w) || index[:words][w] || named(w) || !close(w)
+        next [] if FILLER.include?(w) || COMMON.include?(w) || index[:words][w] || index[:words][w.chomp("s")] || named(w) || !close(w)
         index[:ties][w].to_a.map { |k| names_in(words.map { |x| x == w ? k : x }.join(" "))[0].reject { |e| ALONE.include?(e.kind) } }
       end.reject(&:empty?).uniq
     end

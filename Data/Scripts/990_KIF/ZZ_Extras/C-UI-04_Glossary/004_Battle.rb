@@ -404,7 +404,8 @@ module KIF
 
       # Facts: [[condition text, head, value, text, good?]]; a condition is only
       # listed for what differs from the plain hit
-      def facts(species, types, ability, item)
+      # quick: only what holds without a condition
+      def facts(species, types, ability, item, quick = false)
         bench = Bench.new(species, types, ability, item)
         nobody = bench.nobody
         guard = nobody && Array(ability).include?(:WONDERGUARD)
@@ -412,6 +413,7 @@ module KIF
         plain = half = a0 = b0 = sick = nil
         CONDITIONS.each do |id, (words, cond)|
           next if cond[:own]
+          return out if quick && id != :none
           a, b = bench.both(cond, nobody ? id : nil) { bench.hits(cond[:plain]).merge([:speed] => bench.speed) }
           if bench.weather_off?
             out << [nil, _INTL("Weather"), nil, _INTL("It has no effect while this Pokémon is in battle."), nil] if out.none? { |f| f[1] == _INTL("Weather") }

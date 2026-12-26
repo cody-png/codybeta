@@ -1,11 +1,12 @@
 #===============================================================================
 # C-BATTLE-07 – Training Blissey (player request, 2026-12-25)
 #
-# A Blissey in every Pokémon Center to try moves, abilities and items on. After
-# each move the battle says its damage and how it compares with the last one.
-# The Blissey is the control: no type, ability or item, 100 in every stat, 9999
-# HP that come back each turn, and it never attacks. No damage roll, no miss, and
-# no crit by chance (a sure crit still is one).
+# A Blissey in every Pokémon Center to try builds on. After each move the battle
+# says its damage and how it compares with the last one. It starts as a plain
+# target: no type, ability or item, 100 in every stat, no attack, and no luck
+# (no damage roll, no miss, no crit by chance). All of that can be set in its
+# menu (002_Setup.rb), before the battle and, with Run, during it. It has 9999
+# HP that come back each turn, so a battle lasts as long as the player wants.
 #
 # Copies of the team fight, and the battle is started here instead of through
 # pbWildBattleCore, so EXP, money, the Bag, the Pokédex, Nuzlocke, Soul Link and
@@ -20,19 +21,24 @@ module KIF
     CENTERS = [20, 65, 80, 122, 130, 239, 264, 279, 289, 330, 339, 368, 371, 379, 391, 392, 408, 416, 476, 530, 532,
                567, 568, 577, 604, 632, 770].freeze
     X, Y = 13, 9
-    STAT = 100
     HP = 9999
 
     # The battle
     module Arena
       attr_accessor :kif_training_last   # the last move that did damage: [name, damage]
+      attr_accessor :kif_next            # what Run chose: :stop or :again
 
       def pbCreateBattler(idx, *args)
         super
         b = @battlers[idx]
         b.extend(b.opposes? ? Dummy : Trainee)
-        b.kif_plain if b.opposes?
+        b.kif_set if b.opposes?
       end
+
+      def kif_dummies; return @battlers.select { |b| b.is_a?(Dummy) }; end
+
+      # each move's damage this turn
+      def kif_turn; return @kif_turn ||= []; end
 
       # only the player leaves: Roar, Dragon Tail or Teleport don't end it
       def decision=(value)
@@ -41,26 +47,36 @@ module KIF
 
       def pbRun(idx, during = false)
         return super if @battlers[idx].opposes?
+        @kif_next = TrainingBlissey.pause(self)
+        return 0 unless @kif_next
         pbSEPlay("Battle flee")
         @decision = 3
         return 1
       end
 
-      # the damage roll is the only pbRandom(16) of a hit
+      # A hit's rolls, told apart by who asks: the damage roll is its only pbRandom(16)
       def pbRandom(x)
         from = caller_locations(1, 1)[0].base_label
         return 0 if from == "pbAccuracyCheck"
-        return x - 1 if x == 16 || from == "pbIsCritical?"
+        rule = from == "pbIsCritical?" ? TrainingBlissey.setup[:crits] : (x == 16 ? TrainingBlissey.setup[:roll] : nil)
+        return x - 1 if [:sure, :highest].include?(rule)
+        return 0 if [:every, :lowest].include?(rule)
         return super
       end
 
       def pbCommandPhaseLoop(is_player)
-        super if is_player
+        return super if is_player
+        kif_dummies.each do |b|
+          next if b.moves.empty? || @choices[b.index][0] != :None || !pbCanShowCommands?(b.index)
+          pbCanShowFightMenu?(b.index) ? pbRegisterMove(b.index, 0, false) : pbAutoChooseMove(b.index, false)
+        end
       end
 
       def pbEndOfRoundPhase
         super
-        @battlers.each { |b| b.kif_refill if b.is_a?(Dummy) } if @decision == 0
+        TrainingBlissey.sum_up(self) if @decision == 0
+        kif_turn.clear
+        kif_dummies.each(&:kif_refill) if @decision == 0
       end
 
       def pbThrowPokeBall(*_args)
@@ -75,124 +91,213 @@ module KIF
     # The Blissey
     module Dummy
       attr_reader :kif_hits
+      attr_accessor :kif_other   # HP lost to anything but hits
 
       def pbInitPokemon(*args)
         super
-        kif_plain
+        kif_set
       end
 
-      def kif_plain
-        @ability_id = @original_ability = @item_id = nil
-        @innate_ids = []   # Elite Redux's
-        @type1 = @type2 = :QMARKS
-        @gender = 2
-        @attack = @defense = @spatk = @spdef = @speed = STAT
-        @hp = @totalhp = HP
-        @kif_hits = []
+      # Everything the menu sets; old: the setup before a change during the
+      # battle, so that only what was changed is
+      def kif_set(old = nil)
+        c = TrainingBlissey.setup
+        new = proc { |*keys| old.nil? || keys.any? { |k| old[k] != c[k] } }
+        @kif_hits ||= []
+        @kif_other ||= 0
+        if new.call(:types)
+          @type1 = c[:types][0] || :QMARKS
+          @type2 = c[:types][1] || @type1
+        end
+        @level = c[:level]
+        STATS.each { |k, v| instance_variable_set(v, c[k]) }
+        @gender = c[:gender]
+        if new.call(:item)
+          @item_id = c[:item]
+          @pokemon.item = c[:item]
+        end
+        @moves = c[:move] ? [PokeBattle_Move.from_pokemon_move(@battle, Pokemon::Move.new(c[:move]))] : [] if new.call(:move)
+        @totalhp = HP
+        kif_hp(kif_full) if new.call(:hp)
+        kif_status(c[:status]) if new.call(:status)
+        return unless new.call(:abilities)
+        @ability_id = @original_ability = c[:abilities][0]
+        @innate_ids = c[:abilities].drop(1)   # Elite Redux's
+        @kifer_entry_done = nil
+        @effects[PBEffects::GastroAcid] = false if @effects
+        pbEffectsOnSwitchIn if old && @ability_id
+      end
+
+      def kif_full; return [HP * TrainingBlissey.setup[:hp] / 100, 1].max; end
+
+      def kif_hp(value)
+        @hp = value
+        @pokemon.hp = value if @pokemon
+      end
+
+      def kif_status(id)
+        @status = id
+        @statusCount = id == :SLEEP ? 5 : 0
       end
 
       # never down to 0; a hit is counted with what it would have done
       def hp=(value)
-        @kif_hits << [damageState.calcDamage, damageState.hpLost].max if value < @hp && caller_locations(1, 1)[0].base_label == "pbInflictHPDamage"
+        if value < @hp
+          if caller_locations(1, 1)[0].base_label == "pbInflictHPDamage"
+            @kif_hits << [damageState.calcDamage, damageState.hpLost].max
+          else
+            @kif_other += @hp - [value, 1].max
+          end
+        end
         super([value, 1].max)
       end
 
       def pbReduceHP(amt, *args)
-        kif_refill if amt >= @hp
-        super([amt, @hp - 1].min, *args)
+        kif_hp(kif_full) if amt >= @hp
+        super([amt, [@hp - 1, 1].max].min, *args)
       end
 
       def pbFaint(*_args); end
 
+      def pbReducePP(_move); return true; end
+
+      # Trace would copy "no ability"
+      def ungainableAbility?(abil = nil)
+        return true if !abil && !@ability_id
+        return super
+      end
+
+      # The turn is over: its HP, and the status it was given in the menu
       def kif_refill
+        @kif_other = 0
         old = @hp
-        return if old >= @totalhp
-        self.hp = @totalhp
-        @battle.scene.pbHPChanged(self, old)
+        kif_hp(kif_full)
+        @battle.scene.pbHPChanged(self, old) if old != @hp
+        id = TrainingBlissey.setup[:status]
+        kif_status(id) if id != :NONE
+        @battle.scene.pbRefreshOne(@index)
       end
     end
+
+    STATS = { :attack => :@attack, :defense => :@defense, :spatk => :@spatk, :spdef => :@spdef, :speed => :@speed }.freeze
 
     # The player's side: what each move did. A move used inside another one (an
     # ability's extra attack) has its own line
     module Trainee
       def pbReducePP(_move); return true; end   # PP don't run out
 
+      def updateSpirits; end   # a Ghost fainting here is none for the Odd Keystone
+
       def pbUseMove(choice, *args)
-        dummy = @battle.battlers.find { |b| b.is_a?(Dummy) }
-        before = dummy.kif_hits.slice!(0..-1)
+        dummies = @battle.kif_dummies
+        before = dummies.map { |b| b.kif_hits.slice!(0..-1) }
         move = choice[2]
         super
-        hits = dummy.kif_hits.slice!(0..-1)
+        hits = dummies.map { |b| b.kif_hits.slice!(0..-1) }.reject(&:empty?)
         TrainingBlissey.say(@battle, (move || GameData::Move.get(@battle.lastMoveUsed)).name, hits) unless hits.empty?
       ensure
-        dummy.kif_hits.replace(before) if before
+        dummies.each_with_index { |b, i| b.kif_hits.replace(before[i]) } if before
       end
     end
 
     class << self
+      # hits: a list for each Blissey that was hit
       def say(battle, name, hits)
-        total = hits.sum
-        text = hits.length > 1 ? _INTL("{1}: {2} damage in {3} hits.", name, total, hits.length) : _INTL("{1}: {2} damage.", name, total)
+        total = hits.flatten.sum
+        text = if hits.length > 1 then _INTL("{1}: {2} damage to {3} targets.", name, total, hits.length)
+               elsif hits[0].length > 1 then _INTL("{1}: {2} damage in {3} hits.", name, total, hits[0].length)
+               else _INTL("{1}: {2} damage.", name, total)
+               end
         last = battle.kif_training_last
-        if last
+        if last && last[1] > 0
           times = format("%.2f", total.to_f / last[1]).sub(/\.?0+\z/, "")
           text += "\n" + (total == last[1] ? _INTL("Same as {1} ({2}).", last[0], last[1]) : _INTL("x{1} of {2} ({3}).", times, last[0], last[1]))
         end
         battle.kif_training_last = [name, total]
+        battle.kif_turn << total
         battle.pbDisplayPaused(text)
       end
 
-      # healed copies; a Nuzlocke's lost Pokémon may train too
+      # What no move's line said: a delayed hit, the turn's total, and HP lost to
+      # poison, traps and the like (in %, as those go by its HP)
+      def sum_up(battle)
+        late = battle.kif_dummies.flat_map { |b| b.kif_hits.slice!(0..-1) }.sum
+        lines = []
+        if late > 0
+          battle.kif_turn << late
+          lines << _INTL("Delayed attack: {1} damage.", late)
+        end
+        lines << _INTL("This turn: {1} damage in all.", battle.kif_turn.sum) if battle.kif_turn.length > 1
+        other = battle.kif_dummies.map(&:kif_other).max.to_i
+        lines << _INTL("Other effects: {1}% of its HP.", format("%.1f", 100.0 * other / HP).sub(/\.0\z/, "")) if other > 0
+        lines.each_slice(2) { |l| battle.pbDisplayPaused(l.join("\n")) }
+      end
+
+      # Healed copies. A fainted one can't be healed under No reviving, so its HP
+      # are set first: here a lost Pokémon may fight too
       def team
         return $Trainer.party.compact.reject { |p| p.egg? }.map do |p|
           c = Marshal.load(Marshal.dump(p))
           c.kif_nz_dead = nil if c.respond_to?(:kif_nz_dead=)
+          c.instance_variable_set(:@hp, c.totalhp)
           c.heal
           c
         end
       end
 
       def blissey
-        pkmn = Pokemon.new(:BLISSEY, 50)
+        pkmn = Pokemon.new(:BLISSEY, setup[:level])
         pkmn.shiny = false
-        pkmn.item = nil
+        pkmn.item = setup[:item]
         return pkmn
       end
 
       def talk
         GameData::Species.play_cry_from_species(:BLISSEY)
         return pbMessage(_INTL("Blissey: Bliss!")) if team.empty?
-        return unless pbConfirmMessage(_INTL("Blissey wants to help you train. Attack it to see the damage of each move. Start?"))
-        fight
+        nxt = nil
+        while nxt == :again || menu
+          nxt = fight
+          break if nxt == :stop
+        end
       end
 
+      # One battle; returns :stop, :again, or nil when the team fainted
       def fight
         party = $Trainer.party
+        copies = team
         bag = Marshal.load(Marshal.dump($PokemonBag))
+        stats = $Trainer.stats
+        counts = stats && Marshal.load(Marshal.dump(stats))
         auto = $PokemonSystem.autobattler
         was = KIF::SelfBattle.active
         KIF::SelfBattle.active = true   # the party is a copy: no autosave, nothing goes to the Bag
         $PokemonSystem.autobattler = 0   # it would fight on forever
-        $Trainer.party = team
-        KIF::Nuzlocke.suspended(restore: false) { battle }
+        $Trainer.party = copies
+        return KIF::Nuzlocke.suspended(restore: false) { battle }
       ensure
         $Trainer.party = party if party
         $PokemonBag = bag if bag
+        counts.instance_variables.each { |v| stats.instance_variable_set(v, counts.instance_variable_get(v)) } if counts
         $PokemonSystem.autobattler = auto
         KIF::SelfBattle.active = was
         $PokemonTemp.clearBattleRules
       end
 
       def battle
-        foe = [blissey]
-        fight = PokeBattle_Battle.new(pbNewBattleScene, $Trainer.party, foe, [$Trainer], nil)
+        double = setup[:double] && $Trainer.party.length > 1
+        foes = Array.new(double ? 2 : 1) { blissey }
+        fight = PokeBattle_Battle.new(pbNewBattleScene, $Trainer.party, foes, [$Trainer], nil)
         fight.party1starts = [0]
         fight.extend(Arena)
-        ["single", "noexp", "nomoney", "canLose"].each { |r| setBattleRule(r) }
+        [double ? "double" : "single", "noexp", "nomoney", "canLose"].each { |r| setBattleRule(r) }
         pbPrepareBattle(fight)
         $PokemonTemp.clearBattleRules
-        pbBattleAnimation(pbGetWildBattleBGM(foe), 0, foe) { pbSceneStandby { fight.pbStartBattle } }
+        fight.defaultWeather = setup[:weather]
+        fight.defaultTerrain = setup[:terrain]
+        pbBattleAnimation(pbGetWildBattleBGM(foes), double ? 2 : 0, foes) { pbSceneStandby { fight.pbStartBattle } }
         Input.update
+        return fight.kif_next
       end
     end
   end

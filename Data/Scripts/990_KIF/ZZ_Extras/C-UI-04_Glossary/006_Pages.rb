@@ -323,9 +323,19 @@ module KIF
     STAT_RULES = { :USE_HIGHEST_OFFENSE => "Uses the higher of its user's Attack and Sp. Atk, and is physical or special to match.",
                    :USE_HIGHEST_DAMAGE => "Physical or special, whichever does more to the target." }.freeze
 
+    # Elite Redux has lists of its own beside the moves' flags
+    ER_LISTS = { "i" => :BITE_MOVES, "j" => :PUNCH_MOVES, "k" => :SOUND_MOVES }.freeze
+
+    def move_flag?(m, flag)
+      return false if m.id == :STRUGGLE   # it has the contact flag, but makes none
+      list = ER_LISTS[flag]
+      return true if list && defined?(::KIFER) && ::KIFER.const_defined?(list) && ::KIFER.const_get(list).include?(m.id)
+      return m.flags.to_s.include?(flag)
+    end
+
     def move_notes(m)
       rule = defined?(::KIFER::DamageRules) && ::KIFER::DamageRules.rule(m)
-      out = [STAT_RULES[rule]] + MOVE_FLAGS.select { |f, _t| m.flags.to_s.include?(f) }.values
+      out = [STAT_RULES[rule]] + MOVE_FLAGS.select { |f, _t| move_flag?(m, f) }.values
       out = out.compact.map { |t| _INTL(t) }
       out << _INTL("Priority {1}.", m.priority > 0 ? "+#{m.priority}" : m.priority) if m.priority != 0
       return out
@@ -473,10 +483,15 @@ module KIF
     def each_alone(list, species, types, ability, item)
       ids = [ability].flatten.compact.uniq
       return list if ids.length < 2 || list.empty?
-      alone = ids.map { |a| [GameData::Ability.get(a).name, Battle.facts(species, types, a, item)] }
+      same = proc { |f, fs| fs.find { |y| y[0] == f[0] && y[1] == f[1] && y[3] == f[3] && y[2] } }
+      # the quick look is enough unless a row has a condition
+      alone = [true, false].each do |quick|
+        found = ids.map { |a| [GameData::Ability.get(a).name, Battle.facts(species, types, a, item, quick)] }
+        break found if !quick || list.all? { |f| !f[2] || found.all? { |_n, fs| same.call(f, fs) } }
+      end
       return list.map do |f|
         next f unless f[2]
-        found = alone.map { |n, fs| (x = fs.find { |y| y[0] == f[0] && y[1] == f[1] && y[3] == f[3] && y[2] }) && "#{n} #{x[2].to_s.downcase}" }
+        found = alone.map { |n, fs| (x = same.call(f, fs)) && "#{n} #{x[2].to_s.downcase}" }
         next f if found.include?(nil)
         f[0, 3] + [[f[3], _INTL("Alone: {1}.", found.join(", "))].compact.join(" ")] + f.drop(4)
       end

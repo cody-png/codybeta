@@ -474,6 +474,8 @@ These features have no option of their own.
 
 - **Glossary** (pause menu, or A or Space in the Pokédex list, Y on a controller): look up Pokémon, abilities, moves, items, types, settings, trainers and help pages (missing sprites, fusing, breeding, multiplayer, being stuck in the story and more).
   - Search forgives typos and half-typed words, and takes several names at once: "snorlax thick fat", "electric ground". Pokémon and items this game doesn't have say so.
+  - A typo that could be two names offers both: "dragonize + dragon" opens Draconize with Dragon, then Dragonite with Dragon.
+  - Names picked together show what each one does, what two abilities do alone and together, and when an ability's same-type bonus adds nothing because the Pokémon already has the type.
   - Places follow your save, with its mode and randomizer. If the randomizer rolls Pokémon as you play, it says so instead of guessing. On a randomized save it asks once before it shows where wild Pokémon are, and once before trainers' teams.
   - Pokémon: where to find them (grass, water, rods, Poké Radar, roaming, gifts and trades with what they ask for), base stats, evolutions and abilities. A Poké Ball marks the ones you caught, a white dot the ones you saw. A seen Pokémon's page opens its Pokédex entry.
   - Trainers: the teams of the Gym Leaders, the Elite Four, your rival and the story's bosses, as your save's mode and settings make them.
@@ -482,6 +484,13 @@ These features have no option of their own.
   - Z or Shift (X on a controller) on a name keeps it, so you can pick another one and see them together, up to five.
   - Mods can add help pages with `KIF::Glossary.add_help`. The mods you have installed and their settings are in the search too.
   - Part of the Information module.
+- **Training Blissey** (in every Pokémon Center, on the right): attack it to see the damage of each move, and how it compares with the last one.
+  - Set it up any way you like: types, ability, item, stats, HP, status, a move it uses each turn, weather, terrain, crits and the damage roll. It starts with none of these, 100 in every stat, and only sure crits.
+  - Run opens a menu during the battle: Go on, Change Blissey, Start over (heals your team and gives items back) or Stop training.
+  - It never faints and its HP come back every turn, so a battle lasts as long as you want. Switching works as usual, and there is a double battle.
+  - Damage from delayed attacks and other effects (poison, traps) is shown at the end of the turn, with the turn's total.
+  - Healed copies of your team fight. No EXP or money, items and PP aren't used up, and challenge rules don't count.
+  - Part of the Battles & Challenges module.
 - **PC > a Pokémon > Kuray Actions** (also in the party menu):
   - Export, Export All Pokémon.
   - Lock / Unlock Evolution.
